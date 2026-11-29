@@ -154,7 +154,7 @@ jobs:
 
           public class StopWayLocationService extends Service implements LocationListener {
               public static final String CHANNEL_ID = "stopway_fg_channel";
-              public static final String ALERT_CHANNEL_ID = "stopway_alert_channel_v4";
+              public static final String ALERT_CHANNEL_ID = "stopway_alert_channel_v5";
               public static final int NOTIF_ID = 1001;
               public static final int ALERT_NOTIF_ID = 1002;
 
@@ -162,8 +162,10 @@ jobs:
               public static final String ACTION_STOP = "com.stopway.app.action.STOP";
               public static final String ACTION_POLL = "com.stopway.app.action.POLL";
               public static final String ACTION_ALERT = "com.stopway.app.action.ALERT";
+              public static final String ACTION_SILENCE_ALARM = "com.stopway.app.action.SILENCE_ALARM";
 
               private static volatile boolean running = false;
+              private static volatile boolean triggeredByAlarm = false;
               private static volatile Location lastLocation = null;
               private static volatile boolean signalLost = false;
               private static MediaPlayer activePlayer = null;
@@ -176,6 +178,14 @@ jobs:
 
               public static boolean isRunning() {
                   return running;
+              }
+
+              public static boolean wasTriggeredByAlarm() {
+                  return triggeredByAlarm;
+              }
+
+              public static void clearAlarmTriggerFlag() {
+                  triggeredByAlarm = false;
               }
 
               public static Location getLastLocation() {
@@ -203,6 +213,15 @@ jobs:
                       }
                   } catch (Exception ex) {}
                   fallbackRingtone = null;
+              }
+
+              public static void stopVibrationNow(Context ctx) {
+                  try {
+                      Vibrator vib = (Vibrator) ctx.getSystemService(Context.VIBRATOR_SERVICE);
+                      if (vib != null) {
+                          vib.cancel();
+                      }
+                  } catch (Exception ex) {}
               }
 
               @Override
@@ -240,11 +259,18 @@ jobs:
               public int onStartCommand(Intent intent, int flags, int startId) {
                   String action = intent != null ? intent.getAction() : ACTION_START;
 
+                  if (ACTION_SILENCE_ALARM.equals(action)) {
+                      stopAlertAudio();
+                      stopVibrationNow(this);
+                      return START_STICKY;
+                  }
+
                   if (ACTION_STOP.equals(action)) {
                       running = false;
+                      triggeredByAlarm = false;
                       signalLost = false;
                       stopAlertAudio();
-                      stopVibrationNow();
+                      stopVibrationNow(this);
                       stopLocationUpdates();
                       releaseWakeLock();
                       stopForeground(true);
@@ -278,15 +304,6 @@ jobs:
                   return START_STICKY;
               }
 
-              private void stopVibrationNow() {
-                  try {
-                      Vibrator vib = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
-                      if (vib != null) {
-                          vib.cancel();
-                      }
-                  } catch (Exception ex) {}
-              }
-
               private void requestUpdatesNow() {
                   if (locationManager == null) return;
                   boolean hasFine = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
@@ -298,7 +315,7 @@ jobs:
                       if (hasFine && locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
                           locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 2000L, 0f, this, Looper.getMainLooper());
                       }
-                      if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                      if (hasCoarse && locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
                           locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 4000L, 0f, this, Looper.getMainLooper());
                       }
                       Location best = null;
@@ -373,11 +390,13 @@ jobs:
               }
 
               private void triggerStrongAlarmAndBringFront(String title, String body, String kind) {
+                  triggeredByAlarm = true;
+
                   try {
                       AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
                       if (am != null) {
                           int maxAlarm = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
-                          am.setStreamVolume(AudioManager.STREAM_ALARM, maxAlarm, AudioManager.FLAG_REMOVE_SOUND_AND_VIBRATE);
+                          am.setStreamVolume(AudioManager.STREAM_ALARM, maxAlarm, 0);
                       }
                   } catch (Exception ex) {}
 
@@ -435,7 +454,7 @@ jobs:
 
                   stopRingRunnable = () -> {
                       stopAlertAudio();
-                      stopVibrationNow();
+                      stopVibrationNow(getApplicationContext());
                   };
                   ringHandler.postDelayed(stopRingRunnable, 15000L);
 
@@ -542,8 +561,9 @@ jobs:
               @Override
               public void onDestroy() {
                   running = false;
+                  triggeredByAlarm = false;
                   stopAlertAudio();
-                  stopVibrationNow();
+                  stopVibrationNow(this);
                   stopLocationUpdates();
                   releaseWakeLock();
                   super.onDestroy();
@@ -697,6 +717,15 @@ jobs:
                               Uri.parse("package:" + getPackageName())
                           );
                           startActivity(intent);
+                      } catch (Exception ex) {}
+                  }
+              }
+
+              public void returnToPreviousAppIfAlarmTriggered() {
+                  if (StopWayLocationService.wasTriggeredByAlarm()) {
+                      StopWayLocationService.clearAlarmTriggerFlag();
+                      try {
+                          moveTaskToBack(true);
                       } catch (Exception ex) {}
                   }
               }
@@ -876,8 +905,19 @@ jobs:
                   public void stopNonstopLocation(String ignored) {
                       activity.runOnUiThread(() -> {
                           StopWayLocationService.stopAlertAudio();
+                          StopWayLocationService.stopVibrationNow(activity);
                           activity.startServiceAction(StopWayLocationService.ACTION_STOP, null, null, null);
                           activity.pushPermState();
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public void acknowledgeAlarm(String ignored) {
+                      activity.runOnUiThread(() -> {
+                          StopWayLocationService.stopAlertAudio();
+                          StopWayLocationService.stopVibrationNow(activity);
+                          activity.startServiceAction(StopWayLocationService.ACTION_SILENCE_ALARM, null, null, null);
+                          activity.returnToPreviousAppIfAlarmTriggered();
                       });
                   }
 
