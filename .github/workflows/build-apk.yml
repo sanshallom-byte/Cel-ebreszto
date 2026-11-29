@@ -96,6 +96,8 @@ jobs:
 
           if app is not None:
               app.set(f"{{{ANDROID_NS}}}usesCleartextTraffic", "true")
+              app.set(f"{{{ANDROID_NS}}}icon", "@mipmap/ic_launcher")
+              app.set(f"{{{ANDROID_NS}}}roundIcon", "@mipmap/ic_launcher")
               has_service = any(
                   s.attrib.get(f"{{{ANDROID_NS}}}name") == "com.stopway.app.StopWayLocationService"
                   for s in app.findall("service")
@@ -117,18 +119,26 @@ jobs:
           import shutil
           import subprocess
 
+          src_img = None
+          www_dir = Path("www")
+          if www_dir.exists():
+              matches = sorted(www_dir.glob("Screenshot_20261120_1014*"))
+              if matches:
+                  src_img = matches[0]
+
           candidates = [
               Path("www/icon.jpg"),
               Path("icon.jpg"),
               Path("www/Icon.jpg"),
               Path("www/icon.png"),
           ]
-          src_img = next((c for c in candidates if c.exists()), None)
+          if src_img is None:
+              src_img = next((c for c in candidates if c.exists()), None)
 
           res_root = Path("android/app/src/main/res")
-          anydpi = res_root / "mipmap-anydpi-v26"
-          if anydpi.exists():
-              shutil.rmtree(anydpi, ignore_errors=True)
+          for p in res_root.rglob("*"):
+              if p.is_dir() and "mipmap-anydpi" in p.name:
+                  shutil.rmtree(p, ignore_errors=True)
 
           sizes = {
               "mipmap-mdpi": 48,
@@ -139,16 +149,16 @@ jobs:
           }
 
           if src_img is None:
-              print("ERROR: icon.jpg not found!")
+              print("ERROR: No icon source found!")
           else:
-              print("Applying icon from:", src_img.as_posix())
+              print("Applying full-bleed icon from:", src_img.as_posix())
               has_ffmpeg = shutil.which("ffmpeg") is not None
               for folder, px in sizes.items():
                   out_dir = res_root / folder
                   out_dir.mkdir(parents=True, exist_ok=True)
                   if has_ffmpeg:
                       vf = (
-                          f"crop=iw*0.72:ih*0.72:iw*0.14:ih*0.14,"
+                          f"crop=iw*0.62:ih*0.62:iw*0.19:ih*0.19,"
                           f"scale={px}:{px}:force_original_aspect_ratio=increase,"
                           f"crop={px}:{px}"
                       )
@@ -161,11 +171,11 @@ jobs:
                       )
                       for fname in ("ic_launcher_round.png", "ic_launcher_foreground.png"):
                           shutil.copyfile(base_png, out_dir / fname)
-                      print("Wrote via ffmpeg:", out_dir.as_posix())
+                      print("Wrote full-bleed icon:", out_dir.as_posix())
                   else:
                       for fname in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
                           shutil.copyfile(src_img, out_dir / fname)
-                      print("Copied raw fallback:", out_dir.as_posix())
+                      print("Copied fallback icon:", out_dir.as_posix())
           PY
 
           PKG_DIR="android/app/src/main/java/com/stopway/app"
@@ -761,6 +771,7 @@ jobs:
                           intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
                           intent.setData(Uri.parse("package:" + getPackageName()));
                       }
+                      intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
                       startActivity(intent);
                   } catch (Exception ex) {}
               }
@@ -772,6 +783,7 @@ jobs:
                               Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                               Uri.parse("package:" + getPackageName())
                           );
+                          intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
                           startActivity(intent);
                       } catch (Exception ex) {}
                   }
@@ -935,11 +947,7 @@ jobs:
                   public void requestNotificationPermission(String ignored) {
                       activity.runOnUiThread(() -> {
                           if (!activity.hasNotificationPermission()) {
-                              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                  ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
-                              } else {
-                                  activity.openNotificationSettings();
-                              }
+                              activity.openNotificationSettings();
                           } else if (!activity.canDrawOverlay()) {
                               activity.openOverlaySettingsIfNeeded();
                           } else {
