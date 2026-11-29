@@ -69,6 +69,7 @@ jobs:
               "android.permission.FOREGROUND_SERVICE",
               "android.permission.FOREGROUND_SERVICE_LOCATION",
               "android.permission.POST_NOTIFICATIONS",
+              "android.permission.SYSTEM_ALERT_WINDOW",
               "android.permission.WAKE_LOCK",
               "android.permission.VIBRATE",
               "android.permission.INTERNET",
@@ -118,7 +119,7 @@ jobs:
           import android.location.LocationManager;
           import android.media.AudioAttributes;
           import android.media.AudioManager;
-          import android.media.Ringtone;
+          import android.media.MediaPlayer;
           import android.media.RingtoneManager;
           import android.net.Uri;
           import android.os.Build;
@@ -138,7 +139,7 @@ jobs:
 
           public class StopWayLocationService extends Service implements LocationListener {
               public static final String CHANNEL_ID = "stopway_fg_channel";
-              public static final String ALERT_CHANNEL_ID = "stopway_alert_channel";
+              public static final String ALERT_CHANNEL_ID = "stopway_alert_channel_v2";
               public static final int NOTIF_ID = 1001;
               public static final int ALERT_NOTIF_ID = 1002;
 
@@ -150,7 +151,7 @@ jobs:
               private static volatile boolean running = false;
               private static volatile Location lastLocation = null;
               private static volatile boolean signalLost = false;
-              private static Ringtone activeRingtone = null;
+              private static MediaPlayer activePlayer = null;
               private static final Handler ringHandler = new Handler(Looper.getMainLooper());
               private static Runnable stopRingRunnable = null;
 
@@ -171,11 +172,14 @@ jobs:
                       stopRingRunnable = null;
                   }
                   try {
-                      if (activeRingtone != null && activeRingtone.isPlaying()) {
-                          activeRingtone.stop();
+                      if (activePlayer != null) {
+                          if (activePlayer.isPlaying()) {
+                              activePlayer.stop();
+                          }
+                          activePlayer.release();
                       }
                   } catch (Exception ex) {}
-                  activeRingtone = null;
+                  activePlayer = null;
               }
 
               @Override
@@ -348,23 +352,29 @@ jobs:
                   try {
                       Uri alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
                       if (alarmUri == null) {
+                          alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+                      }
+                      if (alarmUri == null) {
                           alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
                       }
                       if (alarmUri != null) {
-                          activeRingtone = RingtoneManager.getRingtone(getApplicationContext(), alarmUri);
-                          if (activeRingtone != null) {
-                              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                                  activeRingtone.setAudioAttributes(new AudioAttributes.Builder()
-                                      .setUsage(AudioAttributes.USAGE_ALARM)
-                                      .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                                      .build());
-                              } else {
-                                  activeRingtone.setStreamType(AudioManager.STREAM_ALARM);
-                              }
-                              activeRingtone.play();
-                              stopRingRunnable = StopWayLocationService::stopAlertAudio;
-                              ringHandler.postDelayed(stopRingRunnable, 8000L);
+                          MediaPlayer mp = new MediaPlayer();
+                          mp.setDataSource(getApplicationContext(), alarmUri);
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                              mp.setAudioAttributes(new AudioAttributes.Builder()
+                                  .setUsage(AudioAttributes.USAGE_ALARM)
+                                  .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                  .build());
+                          } else {
+                              mp.setAudioStreamType(AudioManager.STREAM_ALARM);
                           }
+                          mp.setVolume(1.0f, 1.0f);
+                          mp.setLooping(true);
+                          mp.prepare();
+                          mp.start();
+                          activePlayer = mp;
+                          stopRingRunnable = StopWayLocationService::stopAlertAudio;
+                          ringHandler.postDelayed(stopRingRunnable, 12000L);
                       }
                   } catch (Exception ex) {}
 
@@ -372,9 +382,9 @@ jobs:
                       Vibrator vib = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
                       if (vib != null) {
                           if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                              vib.vibrate(VibrationEffect.createWaveform(new long[]{0, 600, 250, 600, 250, 800}, -1));
+                              vib.vibrate(VibrationEffect.createWaveform(new long[]{0, 700, 250, 700, 250, 900}, -1));
                           } else {
-                              vib.vibrate(new long[]{0, 600, 250, 600, 250, 800}, -1);
+                              vib.vibrate(new long[]{0, 700, 250, 700, 250, 900}, -1);
                           }
                       }
                   } catch (Exception ex) {}
@@ -392,10 +402,16 @@ jobs:
                       PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0)
                   );
 
+                  Uri soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+                  if (soundUri == null) {
+                      soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+                  }
+
                   Notification alertNotif = new NotificationCompat.Builder(this, ALERT_CHANNEL_ID)
                       .setSmallIcon(android.R.drawable.ic_dialog_alert)
                       .setContentTitle(title)
                       .setContentText(body)
+                      .setSound(soundUri, AudioManager.STREAM_ALARM)
                       .setPriority(NotificationCompat.PRIORITY_MAX)
                       .setCategory(NotificationCompat.CATEGORY_ALARM)
                       .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -449,11 +465,18 @@ jobs:
                   fgChannel.enableVibration(false);
                   nm.createNotificationChannel(fgChannel);
 
+                  Uri soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+                  AudioAttributes attrs = new AudioAttributes.Builder()
+                      .setUsage(AudioAttributes.USAGE_ALARM)
+                      .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                      .build();
+
                   NotificationChannel alertChannel = new NotificationChannel(
                       ALERT_CHANNEL_ID,
                       "StopWay riasztások",
                       NotificationManager.IMPORTANCE_HIGH
                   );
+                  alertChannel.setSound(soundUri, attrs);
                   alertChannel.enableVibration(true);
                   alertChannel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
                   nm.createNotificationChannel(alertChannel);
@@ -483,6 +506,7 @@ jobs:
           import android.content.Intent;
           import android.content.pm.PackageManager;
           import android.location.LocationManager;
+          import android.net.Uri;
           import android.os.Build;
           import android.os.Bundle;
           import android.provider.Settings;
@@ -575,7 +599,36 @@ jobs:
                           ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.ACCESS_BACKGROUND_LOCATION}, REQ_BG_LOC);
                       }
                   }
+                  if (requestCode == REQ_NOTIF && !hasNotificationPermission()) {
+                      openNotificationSettings();
+                  }
                   pushPermState();
+              }
+
+              private void openNotificationSettings() {
+                  try {
+                      Intent intent = new Intent();
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                          intent.setAction(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                          intent.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+                      } else {
+                          intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                          intent.setData(Uri.parse("package:" + getPackageName()));
+                      }
+                      startActivity(intent);
+                  } catch (Exception ex) {}
+              }
+
+              private void openOverlaySettingsIfNeeded() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
+                      try {
+                          Intent intent = new Intent(
+                              Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                              Uri.parse("package:" + getPackageName())
+                          );
+                          startActivity(intent);
+                      } catch (Exception ex) {}
+                  }
               }
 
               public boolean isLocationServiceEnabled() {
@@ -603,14 +656,22 @@ jobs:
                   return ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
               }
 
+              public boolean canDrawOverlay() {
+                  if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true;
+                  return Settings.canDrawOverlays(this);
+              }
+
               public void pushPermState() {
                   try {
+                      boolean notifReady = hasNotificationPermission() && canDrawOverlay();
                       JSONObject obj = new JSONObject();
                       obj.put("type", "STOPWAY_PERM_STATE");
                       obj.put("locationEnabled", isLocationServiceEnabled());
                       obj.put("locationPermission", hasForegroundLocationPermission());
                       obj.put("backgroundEnabled", hasBackgroundLocationPermission() || StopWayLocationService.isRunning());
-                      obj.put("notificationsEnabled", hasNotificationPermission());
+                      obj.put("notificationsEnabled", notifReady);
+                      obj.put("notificationPermission", hasNotificationPermission());
+                      obj.put("overlayEnabled", canDrawOverlay());
                       sendToWebView(obj.toString());
                   } catch (Exception ex) {}
               }
@@ -718,8 +779,14 @@ jobs:
                   @JavascriptInterface
                   public void requestNotificationPermission(String ignored) {
                       activity.runOnUiThread(() -> {
-                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !activity.hasNotificationPermission()) {
-                              ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
+                          if (!activity.hasNotificationPermission()) {
+                              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                  ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
+                              } else {
+                                  activity.openNotificationSettings();
+                              }
+                          } else if (!activity.canDrawOverlay()) {
+                              activity.openOverlaySettingsIfNeeded();
                           }
                           activity.pushPermState();
                       });
