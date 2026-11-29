@@ -116,13 +116,6 @@ jobs:
           from pathlib import Path
           import shutil
           import subprocess
-          import sys
-
-          try:
-              from PIL import Image, ImageOps
-          except ImportError:
-              subprocess.check_call([sys.executable, "-m", "pip", "install", "--quiet", "pillow"])
-              from PIL import Image, ImageOps
 
           candidates = [
               Path("www/icon.jpg"),
@@ -137,33 +130,42 @@ jobs:
           if anydpi.exists():
               shutil.rmtree(anydpi, ignore_errors=True)
 
-          if src_img is not None:
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+
+          if src_img is None:
+              print("ERROR: icon.jpg not found!")
+          else:
               print("Applying icon from:", src_img.as_posix())
-              img = Image.open(src_img).convert("RGBA")
-              w, h = img.size
-              crop_margin_x = int(w * 0.14)
-              crop_margin_y = int(h * 0.14)
-              if w - 2 * crop_margin_x > 32 and h - 2 * crop_margin_y > 32:
-                  img = img.crop((crop_margin_x, crop_margin_y, w - crop_margin_x, h - crop_margin_y))
-
-              sizes = {
-                  "mipmap-mdpi": 48,
-                  "mipmap-hdpi": 72,
-                  "mipmap-xhdpi": 96,
-                  "mipmap-xxhdpi": 144,
-                  "mipmap-xxxhdpi": 192,
-              }
-
+              has_ffmpeg = shutil.which("ffmpeg") is not None
               for folder, px in sizes.items():
                   out_dir = res_root / folder
                   out_dir.mkdir(parents=True, exist_ok=True)
-                  fitted = ImageOps.fit(img.convert("RGB"), (px, px), method=Image.Resampling.LANCZOS)
-                  for fname in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
-                      out_file = out_dir / fname
-                      fitted.save(out_file, format="PNG")
-                      print("Wrote:", out_file.as_posix())
-          else:
-              print("ERROR: icon.jpg not found!")
+                  if has_ffmpeg:
+                      vf = (
+                          f"crop=iw*0.72:ih*0.72:iw*0.14:ih*0.14,"
+                          f"scale={px}:{px}:force_original_aspect_ratio=increase,"
+                          f"crop={px}:{px}"
+                      )
+                      base_png = out_dir / "ic_launcher.png"
+                      subprocess.run(
+                          ["ffmpeg", "-y", "-i", str(src_img), "-vf", vf, "-frames:v", "1", str(base_png)],
+                          check=True,
+                          stdout=subprocess.DEVNULL,
+                          stderr=subprocess.DEVNULL,
+                      )
+                      for fname in ("ic_launcher_round.png", "ic_launcher_foreground.png"):
+                          shutil.copyfile(base_png, out_dir / fname)
+                      print("Wrote via ffmpeg:", out_dir.as_posix())
+                  else:
+                      for fname in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+                          shutil.copyfile(src_img, out_dir / fname)
+                      print("Copied raw fallback:", out_dir.as_posix())
           PY
 
           PKG_DIR="android/app/src/main/java/com/stopway/app"
