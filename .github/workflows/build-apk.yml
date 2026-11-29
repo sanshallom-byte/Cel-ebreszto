@@ -44,11 +44,11 @@ jobs:
 
           html_path = Path("www/index.html")
           raw = html_path.read_text(encoding="utf-8", errors="ignore")
-          marker = "/* STOPWAY_REAL_STATE_ENFORCER */"
+          marker = "/* STOPWAY_REAL_STATE_ENFORCER_V2 */"
           if marker not in raw:
               patch = """
           <script>
-          /* STOPWAY_REAL_STATE_ENFORCER */
+          /* STOPWAY_REAL_STATE_ENFORCER_V2 */
           (function() {
             window.__stopwayRealState = window.__stopwayRealState || {
               locationEnabled: false,
@@ -59,11 +59,28 @@ jobs:
               overlayEnabled: false
             };
 
+            function hidePrematureDenyDialog() {
+              var nodes = document.querySelectorAll('div, section, dialog, [role="dialog"]');
+              nodes.forEach(function(n) {
+                var txt = (n.innerText || '').toLowerCase();
+                if (txt.indexOf('biztos, hogy nem engedélyezed') !== -1 && txt.length < 350) {
+                  var box = n.closest('[role="dialog"], dialog') || n;
+                  if (box && box !== document.body && box !== document.documentElement) {
+                    box.style.display = 'none';
+                  }
+                }
+              });
+            }
+
             function applyRealStateToDom(st) {
               if (!st) return;
               window.__stopwayRealState = Object.assign({}, window.__stopwayRealState, st);
+              if (st.backgroundEnabled) {
+                hidePrematureDenyDialog();
+              }
+
               var checks = [
-                { keys: ['notif', 'értesít', '4.', 'negyed'], active: !!st.notificationsEnabled },
+                { keys: ['notif', 'értesít', '4.', 'negyed', 'legfelül'], active: !!st.notificationsEnabled },
                 { keys: ['háttér', 'bg', '3.', 'harmad', 'nonstop'], active: !!st.backgroundEnabled },
                 { keys: ['engedély', 'perm', '2.', 'másod'], active: !!st.locationPermission },
                 { keys: ['helyadat', 'gps', '1.', 'első'], active: !!st.locationEnabled }
@@ -117,6 +134,20 @@ jobs:
               var target = ev.target ? ev.target.closest('button, [role="button"], .row, .item, .step, .perm-row, div') : null;
               if (!target) return;
               var txt = (target.innerText || '').toLowerCase();
+
+              var isBgStep = txt.indexOf('háttér') !== -1 || txt.indexOf('nonstop') !== -1 || txt.indexOf('3.') !== -1;
+              if (isBgStep) {
+                try {
+                  if (window.StopWayNative && typeof window.StopWayNative.enableBackgroundAndNonstopGps === 'function') {
+                    window.StopWayNative.enableBackgroundAndNonstopGps('');
+                  } else if (window.Android && typeof window.Android.enableBackgroundAndNonstopGps === 'function') {
+                    window.Android.enableBackgroundAndNonstopGps('');
+                  }
+                } catch (e) {}
+                setTimeout(hidePrematureDenyDialog, 50);
+                setTimeout(hidePrematureDenyDialog, 250);
+              }
+
               var isNotifBtn = txt.indexOf('értesít') !== -1 || txt.indexOf('notif') !== -1 || txt.indexOf('legfelül') !== -1 || txt.indexOf('4.') !== -1;
               if (isNotifBtn && !window.__stopwayRealState.notificationsEnabled) {
                 try {
