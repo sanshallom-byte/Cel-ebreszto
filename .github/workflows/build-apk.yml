@@ -38,6 +38,107 @@ jobs:
           if [ -f index.html ] && [ ! -f www/index.html ]; then
             cp index.html www/index.html
           fi
+          if [ -f www/index.html ]; then
+            python3 - <<'PY'
+          from pathlib import Path
+
+          html_path = Path("www/index.html")
+          raw = html_path.read_text(encoding="utf-8", errors="ignore")
+          marker = "/* STOPWAY_REAL_STATE_ENFORCER */"
+          if marker not in raw:
+              patch = """
+          <script>
+          /* STOPWAY_REAL_STATE_ENFORCER */
+          (function() {
+            window.__stopwayRealState = window.__stopwayRealState || {
+              locationEnabled: false,
+              locationPermission: false,
+              backgroundEnabled: false,
+              notificationsEnabled: false,
+              notificationPermission: false,
+              overlayEnabled: false
+            };
+
+            function applyRealStateToDom(st) {
+              if (!st) return;
+              window.__stopwayRealState = Object.assign({}, window.__stopwayRealState, st);
+              var checks = [
+                { keys: ['notif', 'értesít', '4.', 'negyed'], active: !!st.notificationsEnabled },
+                { keys: ['háttér', 'bg', '3.', 'harmad', 'nonstop'], active: !!st.backgroundEnabled },
+                { keys: ['engedély', 'perm', '2.', 'másod'], active: !!st.locationPermission },
+                { keys: ['helyadat', 'gps', '1.', 'első'], active: !!st.locationEnabled }
+              ];
+
+              var els = document.querySelectorAll('button, [role="button"], .row, .item, .step, .perm-row, .card, label, div, span');
+              els.forEach(function(el) {
+                if (!el || el.children.length > 4) return;
+                var txt = (el.innerText || '').toLowerCase().trim();
+                if (!txt || txt.length > 140) return;
+                checks.forEach(function(c) {
+                  var matched = c.keys.some(function(k) { return txt.indexOf(k) !== -1; });
+                  if (matched && !c.active) {
+                    if (el.classList) {
+                      ['active', 'enabled', 'granted', 'ok', 'done', 'success', 'green', 'is-on', 'on', 'checked'].forEach(function(cls) {
+                        el.classList.remove(cls);
+                      });
+                    }
+                    var bg = window.getComputedStyle ? window.getComputedStyle(el).backgroundColor : '';
+                    if (bg && (bg.indexOf('rgb(34, 197, 94)') !== -1 || bg.indexOf('rgb(22, 163, 74)') !== -1 || bg.indexOf('rgb(16, 185, 129)') !== -1 || bg.indexOf('rgb(76, 175, 80)') !== -1)) {
+                      el.style.backgroundColor = '';
+                    }
+                  }
+                });
+              });
+            }
+
+            var prevReceive = window.StopWayReceive;
+            window.StopWayReceive = function(payload) {
+              try {
+                var data = typeof payload === 'string' ? JSON.parse(payload) : payload;
+                if (data && data.type === 'STOPWAY_PERM_STATE') {
+                  applyRealStateToDom(data);
+                }
+              } catch (e) {}
+              if (typeof prevReceive === 'function') {
+                return prevReceive(payload);
+              }
+            };
+
+            window.addEventListener('message', function(ev) {
+              try {
+                var data = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data;
+                if (data && data.type === 'STOPWAY_PERM_STATE') {
+                  applyRealStateToDom(data);
+                }
+              } catch (e) {}
+            });
+
+            document.addEventListener('click', function(ev) {
+              var target = ev.target ? ev.target.closest('button, [role="button"], .row, .item, .step, .perm-row, div') : null;
+              if (!target) return;
+              var txt = (target.innerText || '').toLowerCase();
+              var isNotifBtn = txt.indexOf('értesít') !== -1 || txt.indexOf('notif') !== -1 || txt.indexOf('legfelül') !== -1 || txt.indexOf('4.') !== -1;
+              if (isNotifBtn && !window.__stopwayRealState.notificationsEnabled) {
+                try {
+                  if (window.StopWayNative && typeof window.StopWayNative.requestNotificationPermission === 'function') {
+                    window.StopWayNative.requestNotificationPermission('');
+                  } else if (window.Android && typeof window.Android.requestNotificationPermission === 'function') {
+                    window.Android.requestNotificationPermission('');
+                  }
+                } catch (e) {}
+                setTimeout(function() { applyRealStateToDom(window.__stopwayRealState); }, 60);
+              }
+            }, true);
+          })();
+          </script>
+          """
+              if "</body>" in raw:
+                  raw = raw.replace("</body>", patch + "\n</body>", 1)
+              else:
+                  raw = raw + patch
+              html_path.write_text(raw, encoding="utf-8")
+          PY
+          fi
           if [ ! -f package.json ]; then
             npm init -y
             npm install @capacitor/core @capacitor/cli @capacitor/android
