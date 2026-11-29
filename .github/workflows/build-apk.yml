@@ -92,7 +92,7 @@ jobs:
           )
 
           if "StopWayLocationService" not in xml and "</application>" in xml:
-              xml = xml.replace("</application>", f"{service_decl}\n    </application>", 1)
+              xml = xml.replace("</application>", f"{service_decl}\n    <application>", 1)
 
           p.write_text(xml, encoding="utf-8")
           PY
@@ -120,6 +120,7 @@ jobs:
           import android.media.AudioAttributes;
           import android.media.AudioManager;
           import android.media.MediaPlayer;
+          import android.media.Ringtone;
           import android.media.RingtoneManager;
           import android.net.Uri;
           import android.os.Build;
@@ -139,7 +140,7 @@ jobs:
 
           public class StopWayLocationService extends Service implements LocationListener {
               public static final String CHANNEL_ID = "stopway_fg_channel";
-              public static final String ALERT_CHANNEL_ID = "stopway_alert_channel_v2";
+              public static final String ALERT_CHANNEL_ID = "stopway_alert_channel_v4";
               public static final int NOTIF_ID = 1001;
               public static final int ALERT_NOTIF_ID = 1002;
 
@@ -152,6 +153,7 @@ jobs:
               private static volatile Location lastLocation = null;
               private static volatile boolean signalLost = false;
               private static MediaPlayer activePlayer = null;
+              private static Ringtone fallbackRingtone = null;
               private static final Handler ringHandler = new Handler(Looper.getMainLooper());
               private static Runnable stopRingRunnable = null;
 
@@ -180,6 +182,13 @@ jobs:
                       }
                   } catch (Exception ex) {}
                   activePlayer = null;
+
+                  try {
+                      if (fallbackRingtone != null && fallbackRingtone.isPlaying()) {
+                          fallbackRingtone.stop();
+                      }
+                  } catch (Exception ex) {}
+                  fallbackRingtone = null;
               }
 
               @Override
@@ -221,6 +230,7 @@ jobs:
                       running = false;
                       signalLost = false;
                       stopAlertAudio();
+                      stopVibrationNow();
                       stopLocationUpdates();
                       releaseWakeLock();
                       stopForeground(true);
@@ -252,6 +262,15 @@ jobs:
 
                   requestUpdatesNow();
                   return START_STICKY;
+              }
+
+              private void stopVibrationNow() {
+                  try {
+                      Vibrator vib = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                      if (vib != null) {
+                          vib.cancel();
+                      }
+                  } catch (Exception ex) {}
               }
 
               private void requestUpdatesNow() {
@@ -344,20 +363,23 @@ jobs:
                       AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
                       if (am != null) {
                           int maxAlarm = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
-                          am.setStreamVolume(AudioManager.STREAM_ALARM, maxAlarm, 0);
+                          am.setStreamVolume(AudioManager.STREAM_ALARM, maxAlarm, AudioManager.FLAG_REMOVE_SOUND_AND_VIBRATE);
                       }
                   } catch (Exception ex) {}
 
                   stopAlertAudio();
-                  try {
-                      Uri alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-                      if (alarmUri == null) {
-                          alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
-                      }
-                      if (alarmUri == null) {
-                          alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-                      }
-                      if (alarmUri != null) {
+                  boolean playedWithMediaPlayer = false;
+
+                  Uri alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+                  if (alarmUri == null) {
+                      alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+                  }
+                  if (alarmUri == null) {
+                      alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+                  }
+
+                  if (alarmUri != null) {
+                      try {
                           MediaPlayer mp = new MediaPlayer();
                           mp.setDataSource(getApplicationContext(), alarmUri);
                           if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
@@ -373,18 +395,44 @@ jobs:
                           mp.prepare();
                           mp.start();
                           activePlayer = mp;
-                          stopRingRunnable = StopWayLocationService::stopAlertAudio;
-                          ringHandler.postDelayed(stopRingRunnable, 12000L);
+                          playedWithMediaPlayer = true;
+                      } catch (Exception ex) {
+                          playedWithMediaPlayer = false;
                       }
-                  } catch (Exception ex) {}
+
+                      if (!playedWithMediaPlayer) {
+                          try {
+                              Ringtone rt = RingtoneManager.getRingtone(getApplicationContext(), alarmUri);
+                              if (rt != null) {
+                                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                                      rt.setAudioAttributes(new AudioAttributes.Builder()
+                                          .setUsage(AudioAttributes.USAGE_ALARM)
+                                          .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                          .build());
+                                  } else {
+                                      rt.setStreamType(AudioManager.STREAM_ALARM);
+                                  }
+                                  rt.play();
+                                  fallbackRingtone = rt;
+                              }
+                          } catch (Exception ex) {}
+                      }
+                  }
+
+                  stopRingRunnable = () -> {
+                      stopAlertAudio();
+                      stopVibrationNow();
+                  };
+                  ringHandler.postDelayed(stopRingRunnable, 15000L);
 
                   try {
                       Vibrator vib = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
                       if (vib != null) {
+                          long[] pattern = new long[]{0, 650, 250, 650, 250, 800, 300};
                           if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                              vib.vibrate(VibrationEffect.createWaveform(new long[]{0, 700, 250, 700, 250, 900}, -1));
+                              vib.vibrate(VibrationEffect.createWaveform(pattern, 0));
                           } else {
-                              vib.vibrate(new long[]{0, 700, 250, 700, 250, 900}, -1);
+                              vib.vibrate(pattern, 0);
                           }
                       }
                   } catch (Exception ex) {}
@@ -402,16 +450,11 @@ jobs:
                       PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0)
                   );
 
-                  Uri soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-                  if (soundUri == null) {
-                      soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-                  }
-
                   Notification alertNotif = new NotificationCompat.Builder(this, ALERT_CHANNEL_ID)
                       .setSmallIcon(android.R.drawable.ic_dialog_alert)
                       .setContentTitle(title)
                       .setContentText(body)
-                      .setSound(soundUri, AudioManager.STREAM_ALARM)
+                      .setSound(alarmUri, AudioManager.STREAM_ALARM)
                       .setPriority(NotificationCompat.PRIORITY_MAX)
                       .setCategory(NotificationCompat.CATEGORY_ALARM)
                       .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -485,6 +528,8 @@ jobs:
               @Override
               public void onDestroy() {
                   running = false;
+                  stopAlertAudio();
+                  stopVibrationNow();
                   stopLocationUpdates();
                   releaseWakeLock();
                   super.onDestroy();
@@ -510,6 +555,7 @@ jobs:
           import android.os.Build;
           import android.os.Bundle;
           import android.provider.Settings;
+          import android.view.WindowManager;
           import android.webkit.GeolocationPermissions;
           import android.webkit.JavascriptInterface;
           import android.webkit.WebChromeClient;
@@ -535,6 +581,16 @@ jobs:
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   instanceRef = new WeakReference<>(this);
+
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                      setShowWhenLocked(true);
+                      setTurnScreenOn(true);
+                  } else {
+                      getWindow().addFlags(
+                          WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
+                          WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+                      );
+                  }
 
                   getBridge().getWebView().post(() -> {
                       WebView wv = getBridge().getWebView();
@@ -605,7 +661,7 @@ jobs:
                   pushPermState();
               }
 
-              private void openNotificationSettings() {
+              public void openNotificationSettings() {
                   try {
                       Intent intent = new Intent();
                       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -619,7 +675,7 @@ jobs:
                   } catch (Exception ex) {}
               }
 
-              private void openOverlaySettingsIfNeeded() {
+              public void openOverlaySettingsIfNeeded() {
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
                       try {
                           Intent intent = new Intent(
@@ -787,6 +843,8 @@ jobs:
                               }
                           } else if (!activity.canDrawOverlay()) {
                               activity.openOverlaySettingsIfNeeded();
+                          } else {
+                              activity.openNotificationSettings();
                           }
                           activity.pushPermState();
                       });
