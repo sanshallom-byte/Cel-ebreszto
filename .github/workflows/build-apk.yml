@@ -52,7 +52,7 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Configure AndroidManifest, StopWayLocationService and MainActivity
+      - name: Configure AndroidManifest, AppIcon, StopWayLocationService and MainActivity
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           if [ -f "$MANIFEST" ]; then
@@ -111,6 +111,63 @@ jobs:
           tree.write(p, encoding="utf-8", xml_declaration=True)
           PY
           fi
+
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+
+          src_img = None
+          www_dir = Path("www")
+          if www_dir.exists():
+              matches = sorted(www_dir.glob("Screenshot_20261120_1014*"))
+              if matches:
+                  src_img = matches[0]
+
+          candidates = [
+              Path("www/icon.png"),
+              Path("www/Icon.jpg"),
+              Path("www/icon.jpg"),
+              Path("icon.png"),
+              Path("Icon.jpg"),
+              Path("icon.jpg"),
+          ]
+          if src_img is None:
+              src_img = next((c for c in candidates if c.exists()), None)
+
+          res_root = Path("android/app/src/main/res")
+          anydpi = res_root / "mipmap-anydpi-v26"
+          if anydpi.exists():
+              shutil.rmtree(anydpi, ignore_errors=True)
+
+          if src_img is not None:
+              print("Using icon source:", src_img)
+              try:
+                  from PIL import Image, ImageOps
+
+                  img = Image.open(src_img).convert("RGBA")
+                  w, h = img.size
+                  crop_margin_x = int(w * 0.14)
+                  crop_margin_y = int(h * 0.14)
+                  if w - 2 * crop_margin_x > 32 and h - 2 * crop_margin_y > 32:
+                      img = img.crop((crop_margin_x, crop_margin_y, w - crop_margin_x, h - crop_margin_y))
+
+                  sizes = {
+                      "mipmap-mdpi": 48,
+                      "mipmap-hdpi": 72,
+                      "mipmap-xhdpi": 96,
+                      "mipmap-xxhdpi": 144,
+                      "mipmap-xxxhdpi": 192,
+                  }
+
+                  for folder, px in sizes.items():
+                      out_dir = res_root / folder
+                      out_dir.mkdir(parents=True, exist_ok=True)
+                      fitted = ImageOps.fit(img.convert("RGB"), (px, px), method=Image.Resampling.LANCZOS)
+                      for fname in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+                          fitted.save(out_dir / fname, format="PNG")
+              except Exception as e:
+                  print("Icon generation warning:", e)
+          PY
 
           PKG_DIR="android/app/src/main/java/com/stopway/app"
           mkdir -p "$PKG_DIR"
