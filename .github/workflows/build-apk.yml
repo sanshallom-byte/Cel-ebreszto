@@ -831,11 +831,15 @@ jobs:
               public void pushPermState() {
                   try {
                       boolean notifReady = hasNotificationPermission() && canDrawOverlay();
+                      boolean bgReady = hasBackgroundLocationPermission() || StopWayLocationService.isRunning();
                       JSONObject obj = new JSONObject();
                       obj.put("type", "STOPWAY_PERM_STATE");
                       obj.put("locationEnabled", isLocationServiceEnabled());
                       obj.put("locationPermission", hasForegroundLocationPermission());
-                      obj.put("backgroundEnabled", hasBackgroundLocationPermission() || StopWayLocationService.isRunning());
+                      obj.put("backgroundEnabled", bgReady);
+                      obj.put("backgroundPermission", hasBackgroundLocationPermission());
+                      obj.put("serviceRunning", StopWayLocationService.isRunning());
+                      obj.put("backgroundWarningAllowed", !bgReady);
                       obj.put("notificationsEnabled", notifReady);
                       obj.put("notificationPermission", hasNotificationPermission());
                       obj.put("overlayEnabled", canDrawOverlay());
