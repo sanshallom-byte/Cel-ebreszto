@@ -57,10 +57,15 @@ jobs:
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           if [ -f "$MANIFEST" ]; then
             python3 - <<'PY'
+          import xml.etree.ElementTree as ET
           from pathlib import Path
 
           p = Path("android/app/src/main/AndroidManifest.xml")
-          xml = p.read_text(encoding="utf-8")
+          ANDROID_NS = "http://schemas.android.com/apk/res/android"
+          ET.register_namespace("android", ANDROID_NS)
+
+          tree = ET.parse(p)
+          root = tree.getroot()
 
           perms = [
               "android.permission.ACCESS_COARSE_LOCATION",
@@ -75,26 +80,35 @@ jobs:
               "android.permission.INTERNET",
           ]
 
+          existing_perms = {
+              el.attrib.get(f"{{{ANDROID_NS}}}name")
+              for el in root.findall("uses-permission")
+          }
+
+          app = root.find("application")
+          insert_idx = list(root).index(app) if app is not None else len(root)
+
           for perm in perms:
-              tag = f'<uses-permission android:name="{perm}" />'
-              if tag not in xml:
-                  xml = xml.replace("<application", f"{tag}\n    <application", 1)
+              if perm not in existing_perms:
+                  el = ET.Element("uses-permission", {f"{{{ANDROID_NS}}}name": perm})
+                  root.insert(insert_idx, el)
+                  insert_idx += 1
 
-          if 'android:usesCleartextTraffic="true"' not in xml:
-              xml = xml.replace("<application", '<application android:usesCleartextTraffic="true"', 1)
+          if app is not None:
+              app.set(f"{{{ANDROID_NS}}}usesCleartextTraffic", "true")
+              has_service = any(
+                  s.attrib.get(f"{{{ANDROID_NS}}}name") == "com.stopway.app.StopWayLocationService"
+                  for s in app.findall("service")
+              )
+              if not has_service:
+                  ET.SubElement(app, "service", {
+                      f"{{{ANDROID_NS}}}name": "com.stopway.app.StopWayLocationService",
+                      f"{{{ANDROID_NS}}}enabled": "true",
+                      f"{{{ANDROID_NS}}}exported": "false",
+                      f"{{{ANDROID_NS}}}foregroundServiceType": "location",
+                  })
 
-          service_decl = (
-              '        <service\n'
-              '            android:name="com.stopway.app.StopWayLocationService"\n'
-              '            android:enabled="true"\n'
-              '            android:exported="false"\n'
-              '            android:foregroundServiceType="location" />'
-          )
-
-          if "StopWayLocationService" not in xml and "</application>" in xml:
-              xml = xml.replace("</application>", f"{service_decl}\n    <application>", 1)
-
-          p.write_text(xml, encoding="utf-8")
+          tree.write(p, encoding="utf-8", xml_declaration=True)
           PY
           fi
 
