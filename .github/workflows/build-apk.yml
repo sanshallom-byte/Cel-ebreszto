@@ -45,11 +45,11 @@ jobs:
           html_path = Path("www/index.html")
           raw = html_path.read_text(encoding="utf-8", errors="ignore")
 
-          marker = "/* STOPWAY_STEP3_STEP4_WIRE_V1 */"
+          marker = "/* STOPWAY_STEP3_STEP4_WIRE_V3 */"
           if marker not in raw:
               patch = """
           <script>
-          /* STOPWAY_STEP3_STEP4_WIRE_V1 */
+          /* STOPWAY_STEP3_STEP4_WIRE_V3 */
           (function () {
             var choiceBackdrop = document.getElementById("sw-addon-bg-choice-backdrop");
             if (!choiceBackdrop) {
@@ -84,6 +84,17 @@ jobs:
             var bgConfirmBtn = document.getElementById("sw-addon-bg-confirm");
             var warnBox = document.getElementById("sw-addon-warn-box");
 
+            var openSettingsBtn = document.getElementById("sw-addon-open-settings-btn");
+            if (!openSettingsBtn && warnBox && warnBox.parentNode) {
+              openSettingsBtn = document.createElement("button");
+              openSettingsBtn.id = "sw-addon-open-settings-btn";
+              openSettingsBtn.type = "button";
+              openSettingsBtn.className = "sw-addon-btn primary";
+              openSettingsBtn.style.display = "none";
+              openSettingsBtn.style.width = "100%";
+              warnBox.parentNode.insertBefore(openSettingsBtn, warnBox.nextSibling);
+            }
+
             var latestNativeState = {
               locationEnabled: false,
               locationPermission: false,
@@ -108,6 +119,11 @@ jobs:
                 choiceDesc.textContent = "Do you allow the app to always connect in the background? If not allowed, tracking may stop when locked or in another app.";
                 choiceYesBtn.textContent = "Yes, allow";
                 choiceNoBtn.textContent = "Do not allow";
+              }
+              if (openSettingsBtn) {
+                openSettingsBtn.textContent = isHu()
+                  ? "Beállításokhoz kattints ide"
+                  : "Click here for settings";
               }
             }
 
@@ -162,14 +178,25 @@ jobs:
             }
 
             function handleStep4Click() {
+              syncChoiceTexts();
               if (warnBox) {
                 warnBox.style.display = "block";
                 warnBox.textContent = isHu()
                   ? "Engedélyezd az üzeneteket/értesítéseket és a Megjelenés legfelül (háttérből való feljövetel) kapcsolót a StopWake beállításainál."
                   : "Enable notifications/messages and Display over other apps (pop up from background) in StopWake settings.";
               }
-              callNative("requestNotificationPermission", { step: 4 });
-              setTimeout(applyStep4RealState, 120);
+              if (openSettingsBtn) {
+                openSettingsBtn.style.display = "block";
+              }
+              setTimeout(applyStep4RealState, 60);
+            }
+
+            if (openSettingsBtn) {
+              openSettingsBtn.addEventListener("click", function (ev) {
+                ev.preventDefault();
+                ev.stopImmediatePropagation();
+                callNative("openAppDetailsSettings", { step: 4 });
+              }, true);
             }
 
             if (step3Btn) {
@@ -964,9 +991,6 @@ jobs:
                           ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.ACCESS_BACKGROUND_LOCATION}, REQ_BG_LOC);
                       }
                   }
-                  if (requestCode == REQ_NOTIF && !hasNotificationPermission()) {
-                      openNotificationSettings();
-                  }
                   pushPermState();
               }
 
@@ -974,37 +998,9 @@ jobs:
                   try {
                       Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
                       intent.setData(Uri.parse("package:" + getPackageName()));
-                      intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                       startActivity(intent);
                   } catch (Exception ex) {}
-              }
-
-              public void openNotificationSettings() {
-                  try {
-                      Intent intent = new Intent();
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                          intent.setAction(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
-                          intent.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
-                      } else {
-                          intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                          intent.setData(Uri.parse("package:" + getPackageName()));
-                      }
-                      intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                      startActivity(intent);
-                  } catch (Exception ex) {}
-              }
-
-              public void openOverlaySettingsIfNeeded() {
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
-                      try {
-                          Intent intent = new Intent(
-                              Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                              Uri.parse("package:" + getPackageName())
-                          );
-                          intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                          startActivity(intent);
-                      } catch (Exception ex) {}
-                  }
               }
 
               public void returnToPreviousAppIfAlarmTriggered() {
@@ -1174,19 +1170,16 @@ jobs:
                   }
 
                   @JavascriptInterface
+                  public void openAppDetailsSettings(String ignored) {
+                      activity.runOnUiThread(() -> {
+                          activity.openAppDetailsSettings();
+                          activity.pushPermState();
+                      });
+                  }
+
+                  @JavascriptInterface
                   public void requestNotificationPermission(String ignored) {
                       activity.runOnUiThread(() -> {
-                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !activity.hasNotificationPermission()) {
-                              ActivityCompat.requestPermissions(
-                                  activity,
-                                  new String[]{Manifest.permission.POST_NOTIFICATIONS},
-                                  REQ_NOTIF
-                              );
-                          } else if (!activity.canDrawOverlay()) {
-                              activity.openOverlaySettingsIfNeeded();
-                          } else {
-                              activity.openAppDetailsSettings();
-                          }
                           activity.pushPermState();
                       });
                   }
