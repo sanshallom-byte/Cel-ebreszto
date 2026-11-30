@@ -45,11 +45,11 @@ jobs:
           html_path = Path("www/index.html")
           raw = html_path.read_text(encoding="utf-8", errors="ignore")
 
-          marker = "/* STOPWAY_STEP3_STEP4_WIRE_V7 */"
+          marker = "/* STOPWAY_STEP3_STEP4_WIRE_V9 */"
           if marker not in raw:
               patch = """
           <script>
-          /* STOPWAY_STEP3_STEP4_WIRE_V7 */
+          /* STOPWAY_STEP3_STEP4_WIRE_V9 */
           (function () {
             var oldBtn = document.getElementById("sw-addon-open-settings-btn");
             if (oldBtn && oldBtn.parentNode) {
@@ -89,20 +89,27 @@ jobs:
             var bgConfirmBtn = document.getElementById("sw-addon-bg-confirm");
             var warnBox = document.getElementById("sw-addon-warn-box");
 
-            if (warnBox) {
-              warnBox.setAttribute("role", "button");
-              warnBox.setAttribute("tabindex", "0");
-              warnBox.style.position = "relative";
-              warnBox.style.zIndex = "20";
-              warnBox.style.pointerEvents = "auto";
-              warnBox.style.cursor = "pointer";
-              warnBox.style.padding = "14px 15px";
-              warnBox.style.minHeight = "58px";
-              warnBox.style.fontSize = "0.92rem";
-              warnBox.style.lineHeight = "1.45";
-              warnBox.style.fontWeight = "600";
-              warnBox.style.userSelect = "none";
+            var GUIDE_TEXT_HU = "Engedélyezd az üzeneteket/értesítéseket és a Megjelenés legfelül (háttérből való feljövetel) kapcsolót a StopWake beállításainál. Beállításokhoz kattints ide.";
+            var GUIDE_TEXT_EN = "Enable notifications/messages and Display over other apps (pop up from background) in StopWake settings. Click here for settings.";
+
+            function styleWarnBox(el) {
+              if (!el) return;
+              el.setAttribute("role", "button");
+              el.setAttribute("tabindex", "0");
+              el.style.position = "relative";
+              el.style.zIndex = "30";
+              el.style.pointerEvents = "auto";
+              el.style.cursor = "pointer";
+              el.style.padding = "14px 15px";
+              el.style.minHeight = "58px";
+              el.style.fontSize = "0.92rem";
+              el.style.lineHeight = "1.45";
+              el.style.fontWeight = "600";
+              el.style.userSelect = "none";
+              el.style.transition = "transform 90ms ease, filter 120ms ease";
             }
+
+            styleWarnBox(warnBox);
 
             var latestNativeState = {
               locationEnabled: false,
@@ -138,19 +145,6 @@ jobs:
               mark.classList.toggle("ok", Boolean(active));
             }
 
-            function triggerIntentUrl(url) {
-              try {
-                var a = document.createElement("a");
-                a.href = url;
-                a.style.display = "none";
-                document.body.appendChild(a);
-                a.click();
-                setTimeout(function () {
-                  if (a.parentNode) a.parentNode.removeChild(a);
-                }, 100);
-              } catch (e) {}
-            }
-
             function callNative(fnName, payload) {
               var raw = JSON.stringify(payload || {});
               var called = false;
@@ -166,9 +160,7 @@ jobs:
                   called = true;
                 }
               } catch (e) {}
-              if (fnName === "openAppDetailsSettings" && !called) {
-                triggerIntentUrl("intent:#Intent;action=android.settings.APPLICATION_DETAILS_SETTINGS;package=com.stopway.app;end");
-              }
+              return called;
             }
 
             function markStep3Approved() {
@@ -201,32 +193,67 @@ jobs:
             }
 
             function handleStep4Click() {
+              warnBox = document.getElementById("sw-addon-warn-box") || warnBox;
+              styleWarnBox(warnBox);
               if (warnBox) {
                 warnBox.style.display = "block";
-                warnBox.textContent = isHu()
-                  ? "Engedélyezd az üzeneteket/értesítéseket és a Megjelenés legfelül (háttérből való feljövetel) kapcsolót a StopWake beállításainál. Beállításokhoz kattints ide."
-                  : "Enable notifications/messages and Display over other apps (pop up from background) in StopWake settings. Click here for settings.";
+                warnBox.textContent = isHu() ? GUIDE_TEXT_HU : GUIDE_TEXT_EN;
               }
               setTimeout(applyStep4RealState, 60);
             }
 
-            function handleWarnBoxActivate(ev) {
+            function flashWarnBox(box) {
+              if (!box) return;
+              box.style.transform = "scale(0.985)";
+              box.style.filter = "brightness(1.2)";
+              setTimeout(function () {
+                if (!box) return;
+                box.style.transform = "scale(1)";
+                box.style.filter = "brightness(1)";
+              }, 160);
+            }
+
+            function activateWarnBox(box, ev) {
               if (ev) {
                 ev.preventDefault();
                 ev.stopPropagation();
               }
-              callNative("openAppDetailsSettings", { step: 4 });
+              styleWarnBox(box);
+              flashWarnBox(box);
+              var bridgeOk = callNative("openAppDetailsSettings", { step: 4 });
+              if (box) {
+                box.style.display = "block";
+                box.textContent = isHu()
+                  ? (bridgeOk
+                      ? "StopWake beállításainak megnyitása... Kapcsold be az Értesítéseket és a Megjelenés legfelül (háttérből való feljövetel) kapcsolót."
+                      : GUIDE_TEXT_HU + " (A natív híd nem válaszolt: Beállítások -> Alkalmazások -> StopWake -> Értesítések / Megjelenés legfelül.)")
+                  : (bridgeOk
+                      ? "Opening StopWake settings... Enable Notifications and Display over other apps (pop up from background)."
+                      : GUIDE_TEXT_EN + " (Native bridge unavailable: Settings -> Apps -> StopWake -> Notifications / Display over other apps.)");
+              }
             }
 
-            if (warnBox) {
-              warnBox.addEventListener("pointerup", handleWarnBoxActivate, false);
-              warnBox.addEventListener("click", handleWarnBoxActivate, false);
-              warnBox.addEventListener("keydown", function (ev) {
-                if (ev.key === "Enter" || ev.key === " ") {
-                  handleWarnBoxActivate(ev);
-                }
-              }, false);
-            }
+            document.addEventListener("pointerdown", function (ev) {
+              var target = ev && ev.target && ev.target.closest ? ev.target.closest("#sw-addon-warn-box") : null;
+              if (target) {
+                styleWarnBox(target);
+                target.style.transform = "scale(0.985)";
+              }
+            }, true);
+
+            document.addEventListener("pointerup", function (ev) {
+              var target = ev && ev.target && ev.target.closest ? ev.target.closest("#sw-addon-warn-box") : null;
+              if (target) {
+                activateWarnBox(target, ev);
+              }
+            }, true);
+
+            document.addEventListener("click", function (ev) {
+              var target = ev && ev.target && ev.target.closest ? ev.target.closest("#sw-addon-warn-box") : null;
+              if (target) {
+                activateWarnBox(target, ev);
+              }
+            }, true);
 
             if (step3Btn) {
               step3Btn.addEventListener("click", function (ev) {
