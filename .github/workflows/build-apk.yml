@@ -293,7 +293,15 @@ jobs:
 
             if (step4Btn) {
               step4Btn.addEventListener("click", function (ev) {
-                openSettingsDirect(ev);
+                if (ev) {
+                  ev.preventDefault();
+                  ev.stopPropagation();
+                  if (typeof ev.stopImmediatePropagation === "function") {
+                    ev.stopImmediatePropagation();
+                  }
+                }
+                showWarnGuide();
+                callNative("openAppDetailsSettings", { step: 4 });
                 setTimeout(applyStep4RealState, 60);
               }, true);
             }
