@@ -44,11 +44,11 @@ jobs:
 
           html_path = Path("www/index.html")
           raw = html_path.read_text(encoding="utf-8", errors="ignore")
-          marker = "/* STOPWAY_REAL_STATE_ENFORCER_V3 */"
+          marker = "/* STOPWAY_REAL_STATE_ENFORCER_V4 */"
           if marker not in raw:
               patch = """
           <script>
-          /* STOPWAY_REAL_STATE_ENFORCER_V3 */
+          /* STOPWAY_REAL_STATE_ENFORCER_V4 */
           (function() {
             window.__stopwayRealState = window.__stopwayRealState || {
               locationEnabled: false,
@@ -59,12 +59,11 @@ jobs:
               overlayEnabled: false
             };
 
-            function hideDenyDialogIfBgEnabled(st) {
-              if (!st || !st.backgroundEnabled) return;
+            function hideDenyDialogs() {
               var nodes = document.querySelectorAll('div, section, dialog, [role="dialog"]');
               nodes.forEach(function(n) {
                 var txt = (n.innerText || '').toLowerCase();
-                if (txt.indexOf('biztos, hogy nem engedélyezed') !== -1 && txt.length < 350) {
+                if (txt.indexOf('biztos, hogy nem engedélyezed') !== -1 && txt.length < 400) {
                   var box = n.closest('[role="dialog"], dialog') || n;
                   if (box && box !== document.body && box !== document.documentElement) {
                     box.style.display = 'none';
@@ -76,7 +75,6 @@ jobs:
             function applyRealStateToDom(st) {
               if (!st) return;
               window.__stopwayRealState = Object.assign({}, window.__stopwayRealState, st);
-              hideDenyDialogIfBgEnabled(window.__stopwayRealState);
 
               var checks = [
                 { keys: ['notif', 'értesít', '4.', 'negyed', 'legfelül'], active: !!st.notificationsEnabled },
@@ -133,6 +131,21 @@ jobs:
               var target = ev.target ? ev.target.closest('button, [role="button"], .row, .item, .step, .perm-row, div') : null;
               if (!target) return;
               var txt = (target.innerText || '').toLowerCase();
+
+              var isBgStep = txt.indexOf('háttér') !== -1 || txt.indexOf('nonstop') !== -1 || txt.indexOf('3.') !== -1;
+              if (isBgStep) {
+                setTimeout(hideDenyDialogs, 10);
+                setTimeout(hideDenyDialogs, 80);
+                setTimeout(hideDenyDialogs, 250);
+                try {
+                  if (window.StopWayNative && typeof window.StopWayNative.ensureBackgroundRunning === 'function') {
+                    window.StopWayNative.ensureBackgroundRunning('');
+                  } else if (window.Android && typeof window.Android.ensureBackgroundRunning === 'function') {
+                    window.Android.ensureBackgroundRunning('');
+                  }
+                } catch (e) {}
+              }
+
               var isNotifBtn = txt.indexOf('értesít') !== -1 || txt.indexOf('notif') !== -1 || txt.indexOf('legfelül') !== -1 || txt.indexOf('4.') !== -1;
               if (isNotifBtn && !window.__stopwayRealState.notificationsEnabled) {
                 try {
@@ -1046,19 +1059,6 @@ jobs:
                   @JavascriptInterface
                   public void enableBackgroundAndNonstopGps(String ignored) {
                       activity.runOnUiThread(() -> {
-                          if (!activity.hasForegroundLocationPermission()) {
-                              ActivityCompat.requestPermissions(
-                                  activity,
-                                  new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION},
-                                  REQ_LOC
-                              );
-                          } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !activity.hasBackgroundLocationPermission()) {
-                              ActivityCompat.requestPermissions(
-                                  activity,
-                                  new String[]{Manifest.permission.ACCESS_BACKGROUND_LOCATION},
-                                  REQ_BG_LOC
-                              );
-                          }
                           activity.startServiceAction(StopWayLocationService.ACTION_START, null, null, null);
                           activity.pushPermState();
                       });
