@@ -45,11 +45,11 @@ jobs:
           html_path = Path("www/index.html")
           raw = html_path.read_text(encoding="utf-8", errors="ignore")
 
-          marker = "/* STOPWAY_STEP3_STEP4_WIRE_V17 */"
+          marker = "/* STOPWAY_STEP3_STEP4_WIRE_V20 */"
           if marker not in raw:
               patch = """
           <script>
-          /* STOPWAY_STEP3_STEP4_WIRE_V17 */
+          /* STOPWAY_STEP3_STEP4_WIRE_V20 */
           (function () {
             var oldBtn = document.getElementById("sw-addon-open-settings-btn");
             if (oldBtn && oldBtn.parentNode) {
@@ -89,8 +89,12 @@ jobs:
             var bgConfirmBtn = document.getElementById("sw-addon-bg-confirm");
             var warnBox = document.getElementById("sw-addon-warn-box");
 
-            var GUIDE_TEXT_HU = "Engedélyezd az üzeneteket/értesítéseket és a Megjelenés legfelül (háttérből való feljövetel) kapcsolót a StopWake beállításainál. Beállításokhoz kattints ide.";
-            var GUIDE_TEXT_EN = "Enable notifications/messages and Display over other apps (pop up from background) in StopWake settings. Click here for settings.";
+            var GUIDE_TEXT_HU = "Engedélyezd az Értesítések (első sor) és a Megjelenés legfelül (utolsó előtti sor) engedélyeket a riasztáshoz és a felugró ablakhoz. Beállításokhoz kattints ide.";
+            var GUIDE_TEXT_EN = "Enable Notifications (first row) and Display over other apps (second to last row) for alarms and pop-up windows. Click here for settings.";
+
+            function isHu() {
+              return (document.documentElement.lang || "hu").toLowerCase().indexOf("hu") === 0;
+            }
 
             function styleWarnBox(el) {
               if (!el) return;
@@ -119,10 +123,6 @@ jobs:
               notificationPermission: false,
               overlayEnabled: false
             };
-
-            function isHu() {
-              return (document.documentElement.lang || "hu").toLowerCase().indexOf("hu") === 0;
-            }
 
             function syncChoiceTexts() {
               if (isHu()) {
@@ -192,17 +192,6 @@ jobs:
               setStepVisual(step4Btn, step4Mark, ready);
             }
 
-            function handleStep4Click() {
-              warnBox = document.getElementById("sw-addon-warn-box") || warnBox;
-              styleWarnBox(warnBox);
-              if (warnBox) {
-                warnBox.style.display = "block";
-                warnBox.textContent = isHu() ? GUIDE_TEXT_HU : GUIDE_TEXT_EN;
-              }
-              callNative("checkLocationService", {});
-              setTimeout(applyStep4RealState, 60);
-            }
-
             function flashWarnBox(box) {
               if (!box) return;
               box.style.transform = "scale(0.985)";
@@ -214,44 +203,45 @@ jobs:
               }, 160);
             }
 
-            var lastWarnActivateTs = 0;
+            function showWarnGuide() {
+              warnBox = document.getElementById("sw-addon-warn-box") || warnBox;
+              styleWarnBox(warnBox);
+              if (warnBox) {
+                warnBox.style.display = "block";
+                warnBox.textContent = isHu() ? GUIDE_TEXT_HU : GUIDE_TEXT_EN;
+                flashWarnBox(warnBox);
+              }
+            }
 
-            function activateWarnBox(box, ev) {
+            var lastOpenSettingsTs = 0;
+
+            function openSettingsDirect(ev) {
               var now = Date.now();
-              if (now - lastWarnActivateTs < 350) return;
-              lastWarnActivateTs = now;
+              if (now - lastOpenSettingsTs < 350) return;
+              lastOpenSettingsTs = now;
               if (ev) {
                 ev.preventDefault();
                 ev.stopPropagation();
+                if (typeof ev.stopImmediatePropagation === "function") {
+                  ev.stopImmediatePropagation();
+                }
               }
-              styleWarnBox(box);
-              flashWarnBox(box);
-              if (box) {
-                box.style.display = "block";
-                box.textContent = isHu() ? GUIDE_TEXT_HU : GUIDE_TEXT_EN;
-              }
+              showWarnGuide();
               callNative("openAppDetailsSettings", { step: 4 });
             }
 
             document.addEventListener("pointerdown", function (ev) {
-              var target = ev && ev.target && ev.target.closest ? ev.target.closest("#sw-addon-warn-box") : null;
-              if (target) {
-                styleWarnBox(target);
-                target.style.transform = "scale(0.985)";
-              }
-            }, true);
-
-            document.addEventListener("pointerup", function (ev) {
-              var target = ev && ev.target && ev.target.closest ? ev.target.closest("#sw-addon-warn-box") : null;
-              if (target) {
-                activateWarnBox(target, ev);
+              var box = ev && ev.target && ev.target.closest ? ev.target.closest("#sw-addon-warn-box, [id*='warn-box']") : null;
+              if (box) {
+                styleWarnBox(box);
+                box.style.transform = "scale(0.985)";
               }
             }, true);
 
             document.addEventListener("click", function (ev) {
-              var target = ev && ev.target && ev.target.closest ? ev.target.closest("#sw-addon-warn-box") : null;
-              if (target) {
-                activateWarnBox(target, ev);
+              var box = ev && ev.target && ev.target.closest ? ev.target.closest("#sw-addon-warn-box, [id*='warn-box']") : null;
+              if (box) {
+                openSettingsDirect(ev);
               }
             }, true);
 
@@ -303,7 +293,8 @@ jobs:
               step4Btn.addEventListener("click", function (ev) {
                 ev.preventDefault();
                 ev.stopImmediatePropagation();
-                handleStep4Click();
+                showWarnGuide();
+                setTimeout(applyStep4RealState, 60);
               }, true);
             }
 
