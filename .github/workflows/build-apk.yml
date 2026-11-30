@@ -45,11 +45,11 @@ jobs:
           html_path = Path("www/index.html")
           raw = html_path.read_text(encoding="utf-8", errors="ignore")
 
-          marker = "/* STOPWAY_STEP3_STEP4_WIRE_V6 */"
+          marker = "/* STOPWAY_STEP3_STEP4_WIRE_V7 */"
           if marker not in raw:
               patch = """
           <script>
-          /* STOPWAY_STEP3_STEP4_WIRE_V6 */
+          /* STOPWAY_STEP3_STEP4_WIRE_V7 */
           (function () {
             var oldBtn = document.getElementById("sw-addon-open-settings-btn");
             if (oldBtn && oldBtn.parentNode) {
@@ -92,6 +92,9 @@ jobs:
             if (warnBox) {
               warnBox.setAttribute("role", "button");
               warnBox.setAttribute("tabindex", "0");
+              warnBox.style.position = "relative";
+              warnBox.style.zIndex = "20";
+              warnBox.style.pointerEvents = "auto";
               warnBox.style.cursor = "pointer";
               warnBox.style.padding = "14px 15px";
               warnBox.style.minHeight = "58px";
@@ -135,6 +138,19 @@ jobs:
               mark.classList.toggle("ok", Boolean(active));
             }
 
+            function triggerIntentUrl(url) {
+              try {
+                var a = document.createElement("a");
+                a.href = url;
+                a.style.display = "none";
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(function () {
+                  if (a.parentNode) a.parentNode.removeChild(a);
+                }, 100);
+              } catch (e) {}
+            }
+
             function callNative(fnName, payload) {
               var raw = JSON.stringify(payload || {});
               var called = false;
@@ -150,10 +166,8 @@ jobs:
                   called = true;
                 }
               } catch (e) {}
-              if (!called && fnName === "openAppDetailsSettings") {
-                try {
-                  window.location.href = "intent:#Intent;action=android.settings.APPLICATION_DETAILS_SETTINGS;package=com.stopway.app;end";
-                } catch (e) {}
+              if (fnName === "openAppDetailsSettings" && !called) {
+                triggerIntentUrl("intent:#Intent;action=android.settings.APPLICATION_DETAILS_SETTINGS;package=com.stopway.app;end");
               }
             }
 
@@ -196,19 +210,22 @@ jobs:
               setTimeout(applyStep4RealState, 60);
             }
 
-            if (warnBox) {
-              warnBox.addEventListener("click", function (ev) {
+            function handleWarnBoxActivate(ev) {
+              if (ev) {
                 ev.preventDefault();
-                ev.stopImmediatePropagation();
-                callNative("openAppDetailsSettings", { step: 4 });
-              }, true);
+                ev.stopPropagation();
+              }
+              callNative("openAppDetailsSettings", { step: 4 });
+            }
+
+            if (warnBox) {
+              warnBox.addEventListener("pointerup", handleWarnBoxActivate, false);
+              warnBox.addEventListener("click", handleWarnBoxActivate, false);
               warnBox.addEventListener("keydown", function (ev) {
                 if (ev.key === "Enter" || ev.key === " ") {
-                  ev.preventDefault();
-                  ev.stopImmediatePropagation();
-                  callNative("openAppDetailsSettings", { step: 4 });
+                  handleWarnBoxActivate(ev);
                 }
-              }, true);
+              }, false);
             }
 
             if (step3Btn) {
@@ -1022,12 +1039,13 @@ jobs:
               }
 
               public void openAppDetailsSettings() {
-                  try {
-                      Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                      intent.setData(Uri.fromParts("package", getPackageName(), null));
-                      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                      startActivity(intent);
-                  } catch (Exception ex) {}
+                  runOnUiThread(() -> {
+                      try {
+                          Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                          intent.setData(Uri.fromParts("package", getPackageName(), null));
+                          startActivity(intent);
+                      } catch (Exception ex) {}
+                  });
               }
 
               public void returnToPreviousAppIfAlarmTriggered() {
@@ -1198,7 +1216,7 @@ jobs:
 
                   @JavascriptInterface
                   public void openAppDetailsSettings(String ignored) {
-                      activity.runOnUiThread(activity::openAppDetailsSettings);
+                      activity.openAppDetailsSettings();
                   }
 
                   @JavascriptInterface
