@@ -45,11 +45,11 @@ jobs:
           html_path = Path("www/index.html")
           raw = html_path.read_text(encoding="utf-8", errors="ignore")
 
-          marker = "/* STOPWAY_STEP3_STEP4_WIRE_V20 */"
+          marker = "/* STOPWAY_STEP3_STEP4_WIRE_V21 */"
           if marker not in raw:
               patch = """
           <script>
-          /* STOPWAY_STEP3_STEP4_WIRE_V20 */
+          /* STOPWAY_STEP3_STEP4_WIRE_V21 */
           (function () {
             var oldBtn = document.getElementById("sw-addon-open-settings-btn");
             if (oldBtn && oldBtn.parentNode) {
@@ -208,7 +208,9 @@ jobs:
               styleWarnBox(warnBox);
               if (warnBox) {
                 warnBox.style.display = "block";
-                warnBox.textContent = isHu() ? GUIDE_TEXT_HU : GUIDE_TEXT_EN;
+                if (!warnBox.textContent || !warnBox.textContent.trim()) {
+                  warnBox.textContent = isHu() ? GUIDE_TEXT_HU : GUIDE_TEXT_EN;
+                }
                 flashWarnBox(warnBox);
               }
             }
