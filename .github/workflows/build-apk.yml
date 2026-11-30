@@ -215,12 +215,7 @@ jobs:
               }
             }
 
-            var lastOpenSettingsTs = 0;
-
-            function openSettingsDirect(ev) {
-              var now = Date.now();
-              if (now - lastOpenSettingsTs < 350) return;
-              lastOpenSettingsTs = now;
+            function openAppSettingsNow(ev) {
               if (ev) {
                 ev.preventDefault();
                 ev.stopPropagation();
@@ -243,7 +238,7 @@ jobs:
             document.addEventListener("click", function (ev) {
               var box = ev && ev.target && ev.target.closest ? ev.target.closest("#sw-addon-warn-box, [id*='warn-box']") : null;
               if (box) {
-                openSettingsDirect(ev);
+                openAppSettingsNow(ev);
               }
             }, true);
 
@@ -293,16 +288,7 @@ jobs:
 
             if (step4Btn) {
               step4Btn.addEventListener("click", function (ev) {
-                if (ev) {
-                  ev.preventDefault();
-                  ev.stopPropagation();
-                  if (typeof ev.stopImmediatePropagation === "function") {
-                    ev.stopImmediatePropagation();
-                  }
-                }
-                showWarnGuide();
-                callNative("openAppDetailsSettings", { step: 4 });
-                setTimeout(applyStep4RealState, 60);
+                openAppSettingsNow(ev);
               }, true);
             }
 
