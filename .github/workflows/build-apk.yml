@@ -45,11 +45,11 @@ jobs:
           html_path = Path("www/index.html")
           raw = html_path.read_text(encoding="utf-8", errors="ignore")
 
-          marker = "/* STOPWAY_STEP3_STEP4_WIRE_V9 */"
+          marker = "/* STOPWAY_STEP3_STEP4_WIRE_V11 */"
           if marker not in raw:
               patch = """
           <script>
-          /* STOPWAY_STEP3_STEP4_WIRE_V9 */
+          /* STOPWAY_STEP3_STEP4_WIRE_V11 */
           (function () {
             var oldBtn = document.getElementById("sw-addon-open-settings-btn");
             if (oldBtn && oldBtn.parentNode) {
@@ -220,17 +220,11 @@ jobs:
               }
               styleWarnBox(box);
               flashWarnBox(box);
-              var bridgeOk = callNative("openAppDetailsSettings", { step: 4 });
               if (box) {
                 box.style.display = "block";
-                box.textContent = isHu()
-                  ? (bridgeOk
-                      ? "StopWake beállításainak megnyitása... Kapcsold be az Értesítéseket és a Megjelenés legfelül (háttérből való feljövetel) kapcsolót."
-                      : GUIDE_TEXT_HU + " (A natív híd nem válaszolt: Beállítások -> Alkalmazások -> StopWake -> Értesítések / Megjelenés legfelül.)")
-                  : (bridgeOk
-                      ? "Opening StopWake settings... Enable Notifications and Display over other apps (pop up from background)."
-                      : GUIDE_TEXT_EN + " (Native bridge unavailable: Settings -> Apps -> StopWake -> Notifications / Display over other apps.)");
+                box.textContent = isHu() ? GUIDE_TEXT_HU : GUIDE_TEXT_EN;
               }
+              callNative("openAppDetailsSettings", { step: 4 });
             }
 
             document.addEventListener("pointerdown", function (ev) {
