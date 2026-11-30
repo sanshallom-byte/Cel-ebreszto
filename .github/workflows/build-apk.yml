@@ -45,11 +45,11 @@ jobs:
           html_path = Path("www/index.html")
           raw = html_path.read_text(encoding="utf-8", errors="ignore")
 
-          marker = "/* STOPWAY_STEP3_STEP4_WIRE_V11 */"
+          marker = "/* STOPWAY_STEP3_STEP4_WIRE_V12 */"
           if marker not in raw:
               patch = """
           <script>
-          /* STOPWAY_STEP3_STEP4_WIRE_V11 */
+          /* STOPWAY_STEP3_STEP4_WIRE_V12 */
           (function () {
             var oldBtn = document.getElementById("sw-addon-open-settings-btn");
             if (oldBtn && oldBtn.parentNode) {
@@ -1065,6 +1065,10 @@ jobs:
                           Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
                           intent.setData(Uri.fromParts("package", getPackageName(), null));
                           startActivity(intent);
+                          return;
+                      } catch (Exception ex) {}
+                      try {
+                          startActivity(new Intent(Settings.ACTION_SETTINGS));
                       } catch (Exception ex) {}
                   });
               }
