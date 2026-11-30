@@ -44,13 +44,47 @@ jobs:
 
           html_path = Path("www/index.html")
           raw = html_path.read_text(encoding="utf-8", errors="ignore")
-          marker = "/* STOPWAY_REAL_STATE_ENFORCER_V4 */"
+
+          marker = "/* STOPWAY_STEP3_STEP4_WIRE_V1 */"
           if marker not in raw:
               patch = """
           <script>
-          /* STOPWAY_REAL_STATE_ENFORCER_V4 */
-          (function() {
-            window.__stopwayRealState = window.__stopwayRealState || {
+          /* STOPWAY_STEP3_STEP4_WIRE_V1 */
+          (function () {
+            var choiceBackdrop = document.getElementById("sw-addon-bg-choice-backdrop");
+            if (!choiceBackdrop) {
+              choiceBackdrop = document.createElement("div");
+              choiceBackdrop.id = "sw-addon-bg-choice-backdrop";
+              choiceBackdrop.className = "sw-addon-backdrop";
+              choiceBackdrop.setAttribute("role", "dialog");
+              choiceBackdrop.setAttribute("aria-modal", "true");
+              choiceBackdrop.innerHTML =
+                '<div class="sw-addon-card">' +
+                  '<h3 id="sw-addon-bg-choice-title" class="sw-addon-title"></h3>' +
+                  '<p id="sw-addon-bg-choice-desc" style="margin:0; font-size:0.9rem; line-height:1.45;"></p>' +
+                  '<div class="sw-addon-actions">' +
+                    '<button id="sw-addon-bg-choice-yes" class="sw-addon-btn primary" type="button"></button>' +
+                    '<button id="sw-addon-bg-choice-no" class="sw-addon-btn danger" type="button"></button>' +
+                  '</div>' +
+                '</div>';
+              document.body.appendChild(choiceBackdrop);
+            }
+
+            var choiceTitle = document.getElementById("sw-addon-bg-choice-title");
+            var choiceDesc = document.getElementById("sw-addon-bg-choice-desc");
+            var choiceYesBtn = document.getElementById("sw-addon-bg-choice-yes");
+            var choiceNoBtn = document.getElementById("sw-addon-bg-choice-no");
+
+            var step3Btn = document.getElementById("sw-addon-step-3");
+            var step3Mark = document.getElementById("sw-addon-step-3-mark");
+            var step4Btn = document.getElementById("sw-addon-step-4");
+            var step4Mark = document.getElementById("sw-addon-step-4-mark");
+            var bgBackdrop = document.getElementById("sw-addon-bg-backdrop");
+            var bgBackBtn = document.getElementById("sw-addon-bg-back");
+            var bgConfirmBtn = document.getElementById("sw-addon-bg-confirm");
+            var warnBox = document.getElementById("sw-addon-warn-box");
+
+            var latestNativeState = {
               locationEnabled: false,
               locationPermission: false,
               backgroundEnabled: false,
@@ -59,105 +93,150 @@ jobs:
               overlayEnabled: false
             };
 
-            function hideDenyDialogs() {
-              var nodes = document.querySelectorAll('div, section, dialog, [role="dialog"]');
-              nodes.forEach(function(n) {
-                var txt = (n.innerText || '').toLowerCase();
-                if (txt.indexOf('biztos, hogy nem engedélyezed') !== -1 && txt.length < 400) {
-                  var box = n.closest('[role="dialog"], dialog') || n;
-                  if (box && box !== document.body && box !== document.documentElement) {
-                    box.style.display = 'none';
-                  }
-                }
-              });
+            function isHu() {
+              return (document.documentElement.lang || "hu").toLowerCase().indexOf("hu") === 0;
             }
 
-            function applyRealStateToDom(st) {
-              if (!st) return;
-              window.__stopwayRealState = Object.assign({}, window.__stopwayRealState, st);
-
-              var checks = [
-                { keys: ['notif', 'értesít', '4.', 'negyed', 'legfelül'], active: !!st.notificationsEnabled },
-                { keys: ['háttér', 'bg', '3.', 'harmad', 'nonstop'], active: !!st.backgroundEnabled },
-                { keys: ['engedély', 'perm', '2.', 'másod'], active: !!st.locationPermission },
-                { keys: ['helyadat', 'gps', '1.', 'első'], active: !!st.locationEnabled }
-              ];
-
-              var els = document.querySelectorAll('button, [role="button"], .row, .item, .step, .perm-row, .card, label, div, span');
-              els.forEach(function(el) {
-                if (!el || el.children.length > 4) return;
-                var txt = (el.innerText || '').toLowerCase().trim();
-                if (!txt || txt.length > 140) return;
-                checks.forEach(function(c) {
-                  var matched = c.keys.some(function(k) { return txt.indexOf(k) !== -1; });
-                  if (matched && !c.active) {
-                    if (el.classList) {
-                      ['active', 'enabled', 'granted', 'ok', 'done', 'success', 'green', 'is-on', 'on', 'checked'].forEach(function(cls) {
-                        el.classList.remove(cls);
-                      });
-                    }
-                    var bg = window.getComputedStyle ? window.getComputedStyle(el).backgroundColor : '';
-                    if (bg && (bg.indexOf('rgb(34, 197, 94)') !== -1 || bg.indexOf('rgb(22, 163, 74)') !== -1 || bg.indexOf('rgb(16, 185, 129)') !== -1 || bg.indexOf('rgb(76, 175, 80)') !== -1)) {
-                      el.style.backgroundColor = '';
-                    }
-                  }
-                });
-              });
-            }
-
-            var prevReceive = window.StopWayReceive;
-            window.StopWayReceive = function(payload) {
-              try {
-                var data = typeof payload === 'string' ? JSON.parse(payload) : payload;
-                if (data && data.type === 'STOPWAY_PERM_STATE') {
-                  applyRealStateToDom(data);
-                }
-              } catch (e) {}
-              if (typeof prevReceive === 'function') {
-                return prevReceive(payload);
+            function syncChoiceTexts() {
+              if (isHu()) {
+                choiceTitle.textContent = "Háttérben futó csatlakozás";
+                choiceDesc.textContent = "Engedélyezed, hogy a háttérben mindig csatlakozzon? Ha nem engedélyezed, zárolt képernyő vagy más alkalmazás közben leállhat a követés.";
+                choiceYesBtn.textContent = "Igen, engedélyezem";
+                choiceNoBtn.textContent = "Nem engedélyezem";
+              } else {
+                choiceTitle.textContent = "Background connection";
+                choiceDesc.textContent = "Do you allow the app to always connect in the background? If not allowed, tracking may stop when locked or in another app.";
+                choiceYesBtn.textContent = "Yes, allow";
+                choiceNoBtn.textContent = "Do not allow";
               }
-            };
+            }
 
-            window.addEventListener('message', function(ev) {
+            function setStepVisual(btn, mark, active) {
+              if (!btn || !mark) return;
+              btn.classList.toggle("done", Boolean(active));
+              mark.textContent = active ? "✓" : "○";
+              mark.classList.toggle("ok", Boolean(active));
+            }
+
+            function callNative(fnName, payload) {
+              var raw = JSON.stringify(payload || {});
               try {
-                var data = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data;
-                if (data && data.type === 'STOPWAY_PERM_STATE') {
-                  applyRealStateToDom(data);
+                if (window.StopWayNative && typeof window.StopWayNative[fnName] === "function") {
+                  window.StopWayNative[fnName](raw);
                 }
               } catch (e) {}
+              try {
+                if (window.Android && typeof window.Android[fnName] === "function") {
+                  window.Android[fnName](raw);
+                }
+              } catch (e) {}
+            }
+
+            function markStep3Approved() {
+              choiceBackdrop.classList.remove("open");
+              if (bgBackdrop) bgBackdrop.classList.remove("open");
+              latestNativeState.backgroundEnabled = true;
+              setStepVisual(step3Btn, step3Mark, true);
+              callNative("enableBackgroundAndNonstopGps", { background: true, nonstop: true });
+              callNative("startNonstopLocation", { background: true, nonstop: true });
+            }
+
+            function markStep3Denied() {
+              choiceBackdrop.classList.remove("open");
+              latestNativeState.backgroundEnabled = false;
+              setStepVisual(step3Btn, step3Mark, false);
+              if (bgBackdrop) {
+                bgBackdrop.classList.add("open");
+              }
+            }
+
+            function openStep3Choice() {
+              syncChoiceTexts();
+              choiceBackdrop.classList.add("open");
+            }
+
+            function applyStep4RealState() {
+              var ready = Boolean(latestNativeState.notificationPermission && latestNativeState.overlayEnabled);
+              latestNativeState.notificationsEnabled = ready;
+              setStepVisual(step4Btn, step4Mark, ready);
+            }
+
+            function handleStep4Click() {
+              if (warnBox) {
+                warnBox.style.display = "block";
+                warnBox.textContent = isHu()
+                  ? "Engedélyezd az üzeneteket/értesítéseket és a Megjelenés legfelül (háttérből való feljövetel) kapcsolót a StopWake beállításainál."
+                  : "Enable notifications/messages and Display over other apps (pop up from background) in StopWake settings.";
+              }
+              callNative("requestNotificationPermission", { step: 4 });
+              setTimeout(applyStep4RealState, 120);
+            }
+
+            if (step3Btn) {
+              step3Btn.addEventListener("click", function (ev) {
+                ev.preventDefault();
+                ev.stopImmediatePropagation();
+                openStep3Choice();
+              }, true);
+            }
+
+            if (choiceYesBtn) {
+              choiceYesBtn.addEventListener("click", function (ev) {
+                ev.preventDefault();
+                ev.stopImmediatePropagation();
+                markStep3Approved();
+              }, true);
+            }
+
+            if (choiceNoBtn) {
+              choiceNoBtn.addEventListener("click", function (ev) {
+                ev.preventDefault();
+                ev.stopImmediatePropagation();
+                markStep3Denied();
+              }, true);
+            }
+
+            if (bgBackBtn) {
+              bgBackBtn.addEventListener("click", function (ev) {
+                ev.preventDefault();
+                ev.stopImmediatePropagation();
+                if (bgBackdrop) bgBackdrop.classList.remove("open");
+                openStep3Choice();
+              }, true);
+            }
+
+            if (bgConfirmBtn) {
+              bgConfirmBtn.addEventListener("click", function (ev) {
+                ev.preventDefault();
+                ev.stopImmediatePropagation();
+                if (bgBackdrop) bgBackdrop.classList.remove("open");
+                latestNativeState.backgroundEnabled = false;
+                setStepVisual(step3Btn, step3Mark, false);
+                callNative("disableBackgroundLocation", { background: false, nonstop: false });
+              }, true);
+            }
+
+            if (step4Btn) {
+              step4Btn.addEventListener("click", function (ev) {
+                ev.preventDefault();
+                ev.stopImmediatePropagation();
+                handleStep4Click();
+              }, true);
+            }
+
+            window.addEventListener("message", function (ev) {
+              var data = ev && ev.data;
+              if (!data || typeof data !== "object") return;
+              if (data.type === "STOPWAY_PERM_STATE") {
+                latestNativeState = Object.assign({}, latestNativeState, data);
+                if (typeof data.backgroundEnabled === "boolean") {
+                  setStepVisual(step3Btn, step3Mark, data.backgroundEnabled);
+                }
+                applyStep4RealState();
+              }
             });
 
-            document.addEventListener('click', function(ev) {
-              var target = ev.target ? ev.target.closest('button, [role="button"], .row, .item, .step, .perm-row, div') : null;
-              if (!target) return;
-              var txt = (target.innerText || '').toLowerCase();
-
-              var isBgStep = txt.indexOf('háttér') !== -1 || txt.indexOf('nonstop') !== -1 || txt.indexOf('3.') !== -1;
-              if (isBgStep) {
-                setTimeout(hideDenyDialogs, 10);
-                setTimeout(hideDenyDialogs, 80);
-                setTimeout(hideDenyDialogs, 250);
-                try {
-                  if (window.StopWayNative && typeof window.StopWayNative.ensureBackgroundRunning === 'function') {
-                    window.StopWayNative.ensureBackgroundRunning('');
-                  } else if (window.Android && typeof window.Android.ensureBackgroundRunning === 'function') {
-                    window.Android.ensureBackgroundRunning('');
-                  }
-                } catch (e) {}
-              }
-
-              var isNotifBtn = txt.indexOf('értesít') !== -1 || txt.indexOf('notif') !== -1 || txt.indexOf('legfelül') !== -1 || txt.indexOf('4.') !== -1;
-              if (isNotifBtn && !window.__stopwayRealState.notificationsEnabled) {
-                try {
-                  if (window.StopWayNative && typeof window.StopWayNative.requestNotificationPermission === 'function') {
-                    window.StopWayNative.requestNotificationPermission('');
-                  } else if (window.Android && typeof window.Android.requestNotificationPermission === 'function') {
-                    window.Android.requestNotificationPermission('');
-                  }
-                } catch (e) {}
-                setTimeout(function() { applyRealStateToDom(window.__stopwayRealState); }, 60);
-              }
-            }, true);
+            setTimeout(applyStep4RealState, 100);
           })();
           </script>
           """
@@ -891,6 +970,15 @@ jobs:
                   pushPermState();
               }
 
+              public void openAppDetailsSettings() {
+                  try {
+                      Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                      intent.setData(Uri.parse("package:" + getPackageName()));
+                      intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                      startActivity(intent);
+                  } catch (Exception ex) {}
+              }
+
               public void openNotificationSettings() {
                   try {
                       Intent intent = new Intent();
@@ -1059,7 +1147,28 @@ jobs:
                   @JavascriptInterface
                   public void enableBackgroundAndNonstopGps(String ignored) {
                       activity.runOnUiThread(() -> {
+                          if (!activity.hasForegroundLocationPermission()) {
+                              ActivityCompat.requestPermissions(
+                                  activity,
+                                  new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION},
+                                  REQ_LOC
+                              );
+                          } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !activity.hasBackgroundLocationPermission()) {
+                              ActivityCompat.requestPermissions(
+                                  activity,
+                                  new String[]{Manifest.permission.ACCESS_BACKGROUND_LOCATION},
+                                  REQ_BG_LOC
+                              );
+                          }
                           activity.startServiceAction(StopWayLocationService.ACTION_START, null, null, null);
+                          activity.pushPermState();
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public void disableBackgroundLocation(String ignored) {
+                      activity.runOnUiThread(() -> {
+                          activity.startServiceAction(StopWayLocationService.ACTION_STOP, null, null, null);
                           activity.pushPermState();
                       });
                   }
@@ -1067,12 +1176,16 @@ jobs:
                   @JavascriptInterface
                   public void requestNotificationPermission(String ignored) {
                       activity.runOnUiThread(() -> {
-                          if (!activity.hasNotificationPermission()) {
-                              activity.openNotificationSettings();
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !activity.hasNotificationPermission()) {
+                              ActivityCompat.requestPermissions(
+                                  activity,
+                                  new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                                  REQ_NOTIF
+                              );
                           } else if (!activity.canDrawOverlay()) {
                               activity.openOverlaySettingsIfNeeded();
                           } else {
-                              activity.openNotificationSettings();
+                              activity.openAppDetailsSettings();
                           }
                           activity.pushPermState();
                       });
