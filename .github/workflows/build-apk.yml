@@ -293,9 +293,7 @@ jobs:
 
             if (step4Btn) {
               step4Btn.addEventListener("click", function (ev) {
-                ev.preventDefault();
-                ev.stopImmediatePropagation();
-                showWarnGuide();
+                openSettingsDirect(ev);
                 setTimeout(applyStep4RealState, 60);
               }, true);
             }
