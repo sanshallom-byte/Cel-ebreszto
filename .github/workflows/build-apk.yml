@@ -45,11 +45,11 @@ jobs:
           html_path = Path("www/index.html")
           raw = html_path.read_text(encoding="utf-8", errors="ignore")
 
-          marker = "/* STOPWAY_STEP3_STEP4_WIRE_V16 */"
+          marker = "/* STOPWAY_STEP3_STEP4_WIRE_V17 */"
           if marker not in raw:
               patch = """
           <script>
-          /* STOPWAY_STEP3_STEP4_WIRE_V16 */
+          /* STOPWAY_STEP3_STEP4_WIRE_V17 */
           (function () {
             var oldBtn = document.getElementById("sw-addon-open-settings-btn");
             if (oldBtn && oldBtn.parentNode) {
@@ -199,6 +199,7 @@ jobs:
                 warnBox.style.display = "block";
                 warnBox.textContent = isHu() ? GUIDE_TEXT_HU : GUIDE_TEXT_EN;
               }
+              callNative("checkLocationService", {});
               setTimeout(applyStep4RealState, 60);
             }
 
