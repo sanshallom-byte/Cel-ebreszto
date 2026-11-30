@@ -45,12 +45,17 @@ jobs:
           html_path = Path("www/index.html")
           raw = html_path.read_text(encoding="utf-8", errors="ignore")
 
-          marker = "/* STOPWAY_STEP3_STEP4_WIRE_V3 */"
+          marker = "/* STOPWAY_STEP3_STEP4_WIRE_V4 */"
           if marker not in raw:
               patch = """
           <script>
-          /* STOPWAY_STEP3_STEP4_WIRE_V3 */
+          /* STOPWAY_STEP3_STEP4_WIRE_V4 */
           (function () {
+            var oldBtn = document.getElementById("sw-addon-open-settings-btn");
+            if (oldBtn && oldBtn.parentNode) {
+              oldBtn.parentNode.removeChild(oldBtn);
+            }
+
             var choiceBackdrop = document.getElementById("sw-addon-bg-choice-backdrop");
             if (!choiceBackdrop) {
               choiceBackdrop = document.createElement("div");
@@ -84,15 +89,16 @@ jobs:
             var bgConfirmBtn = document.getElementById("sw-addon-bg-confirm");
             var warnBox = document.getElementById("sw-addon-warn-box");
 
-            var openSettingsBtn = document.getElementById("sw-addon-open-settings-btn");
-            if (!openSettingsBtn && warnBox && warnBox.parentNode) {
-              openSettingsBtn = document.createElement("button");
-              openSettingsBtn.id = "sw-addon-open-settings-btn";
-              openSettingsBtn.type = "button";
-              openSettingsBtn.className = "sw-addon-btn primary";
-              openSettingsBtn.style.display = "none";
-              openSettingsBtn.style.width = "100%";
-              warnBox.parentNode.insertBefore(openSettingsBtn, warnBox.nextSibling);
+            if (warnBox) {
+              warnBox.setAttribute("role", "button");
+              warnBox.setAttribute("tabindex", "0");
+              warnBox.style.cursor = "pointer";
+              warnBox.style.padding = "13px 14px";
+              warnBox.style.minHeight = "56px";
+              warnBox.style.fontSize = "0.92rem";
+              warnBox.style.lineHeight = "1.45";
+              warnBox.style.fontWeight = "600";
+              warnBox.style.userSelect = "none";
             }
 
             var latestNativeState = {
@@ -120,11 +126,6 @@ jobs:
                 choiceYesBtn.textContent = "Yes, allow";
                 choiceNoBtn.textContent = "Do not allow";
               }
-              if (openSettingsBtn) {
-                openSettingsBtn.textContent = isHu()
-                  ? "Beállításokhoz kattints ide"
-                  : "Click here for settings";
-              }
             }
 
             function setStepVisual(btn, mark, active) {
@@ -136,16 +137,24 @@ jobs:
 
             function callNative(fnName, payload) {
               var raw = JSON.stringify(payload || {});
+              var called = false;
               try {
                 if (window.StopWayNative && typeof window.StopWayNative[fnName] === "function") {
                   window.StopWayNative[fnName](raw);
+                  called = true;
                 }
               } catch (e) {}
               try {
                 if (window.Android && typeof window.Android[fnName] === "function") {
                   window.Android[fnName](raw);
+                  called = true;
                 }
               } catch (e) {}
+              if (!called && fnName === "openAppDetailsSettings") {
+                try {
+                  window.location.href = "android-app://com.android.settings";
+                } catch (e) {}
+              }
             }
 
             function markStep3Approved() {
@@ -178,24 +187,27 @@ jobs:
             }
 
             function handleStep4Click() {
-              syncChoiceTexts();
               if (warnBox) {
                 warnBox.style.display = "block";
                 warnBox.textContent = isHu()
-                  ? "Engedélyezd az üzeneteket/értesítéseket és a Megjelenés legfelül (háttérből való feljövetel) kapcsolót a StopWake beállításainál."
-                  : "Enable notifications/messages and Display over other apps (pop up from background) in StopWake settings.";
-              }
-              if (openSettingsBtn) {
-                openSettingsBtn.style.display = "block";
+                  ? "Engedélyezd az üzeneteket/értesítéseket és a Megjelenés legfelül (háttérből való feljövetel) kapcsolót a StopWake beállításainál. Beállításokhoz kattints ide."
+                  : "Enable notifications/messages and Display over other apps (pop up from background) in StopWake settings. Click here for settings.";
               }
               setTimeout(applyStep4RealState, 60);
             }
 
-            if (openSettingsBtn) {
-              openSettingsBtn.addEventListener("click", function (ev) {
+            if (warnBox) {
+              warnBox.addEventListener("click", function (ev) {
                 ev.preventDefault();
                 ev.stopImmediatePropagation();
                 callNative("openAppDetailsSettings", { step: 4 });
+              }, true);
+              warnBox.addEventListener("keydown", function (ev) {
+                if (ev.key === "Enter" || ev.key === " ") {
+                  ev.preventDefault();
+                  ev.stopImmediatePropagation();
+                  callNative("openAppDetailsSettings", { step: 4 });
+                }
               }, true);
             }
 
@@ -912,11 +924,13 @@ jobs:
               private static final int REQ_NOTIF = 3003;
 
               private static WeakReference<MainActivity> instanceRef = new WeakReference<>(null);
+              private NativeBridge nativeBridge;
 
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   instanceRef = new WeakReference<>(this);
+                  nativeBridge = new NativeBridge(this);
 
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
                       setShowWhenLocked(true);
@@ -928,7 +942,21 @@ jobs:
                       );
                   }
 
-                  getBridge().getWebView().post(() -> {
+                  attachBridgeToWebView();
+
+                  if (getBridge() != null && getBridge().getWebView() != null) {
+                      getBridge().getWebView().post(() -> {
+                          attachBridgeToWebView();
+                          pushPermState();
+                      });
+                  }
+
+                  handleAlarmIntent(getIntent());
+              }
+
+              private void attachBridgeToWebView() {
+                  try {
+                      if (getBridge() == null) return;
                       WebView wv = getBridge().getWebView();
                       if (wv == null) return;
                       wv.getSettings().setJavaScriptEnabled(true);
@@ -943,14 +971,12 @@ jobs:
                           }
                       });
 
-                      NativeBridge bridge = new NativeBridge(this);
-                      wv.addJavascriptInterface(bridge, "StopWayNative");
-                      wv.addJavascriptInterface(bridge, "Android");
-
-                      pushPermState();
-                  });
-
-                  handleAlarmIntent(getIntent());
+                      if (nativeBridge == null) {
+                          nativeBridge = new NativeBridge(this);
+                      }
+                      wv.addJavascriptInterface(nativeBridge, "StopWayNative");
+                      wv.addJavascriptInterface(nativeBridge, "Android");
+                  } catch (Exception ex) {}
               }
 
               @Override
@@ -980,6 +1006,7 @@ jobs:
               @Override
               public void onResume() {
                   super.onResume();
+                  attachBridgeToWebView();
                   pushPermState();
               }
 
@@ -997,10 +1024,14 @@ jobs:
               public void openAppDetailsSettings() {
                   try {
                       Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                      intent.setData(Uri.parse("package:" + getPackageName()));
-                      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                      intent.setData(Uri.fromParts("package", getPackageName(), null));
                       startActivity(intent);
-                  } catch (Exception ex) {}
+                  } catch (Exception ex) {
+                      try {
+                          Intent fallback = new Intent(Settings.ACTION_SETTINGS);
+                          startActivity(fallback);
+                      } catch (Exception ignored) {}
+                  }
               }
 
               public void returnToPreviousAppIfAlarmTriggered() {
@@ -1171,17 +1202,12 @@ jobs:
 
                   @JavascriptInterface
                   public void openAppDetailsSettings(String ignored) {
-                      activity.runOnUiThread(() -> {
-                          activity.openAppDetailsSettings();
-                          activity.pushPermState();
-                      });
+                      activity.runOnUiThread(activity::openAppDetailsSettings);
                   }
 
                   @JavascriptInterface
                   public void requestNotificationPermission(String ignored) {
-                      activity.runOnUiThread(() -> {
-                          activity.pushPermState();
-                      });
+                      activity.runOnUiThread(activity::pushPermState);
                   }
 
                   @JavascriptInterface
