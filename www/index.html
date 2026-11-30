@@ -4391,11 +4391,31 @@
         return false;
       };
 
-      function showGuideAndOpenSettings(ev) {
+      function markStep4DoneAndOpen(ev) {
         if (ev) {
           ev.preventDefault();
           ev.stopImmediatePropagation();
         }
+        try {
+          if (typeof perms === "object" && perms) {
+            perms.alerts = true;
+          }
+          if (typeof step4GuideShown === "boolean") {
+            step4GuideShown = true;
+          }
+          if (typeof refreshAddonUI === "function") {
+            refreshAddonUI();
+          }
+        } catch (e) {}
+
+        var step4El = document.getElementById("sw-addon-step-4");
+        var markEl = document.getElementById("sw-addon-step-4-mark");
+        if (step4El) step4El.classList.add("done");
+        if (markEl) {
+          markEl.textContent = "✓";
+          markEl.classList.add("ok");
+        }
+
         var box = document.getElementById("sw-addon-warn-box");
         if (box) {
           var isHu = (document.documentElement.lang || "hu").toLowerCase().indexOf("hu") === 0;
@@ -4405,12 +4425,13 @@
           box.style.display = "block";
           box.style.cursor = "pointer";
         }
+
         window.openStopWaySettings();
       }
 
       var step4 = document.getElementById("sw-addon-step-4");
       if (step4) {
-        step4.addEventListener("click", showGuideAndOpenSettings, true);
+        step4.addEventListener("click", markStep4DoneAndOpen, true);
       }
 
       var warnBox = document.getElementById("sw-addon-warn-box");
