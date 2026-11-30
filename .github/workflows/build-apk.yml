@@ -45,11 +45,11 @@ jobs:
           html_path = Path("www/index.html")
           raw = html_path.read_text(encoding="utf-8", errors="ignore")
 
-          marker = "/* STOPWAY_STEP3_STEP4_WIRE_V15 */"
+          marker = "/* STOPWAY_STEP3_STEP4_WIRE_V16 */"
           if marker not in raw:
               patch = """
           <script>
-          /* STOPWAY_STEP3_STEP4_WIRE_V15 */
+          /* STOPWAY_STEP3_STEP4_WIRE_V16 */
           (function () {
             var oldBtn = document.getElementById("sw-addon-open-settings-btn");
             if (oldBtn && oldBtn.parentNode) {
@@ -91,24 +91,6 @@ jobs:
 
             var GUIDE_TEXT_HU = "Engedélyezd az üzeneteket/értesítéseket és a Megjelenés legfelül (háttérből való feljövetel) kapcsolót a StopWake beállításainál. Beállításokhoz kattints ide.";
             var GUIDE_TEXT_EN = "Enable notifications/messages and Display over other apps (pop up from background) in StopWake settings. Click here for settings.";
-
-            function appendDiagLog(msg) {
-              try {
-                var now = new Date();
-                var pad = function (n) { return String(n).padStart(2, "0"); };
-                var ms = String(now.getMilliseconds()).padStart(3, "0");
-                var line = "[" + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds()) + "." + ms + "] WARN_CLICK — " + msg;
-                var nodes = Array.from(document.querySelectorAll("pre, code, textarea, div, section"));
-                for (var i = 0; i < nodes.length; i++) {
-                  var el = nodes[i];
-                  if (el && el.children.length === 0 && typeof el.textContent === "string" && el.textContent.indexOf("INIT — Naplózó betöltve") !== -1) {
-                    el.textContent = el.textContent.trimEnd() + "\\n" + line;
-                    el.scrollTop = el.scrollHeight;
-                    break;
-                  }
-                }
-              } catch (e) {}
-            }
 
             function styleWarnBox(el) {
               if (!el) return;
@@ -166,32 +148,18 @@ jobs:
             function callNative(fnName, payload) {
               var raw = JSON.stringify(payload || {});
               var called = false;
-              var info = [];
               try {
                 if (window.StopWayNative && typeof window.StopWayNative[fnName] === "function") {
                   window.StopWayNative[fnName](raw);
                   called = true;
-                  info.push("StopWayNative." + fnName + "=ok");
-                } else {
-                  info.push("StopWayNative." + fnName + "=missing");
                 }
-              } catch (e) {
-                info.push("StopWayNative." + fnName + "=err:" + (e && e.message ? e.message : e));
-              }
+              } catch (e) {}
               try {
                 if (window.Android && typeof window.Android[fnName] === "function") {
                   window.Android[fnName](raw);
                   called = true;
-                  info.push("Android." + fnName + "=ok");
-                } else {
-                  info.push("Android." + fnName + "=missing");
                 }
-              } catch (e) {
-                info.push("Android." + fnName + "=err:" + (e && e.message ? e.message : e));
-              }
-              if (fnName === "openAppDetailsSettings") {
-                appendDiagLog(info.join(" | "));
-              }
+              } catch (e) {}
               return called;
             }
 
