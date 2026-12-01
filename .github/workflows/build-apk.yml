@@ -40,10 +40,25 @@ jobs:
           fi
           if [ -f www/index.html ]; then
             python3 - <<'PY'
+          import re
           from pathlib import Path
 
           html_path = Path("www/index.html")
           raw = html_path.read_text(encoding="utf-8", errors="ignore")
+
+          # Régi ütköző stopway-step4-open-fix blokk eltávolítása, ha jelen van
+          raw = re.sub(
+              r'\s*<!--[^>]*-->\s*<script[^>]*id=["\']stopway-step4-open-fix["\'][^>]*>.*?</script>',
+              "",
+              raw,
+              flags=re.DOTALL | re.IGNORECASE,
+          )
+          raw = re.sub(
+              r'\s*<script[^>]*id=["\']stopway-step4-open-fix["\'][^>]*>.*?</script>',
+              "",
+              raw,
+              flags=re.DOTALL | re.IGNORECASE,
+          )
 
           marker = "/* STOPWAY_STEP3_STEP4_WIRE_V22 */"
           if marker not in raw:
@@ -155,13 +170,17 @@ jobs:
                 }
               } catch (e) {}
               try {
-                if (window.Android && typeof window.Android[fnName] === "function") {
+                if (!called && window.Android && typeof window.Android[fnName] === "function") {
                   window.Android[fnName](raw);
                   called = true;
                 }
               } catch (e) {}
               return called;
             }
+
+            window.openStopWaySettings = function () {
+              return callNative("openAppDetailsSettings", { source: "stopway_v6", action: "openAppDetailsSettings", step: 4 });
+            };
 
             function markStep3Approved() {
               choiceBackdrop.classList.remove("open");
@@ -224,7 +243,7 @@ jobs:
                 }
               }
               showWarnGuide();
-              callNative("openAppDetailsSettings", { step: 4 });
+              window.openStopWaySettings();
             }
 
             document.addEventListener("pointerdown", function (ev) {
