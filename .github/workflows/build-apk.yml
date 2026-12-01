@@ -411,13 +411,20 @@ jobs:
               return called;
             }
 
+            function keepBackgroundGpsAlive() {
+              callNative("ensureBackgroundRunning", { background: true, nonstop: true });
+              callNative("startNonstopLocation", { background: true, nonstop: true });
+              callNative("pollLocation", { background: true });
+            }
+
             function markStep3Approved() {
               if (choiceBackdrop) choiceBackdrop.classList.remove("open");
               if (bgBackdrop) bgBackdrop.classList.remove("open");
               latestNativeState.backgroundEnabled = true;
+              latestNativeState.serviceRunning = true;
               setStepVisual(step3Btn, step3Mark, true);
               callNative("enableBackgroundAndNonstopGps", { background: true, nonstop: true });
-              callNative("startNonstopLocation", { background: true, nonstop: true });
+              keepBackgroundGpsAlive();
             }
 
             function markStep3DeniedInitial() {
@@ -431,6 +438,7 @@ jobs:
             function confirmStep3DeniedFinal() {
               if (bgBackdrop) bgBackdrop.classList.remove("open");
               latestNativeState.backgroundEnabled = false;
+              latestNativeState.serviceRunning = false;
               setStepVisual(step3Btn, step3Mark, false);
               callNative("disableBackgroundLocation", { background: false, nonstop: false });
             }
@@ -552,8 +560,8 @@ jobs:
                 if (typeof data.backgroundEnabled === "boolean") {
                   setStepVisual(step3Btn, step3Mark, data.backgroundEnabled);
                 }
-                if (data.serviceRunning) {
-                  callNative("ensureBackgroundRunning", { running: true });
+                if (data.serviceRunning || data.backgroundEnabled) {
+                  keepBackgroundGpsAlive();
                 }
                 applyStep4RealState();
               }
@@ -561,10 +569,14 @@ jobs:
 
             document.addEventListener("visibilitychange", function () {
               syncTexts();
-              if (!document.hidden) {
+              if (document.hidden) {
+                if (latestNativeState.serviceRunning || latestNativeState.backgroundEnabled || (step3Btn && step3Btn.classList.contains("done"))) {
+                  keepBackgroundGpsAlive();
+                }
+              } else {
                 callNative("checkLocationService", {});
                 if (latestNativeState.serviceRunning || latestNativeState.backgroundEnabled) {
-                  callNative("ensureBackgroundRunning", { resume: true });
+                  keepBackgroundGpsAlive();
                 }
               }
             });
@@ -891,9 +903,16 @@ jobs:
                       return START_STICKY;
                   }
 
+                  if (ACTION_POLL.equals(action)) {
+                      running = true;
+                      acquireWakeLock();
+                      requestUpdatesNow();
+                      return START_STICKY;
+                  }
+
                   running = true;
                   acquireWakeLock();
-                  Notification notif = buildForegroundNotification("StopWay figyelés aktív");
+                  Notification notif = buildForegroundNotification("StopWay háttér-helyzetkövetés aktív");
                   try {
                       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                           startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
@@ -915,10 +934,10 @@ jobs:
                   try {
                       locationManager.removeUpdates(this);
                       if (hasFine && locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-                          locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 2000L, 0f, this, Looper.getMainLooper());
+                          locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1500L, 0f, this, Looper.getMainLooper());
                       }
                       if (hasCoarse && locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-                          locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 4000L, 0f, this, Looper.getMainLooper());
+                          locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 3000L, 0f, this, Looper.getMainLooper());
                       }
                       Location best = null;
                       if (hasFine) {
@@ -954,6 +973,7 @@ jobs:
                   try {
                       JSONObject obj = new JSONObject();
                       obj.put("type", "STOPWAY_GPS_POSITION");
+                      obj.put("background", true);
                       JSONObject coords = new JSONObject();
                       coords.put("latitude", location.getLatitude());
                       coords.put("longitude", location.getLongitude());
