@@ -1,3 +1,13 @@
+Skip to content
+Cel-ebreszto
+Repository navigation
+Code
+Issues
+Pull requests
+Build Android APK
+Update build-apk.yml #103
+Workflow file for this run
+.github/workflows/build-apk.yml at 8cac52d
 name: Build Android APK
 
 on:
@@ -41,21 +51,18 @@ jobs:
           if [ -f www/index.html ]; then
             python3 - <<'PY'
           from pathlib import Path
-
           html_path = Path("www/index.html")
           raw = html_path.read_text(encoding="utf-8", errors="ignore")
-
-          marker = "/* STOPWAY_STEP3_STEP4_WIRE_V22 */"
+          marker = "/* STOPWAY_STEP3_STEP4_WIRE_V15 */"
           if marker not in raw:
               patch = """
           <script>
-          /* STOPWAY_STEP3_STEP4_WIRE_V22 */
+          /* STOPWAY_STEP3_STEP4_WIRE_V15 */
           (function () {
             var oldBtn = document.getElementById("sw-addon-open-settings-btn");
             if (oldBtn && oldBtn.parentNode) {
               oldBtn.parentNode.removeChild(oldBtn);
             }
-
             var choiceBackdrop = document.getElementById("sw-addon-bg-choice-backdrop");
             if (!choiceBackdrop) {
               choiceBackdrop = document.createElement("div");
@@ -74,12 +81,10 @@ jobs:
                 '</div>';
               document.body.appendChild(choiceBackdrop);
             }
-
             var choiceTitle = document.getElementById("sw-addon-bg-choice-title");
             var choiceDesc = document.getElementById("sw-addon-bg-choice-desc");
             var choiceYesBtn = document.getElementById("sw-addon-bg-choice-yes");
             var choiceNoBtn = document.getElementById("sw-addon-bg-choice-no");
-
             var step3Btn = document.getElementById("sw-addon-step-3");
             var step3Mark = document.getElementById("sw-addon-step-3-mark");
             var step4Btn = document.getElementById("sw-addon-step-4");
@@ -88,14 +93,25 @@ jobs:
             var bgBackBtn = document.getElementById("sw-addon-bg-back");
             var bgConfirmBtn = document.getElementById("sw-addon-bg-confirm");
             var warnBox = document.getElementById("sw-addon-warn-box");
-
-            var GUIDE_TEXT_HU = "Engedélyezd az Értesítések (első sor) és a Megjelenés legfelül (utolsó előtti sor) engedélyeket a riasztáshoz és a felugró ablakhoz. Beállításokhoz kattints ide.";
-            var GUIDE_TEXT_EN = "Enable Notifications (first row) and Display over other apps (second to last row) for alarms and pop-up windows. Click here for settings.";
-
-            function isHu() {
-              return (document.documentElement.lang || "hu").toLowerCase().indexOf("hu") === 0;
+            var GUIDE_TEXT_HU = "Engedélyezd az üzeneteket/értesítéseket és a Megjelenés legfelül (háttérből való feljövetel) kapcsolót a StopWake beállításainál. Beállításokhoz kattints ide.";
+            var GUIDE_TEXT_EN = "Enable notifications/messages and Display over other apps (pop up from background) in StopWake settings. Click here for settings.";
+            function appendDiagLog(msg) {
+              try {
+                var now = new Date();
+                var pad = function (n) { return String(n).padStart(2, "0"); };
+                var ms = String(now.getMilliseconds()).padStart(3, "0");
+                var line = "[" + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds()) + "." + ms + "] WARN_CLICK — " + msg;
+                var nodes = Array.from(document.querySelectorAll("pre, code, textarea, div, section"));
+                for (var i = 0; i < nodes.length; i++) {
+                  var el = nodes[i];
+                  if (el && el.children.length === 0 && typeof el.textContent === "string" && el.textContent.indexOf("INIT — Naplózó betöltve") !== -1) {
+                    el.textContent = el.textContent.trimEnd() + "\\n" + line;
+                    el.scrollTop = el.scrollHeight;
+                    break;
+                  }
+                }
+              } catch (e) {}
             }
-
             function styleWarnBox(el) {
               if (!el) return;
               el.setAttribute("role", "button");
@@ -112,19 +128,18 @@ jobs:
               el.style.userSelect = "none";
               el.style.transition = "transform 90ms ease, filter 120ms ease";
             }
-
             styleWarnBox(warnBox);
-
             var latestNativeState = {
               locationEnabled: false,
               locationPermission: false,
               backgroundEnabled: false,
-              serviceRunning: false,
               notificationsEnabled: false,
               notificationPermission: false,
               overlayEnabled: false
             };
-
+            function isHu() {
+              return (document.documentElement.lang || "hu").toLowerCase().indexOf("hu") === 0;
+            }
             function syncChoiceTexts() {
               if (isHu()) {
                 choiceTitle.textContent = "Háttérben futó csatlakozás";
@@ -138,32 +153,43 @@ jobs:
                 choiceNoBtn.textContent = "Do not allow";
               }
             }
-
             function setStepVisual(btn, mark, active) {
               if (!btn || !mark) return;
               btn.classList.toggle("done", Boolean(active));
               mark.textContent = active ? "✓" : "○";
               mark.classList.toggle("ok", Boolean(active));
             }
-
             function callNative(fnName, payload) {
               var raw = JSON.stringify(payload || {});
               var called = false;
+              var info = [];
               try {
                 if (window.StopWayNative && typeof window.StopWayNative[fnName] === "function") {
                   window.StopWayNative[fnName](raw);
                   called = true;
+                  info.push("StopWayNative." + fnName + "=ok");
+                } else {
+                  info.push("StopWayNative." + fnName + "=missing");
                 }
-              } catch (e) {}
+              } catch (e) {
+                info.push("StopWayNative." + fnName + "=err:" + (e && e.message ? e.message : e));
+              }
               try {
                 if (window.Android && typeof window.Android[fnName] === "function") {
                   window.Android[fnName](raw);
                   called = true;
+                  info.push("Android." + fnName + "=ok");
+                } else {
+                  info.push("Android." + fnName + "=missing");
                 }
-              } catch (e) {}
+              } catch (e) {
+                info.push("Android." + fnName + "=err:" + (e && e.message ? e.message : e));
+              }
+              if (fnName === "openAppDetailsSettings") {
+                appendDiagLog(info.join(" | "));
+              }
               return called;
             }
-
             function markStep3Approved() {
               choiceBackdrop.classList.remove("open");
               if (bgBackdrop) bgBackdrop.classList.remove("open");
@@ -172,7 +198,6 @@ jobs:
               callNative("enableBackgroundAndNonstopGps", { background: true, nonstop: true });
               callNative("startNonstopLocation", { background: true, nonstop: true });
             }
-
             function markStep3Denied() {
               choiceBackdrop.classList.remove("open");
               latestNativeState.backgroundEnabled = false;
@@ -181,18 +206,24 @@ jobs:
                 bgBackdrop.classList.add("open");
               }
             }
-
             function openStep3Choice() {
               syncChoiceTexts();
               choiceBackdrop.classList.add("open");
             }
-
             function applyStep4RealState() {
               var ready = Boolean(latestNativeState.notificationPermission && latestNativeState.overlayEnabled);
               latestNativeState.notificationsEnabled = ready;
               setStepVisual(step4Btn, step4Mark, ready);
             }
-
+            function handleStep4Click() {
+              warnBox = document.getElementById("sw-addon-warn-box") || warnBox;
+              styleWarnBox(warnBox);
+              if (warnBox) {
+                warnBox.style.display = "block";
+                warnBox.textContent = isHu() ? GUIDE_TEXT_HU : GUIDE_TEXT_EN;
+              }
+              setTimeout(applyStep4RealState, 60);
+            }
             function flashWarnBox(box) {
               if (!box) return;
               box.style.transform = "scale(0.985)";
@@ -203,46 +234,42 @@ jobs:
                 box.style.filter = "brightness(1)";
               }, 160);
             }
-
-            function showWarnGuide() {
-              warnBox = document.getElementById("sw-addon-warn-box") || warnBox;
-              styleWarnBox(warnBox);
-              if (warnBox) {
-                warnBox.style.display = "block";
-                if (!warnBox.textContent || !warnBox.textContent.trim()) {
-                  warnBox.textContent = isHu() ? GUIDE_TEXT_HU : GUIDE_TEXT_EN;
-                }
-                flashWarnBox(warnBox);
-              }
-            }
-
-            function openAppSettingsNow(ev) {
+            var lastWarnActivateTs = 0;
+            function activateWarnBox(box, ev) {
+              var now = Date.now();
+              if (now - lastWarnActivateTs < 350) return;
+              lastWarnActivateTs = now;
               if (ev) {
                 ev.preventDefault();
                 ev.stopPropagation();
-                if (typeof ev.stopImmediatePropagation === "function") {
-                  ev.stopImmediatePropagation();
-                }
               }
-              showWarnGuide();
+              styleWarnBox(box);
+              flashWarnBox(box);
+              if (box) {
+                box.style.display = "block";
+                box.textContent = isHu() ? GUIDE_TEXT_HU : GUIDE_TEXT_EN;
+              }
               callNative("openAppDetailsSettings", { step: 4 });
             }
-
             document.addEventListener("pointerdown", function (ev) {
-              var box = ev && ev.target && ev.target.closest ? ev.target.closest("#sw-addon-warn-box, [id*='warn-box']") : null;
-              if (box) {
-                styleWarnBox(box);
-                box.style.transform = "scale(0.985)";
+              var target = ev && ev.target && ev.target.closest ? ev.target.closest("#sw-addon-warn-box") : null;
+              if (target) {
+                styleWarnBox(target);
+                target.style.transform = "scale(0.985)";
               }
             }, true);
-
+            document.addEventListener("pointerup", function (ev) {
+              var target = ev && ev.target && ev.target.closest ? ev.target.closest("#sw-addon-warn-box") : null;
+              if (target) {
+                activateWarnBox(target, ev);
+              }
+            }, true);
             document.addEventListener("click", function (ev) {
-              var box = ev && ev.target && ev.target.closest ? ev.target.closest("#sw-addon-warn-box, [id*='warn-box']") : null;
-              if (box) {
-                openAppSettingsNow(ev);
+              var target = ev && ev.target && ev.target.closest ? ev.target.closest("#sw-addon-warn-box") : null;
+              if (target) {
+                activateWarnBox(target, ev);
               }
             }, true);
-
             if (step3Btn) {
               step3Btn.addEventListener("click", function (ev) {
                 ev.preventDefault();
@@ -250,7 +277,6 @@ jobs:
                 openStep3Choice();
               }, true);
             }
-
             if (choiceYesBtn) {
               choiceYesBtn.addEventListener("click", function (ev) {
                 ev.preventDefault();
@@ -258,7 +284,6 @@ jobs:
                 markStep3Approved();
               }, true);
             }
-
             if (choiceNoBtn) {
               choiceNoBtn.addEventListener("click", function (ev) {
                 ev.preventDefault();
@@ -266,7 +291,6 @@ jobs:
                 markStep3Denied();
               }, true);
             }
-
             if (bgBackBtn) {
               bgBackBtn.addEventListener("click", function (ev) {
                 ev.preventDefault();
@@ -275,7 +299,6 @@ jobs:
                 openStep3Choice();
               }, true);
             }
-
             if (bgConfirmBtn) {
               bgConfirmBtn.addEventListener("click", function (ev) {
                 ev.preventDefault();
@@ -286,13 +309,13 @@ jobs:
                 callNative("disableBackgroundLocation", { background: false, nonstop: false });
               }, true);
             }
-
             if (step4Btn) {
               step4Btn.addEventListener("click", function (ev) {
-                openAppSettingsNow(ev);
+                ev.preventDefault();
+                ev.stopImmediatePropagation();
+                handleStep4Click();
               }, true);
             }
-
             window.addEventListener("message", function (ev) {
               var data = ev && ev.data;
               if (!data || typeof data !== "object") return;
@@ -301,26 +324,10 @@ jobs:
                 if (typeof data.backgroundEnabled === "boolean") {
                   setStepVisual(step3Btn, step3Mark, data.backgroundEnabled);
                 }
-                if (data.serviceRunning) {
-                  callNative("ensureBackgroundRunning", { running: true });
-                }
                 applyStep4RealState();
               }
             });
-
-            document.addEventListener("visibilitychange", function () {
-              if (!document.hidden) {
-                callNative("checkLocationService", {});
-                if (latestNativeState.serviceRunning || latestNativeState.backgroundEnabled) {
-                  callNative("ensureBackgroundRunning", { resume: true });
-                }
-              }
-            });
-
-            setTimeout(function () {
-              callNative("checkLocationService", {});
-              applyStep4RealState();
-            }, 100);
+            setTimeout(applyStep4RealState, 100);
           })();
           </script>
           """
@@ -344,7 +351,6 @@ jobs:
             npx cap add android
           fi
           npx cap sync android
-
       - name: Configure AndroidManifest, AppIcon, StopWayLocationService and MainActivity
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
@@ -352,14 +358,11 @@ jobs:
             python3 - <<'PY'
           import xml.etree.ElementTree as ET
           from pathlib import Path
-
           p = Path("android/app/src/main/AndroidManifest.xml")
           ANDROID_NS = "http://schemas.android.com/apk/res/android"
           ET.register_namespace("android", ANDROID_NS)
-
           tree = ET.parse(p)
           root = tree.getroot()
-
           perms = [
               "android.permission.ACCESS_COARSE_LOCATION",
               "android.permission.ACCESS_FINE_LOCATION",
@@ -372,21 +375,17 @@ jobs:
               "android.permission.VIBRATE",
               "android.permission.INTERNET",
           ]
-
           existing_perms = {
               el.attrib.get(f"{{{ANDROID_NS}}}name")
               for el in root.findall("uses-permission")
           }
-
           app = root.find("application")
           insert_idx = list(root).index(app) if app is not None else len(root)
-
           for perm in perms:
               if perm not in existing_perms:
                   el = ET.Element("uses-permission", {f"{{{ANDROID_NS}}}name": perm})
                   root.insert(insert_idx, el)
                   insert_idx += 1
-
           if app is not None:
               app.set(f"{{{ANDROID_NS}}}usesCleartextTraffic", "true")
               app.set(f"{{{ANDROID_NS}}}icon", "@mipmap/ic_launcher")
@@ -402,23 +401,19 @@ jobs:
                       f"{{{ANDROID_NS}}}exported": "false",
                       f"{{{ANDROID_NS}}}foregroundServiceType": "location",
                   })
-
           tree.write(p, encoding="utf-8", xml_declaration=True)
           PY
           fi
-
           python3 - <<'PY'
           from pathlib import Path
           import shutil
           import subprocess
-
           src_img = None
           www_dir = Path("www")
           if www_dir.exists():
               matches = sorted(www_dir.glob("Screenshot_20261120_1014*"))
               if matches:
                   src_img = matches[0]
-
           candidates = [
               Path("www/icon.jpg"),
               Path("icon.jpg"),
@@ -427,12 +422,10 @@ jobs:
           ]
           if src_img is None:
               src_img = next((c for c in candidates if c.exists()), None)
-
           res_root = Path("android/app/src/main/res")
           for p in res_root.rglob("*"):
               if p.is_dir() and "mipmap-anydpi" in p.name:
                   shutil.rmtree(p, ignore_errors=True)
-
           sizes = {
               "mipmap-mdpi": 48,
               "mipmap-hdpi": 72,
@@ -440,7 +433,6 @@ jobs:
               "mipmap-xxhdpi": 144,
               "mipmap-xxxhdpi": 192,
           }
-
           if src_img is None:
               print("ERROR: No icon source found!")
           else:
@@ -470,13 +462,10 @@ jobs:
                           shutil.copyfile(src_img, out_dir / fname)
                       print("Copied fallback icon:", out_dir.as_posix())
           PY
-
           PKG_DIR="android/app/src/main/java/com/stopway/app"
           mkdir -p "$PKG_DIR"
-
           cat <<'EOF' > "$PKG_DIR/StopWayLocationService.java"
           package com.stopway.app;
-
           import android.Manifest;
           import android.app.Notification;
           import android.app.NotificationChannel;
@@ -504,25 +493,20 @@ jobs:
           import android.os.PowerManager;
           import android.os.VibrationEffect;
           import android.os.Vibrator;
-
           import androidx.annotation.Nullable;
           import androidx.core.app.NotificationCompat;
           import androidx.core.content.ContextCompat;
-
           import org.json.JSONObject;
-
           public class StopWayLocationService extends Service implements LocationListener {
               public static final String CHANNEL_ID = "stopway_fg_channel";
               public static final String ALERT_CHANNEL_ID = "stopway_alert_channel_v5";
               public static final int NOTIF_ID = 1001;
               public static final int ALERT_NOTIF_ID = 1002;
-
               public static final String ACTION_START = "com.stopway.app.action.START";
               public static final String ACTION_STOP = "com.stopway.app.action.STOP";
               public static final String ACTION_POLL = "com.stopway.app.action.POLL";
               public static final String ACTION_ALERT = "com.stopway.app.action.ALERT";
               public static final String ACTION_SILENCE_ALARM = "com.stopway.app.action.SILENCE_ALARM";
-
               private static volatile boolean running = false;
               private static volatile boolean triggeredByAlarm = false;
               private static volatile Location lastLocation = null;
@@ -531,26 +515,20 @@ jobs:
               private static Ringtone fallbackRingtone = null;
               private static final Handler ringHandler = new Handler(Looper.getMainLooper());
               private static Runnable stopRingRunnable = null;
-
               private LocationManager locationManager;
               private PowerManager.WakeLock wakeLock;
-
               public static boolean isRunning() {
                   return running;
               }
-
               public static boolean wasTriggeredByAlarm() {
                   return triggeredByAlarm;
               }
-
               public static void clearAlarmTriggerFlag() {
                   triggeredByAlarm = false;
               }
-
               public static Location getLastLocation() {
                   return lastLocation;
               }
-
               public static void stopAlertAudio() {
                   if (stopRingRunnable != null) {
                       ringHandler.removeCallbacks(stopRingRunnable);
@@ -565,7 +543,6 @@ jobs:
                       }
                   } catch (Exception ex) {}
                   activePlayer = null;
-
                   try {
                       if (fallbackRingtone != null && fallbackRingtone.isPlaying()) {
                           fallbackRingtone.stop();
@@ -573,7 +550,6 @@ jobs:
                   } catch (Exception ex) {}
                   fallbackRingtone = null;
               }
-
               public static void stopVibrationNow(Context ctx) {
                   try {
                       Vibrator vib = (Vibrator) ctx.getSystemService(Context.VIBRATOR_SERVICE);
@@ -582,7 +558,6 @@ jobs:
                       }
                   } catch (Exception ex) {}
               }
-
               @Override
               public void onCreate() {
                   super.onCreate();
@@ -590,7 +565,6 @@ jobs:
                   createChannels();
                   acquireWakeLock();
               }
-
               private void acquireWakeLock() {
                   try {
                       if (wakeLock == null) {
@@ -605,7 +579,6 @@ jobs:
                       }
                   } catch (Exception ex) {}
               }
-
               private void releaseWakeLock() {
                   try {
                       if (wakeLock != null && wakeLock.isHeld()) {
@@ -613,17 +586,14 @@ jobs:
                       }
                   } catch (Exception ex) {}
               }
-
               @Override
               public int onStartCommand(Intent intent, int flags, int startId) {
                   String action = intent != null ? intent.getAction() : ACTION_START;
-
                   if (ACTION_SILENCE_ALARM.equals(action)) {
                       stopAlertAudio();
                       stopVibrationNow(this);
                       return START_STICKY;
                   }
-
                   if (ACTION_STOP.equals(action)) {
                       running = false;
                       triggeredByAlarm = false;
@@ -636,7 +606,6 @@ jobs:
                       stopSelf();
                       return START_NOT_STICKY;
                   }
-
                   if (ACTION_ALERT.equals(action)) {
                       String title = intent != null && intent.getStringExtra("title") != null
                           ? intent.getStringExtra("title") : "StopWay Riasztás";
@@ -647,7 +616,6 @@ jobs:
                       triggerStrongAlarmAndBringFront(title, body, kind);
                       return START_STICKY;
                   }
-
                   running = true;
                   acquireWakeLock();
                   Notification notif = buildForegroundNotification("StopWay figyelés aktív");
@@ -658,17 +626,14 @@ jobs:
                           startForeground(NOTIF_ID, notif);
                       }
                   } catch (Exception ex) {}
-
                   requestUpdatesNow();
                   return START_STICKY;
               }
-
               private void requestUpdatesNow() {
                   if (locationManager == null) return;
                   boolean hasFine = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
                   boolean hasCoarse = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
                   if (!hasFine && !hasCoarse) return;
-
                   try {
                       locationManager.removeUpdates(this);
                       if (hasFine && locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
@@ -691,7 +656,6 @@ jobs:
                       }
                   } catch (SecurityException ex) {}
               }
-
               private void stopLocationUpdates() {
                   try {
                       if (locationManager != null) {
@@ -699,7 +663,6 @@ jobs:
                       }
                   } catch (Exception ex) {}
               }
-
               @Override
               public void onLocationChanged(Location location) {
                   if (location == null) return;
@@ -719,7 +682,6 @@ jobs:
                       MainActivity.sendToWebView(obj.toString());
                   } catch (Exception ex) {}
               }
-
               @Override
               public void onProviderDisabled(String provider) {
                   if (LocationManager.GPS_PROVIDER.equals(provider)) {
@@ -727,7 +689,6 @@ jobs:
                       notifySignalState(false);
                   }
               }
-
               @Override
               public void onProviderEnabled(String provider) {
                   if (LocationManager.GPS_PROVIDER.equals(provider) && signalLost) {
@@ -735,10 +696,8 @@ jobs:
                       notifySignalState(true);
                   }
               }
-
               @Override
               public void onStatusChanged(String provider, int status, Bundle extras) {}
-
               private void notifySignalState(boolean restored) {
                   try {
                       JSONObject obj = new JSONObject();
@@ -747,10 +706,8 @@ jobs:
                       MainActivity.sendToWebView(obj.toString());
                   } catch (Exception ex) {}
               }
-
               private void triggerStrongAlarmAndBringFront(String title, String body, String kind) {
                   triggeredByAlarm = true;
-
                   try {
                       AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
                       if (am != null) {
@@ -758,10 +715,8 @@ jobs:
                           am.setStreamVolume(AudioManager.STREAM_ALARM, maxAlarm, 0);
                       }
                   } catch (Exception ex) {}
-
                   stopAlertAudio();
                   boolean playedWithMediaPlayer = false;
-
                   Uri alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
                   if (alarmUri == null) {
                       alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
@@ -769,7 +724,6 @@ jobs:
                   if (alarmUri == null) {
                       alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
                   }
-
                   if (alarmUri != null) {
                       try {
                           MediaPlayer mp = new MediaPlayer();
@@ -791,7 +745,6 @@ jobs:
                       } catch (Exception ex) {
                           playedWithMediaPlayer = false;
                       }
-
                       if (!playedWithMediaPlayer) {
                           try {
                               Ringtone rt = RingtoneManager.getRingtone(getApplicationContext(), alarmUri);
@@ -810,13 +763,11 @@ jobs:
                           } catch (Exception ex) {}
                       }
                   }
-
                   stopRingRunnable = () -> {
                       stopAlertAudio();
                       stopVibrationNow(getApplicationContext());
                   };
                   ringHandler.postDelayed(stopRingRunnable, 15000L);
-
                   try {
                       Vibrator vib = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
                       if (vib != null) {
@@ -828,20 +779,17 @@ jobs:
                           }
                       }
                   } catch (Exception ex) {}
-
                   Intent launch = new Intent(this, MainActivity.class);
                   launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                   launch.putExtra("alarm_kind", kind);
                   launch.putExtra("alarm_title", title);
                   launch.putExtra("alarm_body", body);
-
                   PendingIntent pi = PendingIntent.getActivity(
                       this,
                       2002,
                       launch,
                       PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0)
                   );
-
                   Notification alertNotif = new NotificationCompat.Builder(this, ALERT_CHANNEL_ID)
                       .setSmallIcon(android.R.drawable.ic_dialog_alert)
                       .setContentTitle(title)
@@ -854,17 +802,14 @@ jobs:
                       .setContentIntent(pi)
                       .setAutoCancel(true)
                       .build();
-
                   NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
                   if (nm != null) {
                       nm.notify(ALERT_NOTIF_ID, alertNotif);
                   }
-
                   try {
                       startActivity(launch);
                   } catch (Exception ex) {}
               }
-
               private Notification buildForegroundNotification(String text) {
                   Intent intent = new Intent(this, MainActivity.class);
                   intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -874,7 +819,6 @@ jobs:
                       intent,
                       PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0)
                   );
-
                   return new NotificationCompat.Builder(this, CHANNEL_ID)
                       .setSmallIcon(android.R.drawable.ic_menu_mylocation)
                       .setContentTitle("StopWay")
@@ -885,12 +829,10 @@ jobs:
                       .setContentIntent(pi)
                       .build();
               }
-
               private void createChannels() {
                   if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
                   NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
                   if (nm == null) return;
-
                   NotificationChannel fgChannel = new NotificationChannel(
                       CHANNEL_ID,
                       "StopWay háttér-helyzetjelzés",
@@ -899,13 +841,11 @@ jobs:
                   fgChannel.setSound(null, null);
                   fgChannel.enableVibration(false);
                   nm.createNotificationChannel(fgChannel);
-
                   Uri soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
                   AudioAttributes attrs = new AudioAttributes.Builder()
                       .setUsage(AudioAttributes.USAGE_ALARM)
                       .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                       .build();
-
                   NotificationChannel alertChannel = new NotificationChannel(
                       ALERT_CHANNEL_ID,
                       "StopWay riasztások",
@@ -916,7 +856,6 @@ jobs:
                   alertChannel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
                   nm.createNotificationChannel(alertChannel);
               }
-
               @Override
               public void onDestroy() {
                   running = false;
@@ -927,7 +866,6 @@ jobs:
                   releaseWakeLock();
                   super.onDestroy();
               }
-
               @Nullable
               @Override
               public IBinder onBind(Intent intent) {
@@ -935,10 +873,8 @@ jobs:
               }
           }
           EOF
-
           cat <<'EOF' > "$PKG_DIR/MainActivity.java"
           package com.stopway.app;
-
           import android.Manifest;
           import android.content.Context;
           import android.content.Intent;
@@ -953,30 +889,22 @@ jobs:
           import android.webkit.JavascriptInterface;
           import android.webkit.WebChromeClient;
           import android.webkit.WebView;
-
           import androidx.core.app.ActivityCompat;
           import androidx.core.content.ContextCompat;
-
           import com.getcapacitor.BridgeActivity;
-
           import org.json.JSONObject;
-
           import java.lang.ref.WeakReference;
-
           public class MainActivity extends BridgeActivity {
               private static final int REQ_LOC = 3001;
               private static final int REQ_BG_LOC = 3002;
               private static final int REQ_NOTIF = 3003;
-
               private static WeakReference<MainActivity> instanceRef = new WeakReference<>(null);
               private NativeBridge nativeBridge;
-
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   instanceRef = new WeakReference<>(this);
                   nativeBridge = new NativeBridge(this);
-
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
                       setShowWhenLocked(true);
                       setTurnScreenOn(true);
@@ -986,19 +914,15 @@ jobs:
                           WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
                       );
                   }
-
                   attachBridgeToWebView();
-
                   if (getBridge() != null && getBridge().getWebView() != null) {
                       getBridge().getWebView().post(() -> {
                           attachBridgeToWebView();
                           pushPermState();
                       });
                   }
-
                   handleAlarmIntent(getIntent());
               }
-
               private void attachBridgeToWebView() {
                   try {
                       if (getBridge() == null) return;
@@ -1008,14 +932,12 @@ jobs:
                       wv.getSettings().setDomStorageEnabled(true);
                       wv.getSettings().setGeolocationEnabled(true);
                       wv.getSettings().setMediaPlaybackRequiresUserGesture(false);
-
                       wv.setWebChromeClient(new WebChromeClient() {
                           @Override
                           public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
                               callback.invoke(origin, true, true);
                           }
                       });
-
                       if (nativeBridge == null) {
                           nativeBridge = new NativeBridge(this);
                       }
@@ -1023,14 +945,12 @@ jobs:
                       wv.addJavascriptInterface(nativeBridge, "Android");
                   } catch (Exception ex) {}
               }
-
               @Override
               protected void onNewIntent(Intent intent) {
                   super.onNewIntent(intent);
                   setIntent(intent);
                   handleAlarmIntent(intent);
               }
-
               private void handleAlarmIntent(Intent intent) {
                   if (intent == null) return;
                   String kind = intent.getStringExtra("alarm_kind");
@@ -1047,14 +967,12 @@ jobs:
                       } catch (Exception ex) {}
                   }
               }
-
               @Override
               public void onResume() {
                   super.onResume();
                   attachBridgeToWebView();
                   pushPermState();
               }
-
               @Override
               public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
                   super.onRequestPermissionsResult(requestCode, permissions, grantResults);
@@ -1065,19 +983,19 @@ jobs:
                   }
                   pushPermState();
               }
-
               public void openAppDetailsSettings() {
-                  try {
-                      Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                      intent.setData(Uri.fromParts("package", getPackageName(), null));
-                      startActivity(intent);
-                      return;
-                  } catch (Exception ex) {}
-                  try {
-                      startActivity(new Intent(Settings.ACTION_SETTINGS));
-                  } catch (Exception ex) {}
+                  runOnUiThread(() -> {
+                      try {
+                          Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                          intent.setData(Uri.fromParts("package", getPackageName(), null));
+                          startActivity(intent);
+                          return;
+                      } catch (Exception ex) {}
+                      try {
+                          startActivity(new Intent(Settings.ACTION_SETTINGS));
+                      } catch (Exception ex) {}
+                  });
               }
-
               public void returnToPreviousAppIfAlarmTriggered() {
                   if (StopWayLocationService.wasTriggeredByAlarm()) {
                       StopWayLocationService.clearAlarmTriggerFlag();
@@ -1086,7 +1004,6 @@ jobs:
                       } catch (Exception ex) {}
                   }
               }
-
               public boolean isLocationServiceEnabled() {
                   LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
                   if (lm == null) return false;
@@ -1096,27 +1013,22 @@ jobs:
                   try { net = lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER); } catch (Exception ex) {}
                   return gps || net;
               }
-
               public boolean hasForegroundLocationPermission() {
                   return ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
                       || ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
               }
-
               public boolean hasBackgroundLocationPermission() {
                   if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return hasForegroundLocationPermission();
                   return ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED;
               }
-
               public boolean hasNotificationPermission() {
                   if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true;
                   return ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
               }
-
               public boolean canDrawOverlay() {
                   if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true;
                   return Settings.canDrawOverlays(this);
               }
-
               public void pushPermState() {
                   try {
                       boolean notifReady = hasNotificationPermission() && canDrawOverlay();
@@ -1135,7 +1047,6 @@ jobs:
                       sendToWebView(obj.toString());
                   } catch (Exception ex) {}
               }
-
               public static void sendToWebView(String jsonPayload) {
                   MainActivity act = instanceRef.get();
                   if (act == null) return;
@@ -1154,7 +1065,6 @@ jobs:
                       } catch (Exception ex) {}
                   });
               }
-
               private void startServiceAction(String action, String title, String body, String kind) {
                   Intent svc = new Intent(this, StopWayLocationService.class);
                   svc.setAction(action);
@@ -1169,19 +1079,15 @@ jobs:
                       }
                   } catch (Exception ex) {}
               }
-
               public static class NativeBridge {
                   private final MainActivity activity;
-
                   public NativeBridge(MainActivity activity) {
                       this.activity = activity;
                   }
-
                   @JavascriptInterface
                   public void checkLocationService(String ignored) {
                       activity.runOnUiThread(activity::pushPermState);
                   }
-
                   @JavascriptInterface
                   public void enableLocationService(String ignored) {
                       activity.runOnUiThread(() -> {
@@ -1194,7 +1100,6 @@ jobs:
                           activity.pushPermState();
                       });
                   }
-
                   @JavascriptInterface
                   public void requestLocationPermission(String ignored) {
                       activity.runOnUiThread(() -> {
@@ -1214,7 +1119,6 @@ jobs:
                           activity.pushPermState();
                       });
                   }
-
                   @JavascriptInterface
                   public void enableBackgroundAndNonstopGps(String ignored) {
                       activity.runOnUiThread(() -> {
@@ -1235,7 +1139,6 @@ jobs:
                           activity.pushPermState();
                       });
                   }
-
                   @JavascriptInterface
                   public void disableBackgroundLocation(String ignored) {
                       activity.runOnUiThread(() -> {
@@ -1243,17 +1146,14 @@ jobs:
                           activity.pushPermState();
                       });
                   }
-
                   @JavascriptInterface
                   public void openAppDetailsSettings(String ignored) {
                       activity.openAppDetailsSettings();
                   }
-
                   @JavascriptInterface
                   public void requestNotificationPermission(String ignored) {
                       activity.runOnUiThread(activity::pushPermState);
                   }
-
                   @JavascriptInterface
                   public void startNonstopLocation(String ignored) {
                       activity.runOnUiThread(() -> {
@@ -1261,7 +1161,6 @@ jobs:
                           activity.pushPermState();
                       });
                   }
-
                   @JavascriptInterface
                   public void stopNonstopLocation(String ignored) {
                       activity.runOnUiThread(() -> {
@@ -1271,7 +1170,6 @@ jobs:
                           activity.pushPermState();
                       });
                   }
-
                   @JavascriptInterface
                   public void acknowledgeAlarm(String ignored) {
                       activity.runOnUiThread(() -> {
@@ -1281,7 +1179,6 @@ jobs:
                           activity.returnToPreviousAppIfAlarmTriggered();
                       });
                   }
-
                   @JavascriptInterface
                   public void pollLocation(String ignored) {
                       activity.runOnUiThread(() -> {
@@ -1291,7 +1188,6 @@ jobs:
                           activity.pushPermState();
                       });
                   }
-
                   @JavascriptInterface
                   public void reconnectLocation(String ignored) {
                       activity.runOnUiThread(() -> {
@@ -1299,14 +1195,12 @@ jobs:
                           activity.pushPermState();
                       });
                   }
-
                   @JavascriptInterface
                   public void ensureBackgroundRunning(String ignored) {
                       activity.runOnUiThread(() -> {
                           activity.startServiceAction(StopWayLocationService.ACTION_START, null, null, null);
                       });
                   }
-
                   @JavascriptInterface
                   public void triggerNativeAlert(String rawJson) {
                       activity.runOnUiThread(() -> {
@@ -1327,13 +1221,11 @@ jobs:
               }
           }
           EOF
-
       - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
