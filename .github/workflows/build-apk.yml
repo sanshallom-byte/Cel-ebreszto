@@ -175,7 +175,7 @@ jobs:
               },
               sk: {
                 choiceTitle: "Pripojenie na pozadí",
-                choiceDesc: "Povoľujete, aby bola aplikácia stále pripojená na pozadí? Bez povolenia sa môže sledovanie zastaviť na zamknutej obrazovke alebo v inej aplikácii.",
+                choiceDesc: "Povoľujete, aby bola aplikácia stále pripojená na pozadí? Bez povolenia sa môže sledovanie zastaviť na zamknutej obrazovce alebo v inej aplikácii.",
                 yes: "Povoliť",
                 no: "Nepovoliť",
                 confirmTitle: "Naozaj nechcete povoliť?",
@@ -433,6 +433,20 @@ jobs:
               callNative("pollLocation", { background: true });
             }
 
+            function evaluateInBackgroundIfNeeded(msg) {
+              if (!msg || !msg.coords) return;
+              var lat = Number(msg.coords.latitude);
+              var lng = Number(msg.coords.longitude);
+              if (!isFinite(lat) || !isFinite(lng)) return;
+              try {
+                if (typeof window.evaluatePosition === "function") {
+                  window.evaluatePosition(lat, lng, msg.coords.accuracy);
+                } else if (typeof window.onGpsPosition === "function") {
+                  window.onGpsPosition(lat, lng, msg.coords.accuracy);
+                }
+              } catch (e) {}
+            }
+
             function markStep3Approved() {
               if (choiceBackdrop) choiceBackdrop.classList.remove("open");
               if (bgBackdrop) bgBackdrop.classList.remove("open");
@@ -573,7 +587,9 @@ jobs:
             window.addEventListener("message", function (ev) {
               var data = ev && ev.data;
               if (!data || typeof data !== "object") return;
-              if (data.type === "STOPWAY_PERM_STATE") {
+              if (data.type === "STOPWAY_GPS_POSITION") {
+                evaluateInBackgroundIfNeeded(data);
+              } else if (data.type === "STOPWAY_PERM_STATE") {
                 latestNativeState = Object.assign({}, latestNativeState, data);
                 var realBgActive = Boolean(data.serviceRunning || data.backgroundEnabled);
                 if (realBgActive) {
