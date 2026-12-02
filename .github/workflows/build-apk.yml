@@ -40,14 +40,13 @@ jobs:
           fi
           if [ -f www/index.html ]; then
             python3 - <<'PY'
+          import re
           from pathlib import Path
 
           html_path = Path("www/index.html")
           raw = html_path.read_text(encoding="utf-8", errors="ignore")
 
-          marker = "/* STOPWAY_STEP3_STEP4_21LANG_WIRE */"
-          if marker not in raw:
-              patch = """
+          patch = """
           <script>
           /* STOPWAY_STEP3_STEP4_21LANG_WIRE */
           (function () {
@@ -175,7 +174,7 @@ jobs:
               },
               sk: {
                 choiceTitle: "Pripojenie na pozadí",
-                choiceDesc: "Povoľujete, aby bola aplikácia stále pripojená na pozadí? Bez povolenia sa môže sledovanie zastaviť na zamknutej obrazovce alebo v inej aplikácii.",
+                choiceDesc: "Povoľujete, aby bola aplikácia stále pripojená na pozadí? Bez povolenia sa môže sledovanie zastaviť na zamknutej obrazovke alebo v inej aplikácii.",
                 yes: "Povoliť",
                 no: "Nepovoliť",
                 confirmTitle: "Naozaj nechcete povoliť?",
@@ -628,12 +627,19 @@ jobs:
             }, 100);
           })();
           </script>
-          """
-              if "</body>" in raw:
-                  raw = raw.replace("</body>", patch + "\n</body>", 1)
-              else:
-                  raw = raw + patch
-              html_path.write_text(raw, encoding="utf-8")
+          """.strip()
+
+          block_re = re.compile(
+              r"<script>\s*/\* STOPWAY_STEP3_STEP4_21LANG_WIRE \*/.*?</script>",
+              re.DOTALL,
+          )
+          if block_re.search(raw):
+              raw = block_re.sub(patch, raw, count=1)
+          elif "</body>" in raw:
+              raw = raw.replace("</body>", patch + "\n</body>", 1)
+          else:
+              raw = raw + "\n" + patch
+          html_path.write_text(raw, encoding="utf-8")
           PY
           fi
           if [ ! -f package.json ]; then
