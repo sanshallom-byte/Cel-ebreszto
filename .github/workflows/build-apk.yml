@@ -285,6 +285,22 @@ jobs:
               }
             };
 
+            var STEP3_KEY = "stopway_step3_bg_enabled_v1";
+
+            function readPersistedStep3() {
+              try {
+                return localStorage.getItem(STEP3_KEY) === "1";
+              } catch (e) {
+                return false;
+              }
+            }
+
+            function writePersistedStep3(val) {
+              try {
+                localStorage.setItem(STEP3_KEY, val ? "1" : "0");
+              } catch (e) {}
+            }
+
             function detectLangCode() {
               var candidates = [
                 document.documentElement && document.documentElement.getAttribute("lang"),
@@ -420,6 +436,7 @@ jobs:
             function markStep3Approved() {
               if (choiceBackdrop) choiceBackdrop.classList.remove("open");
               if (bgBackdrop) bgBackdrop.classList.remove("open");
+              writePersistedStep3(true);
               latestNativeState.backgroundEnabled = true;
               latestNativeState.serviceRunning = true;
               setStepVisual(step3Btn, step3Mark, true);
@@ -437,6 +454,7 @@ jobs:
 
             function confirmStep3DeniedFinal() {
               if (bgBackdrop) bgBackdrop.classList.remove("open");
+              writePersistedStep3(false);
               latestNativeState.backgroundEnabled = false;
               latestNativeState.serviceRunning = false;
               setStepVisual(step3Btn, step3Mark, false);
@@ -557,11 +575,13 @@ jobs:
               if (!data || typeof data !== "object") return;
               if (data.type === "STOPWAY_PERM_STATE") {
                 latestNativeState = Object.assign({}, latestNativeState, data);
-                if (typeof data.backgroundEnabled === "boolean") {
-                  setStepVisual(step3Btn, step3Mark, data.backgroundEnabled);
-                }
-                if (data.serviceRunning || data.backgroundEnabled) {
+                var realBgActive = Boolean(data.serviceRunning || data.backgroundEnabled);
+                if (realBgActive) {
+                  writePersistedStep3(true);
+                  setStepVisual(step3Btn, step3Mark, true);
                   keepBackgroundGpsAlive();
+                } else {
+                  setStepVisual(step3Btn, step3Mark, false);
                 }
                 applyStep4RealState();
               }
@@ -570,12 +590,12 @@ jobs:
             document.addEventListener("visibilitychange", function () {
               syncTexts();
               if (document.hidden) {
-                if (latestNativeState.serviceRunning || latestNativeState.backgroundEnabled || (step3Btn && step3Btn.classList.contains("done"))) {
+                if (readPersistedStep3() || latestNativeState.serviceRunning || latestNativeState.backgroundEnabled) {
                   keepBackgroundGpsAlive();
                 }
               } else {
                 callNative("checkLocationService", {});
-                if (latestNativeState.serviceRunning || latestNativeState.backgroundEnabled) {
+                if (readPersistedStep3() && !latestNativeState.serviceRunning) {
                   keepBackgroundGpsAlive();
                 }
               }
@@ -583,6 +603,10 @@ jobs:
 
             syncTexts();
             setTimeout(function () {
+              if (readPersistedStep3()) {
+                setStepVisual(step3Btn, step3Mark, true);
+                keepBackgroundGpsAlive();
+              }
               callNative("checkLocationService", {});
               applyStep4RealState();
             }, 100);
@@ -1388,14 +1412,15 @@ jobs:
               public void pushPermState() {
                   try {
                       boolean notifReady = hasNotificationPermission() && canDrawOverlay();
-                      boolean bgReady = hasBackgroundLocationPermission() || StopWayLocationService.isRunning();
+                      boolean svcRunning = StopWayLocationService.isRunning();
+                      boolean bgReady = hasBackgroundLocationPermission() && svcRunning;
                       JSONObject obj = new JSONObject();
                       obj.put("type", "STOPWAY_PERM_STATE");
                       obj.put("locationEnabled", isLocationServiceEnabled());
                       obj.put("locationPermission", hasForegroundLocationPermission());
                       obj.put("backgroundEnabled", bgReady);
                       obj.put("backgroundPermission", hasBackgroundLocationPermission());
-                      obj.put("serviceRunning", StopWayLocationService.isRunning());
+                      obj.put("serviceRunning", svcRunning);
                       obj.put("backgroundWarningAllowed", !bgReady);
                       obj.put("notificationsEnabled", notifReady);
                       obj.put("notificationPermission", hasNotificationPermission());
