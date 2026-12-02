@@ -4232,3 +4232,740 @@
             const gain = ctx.createGain();
             osc.type = "sine";
             osc.frequency.setValueAtTime(880, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.04, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.14);
+          }
+        } catch (e) {}
+      }
+
+      function applyIncomingCoords(coords, sourceLabel) {
+        if (!coords || typeof coords.latitude !== "number" || typeof coords.longitude !== "number") return;
+        lastBridgeFixAt = Date.now();
+        logMsg(sourceLabel || "BRIDGE_GPS", `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`);
+        try {
+          window.dispatchEvent(new CustomEvent("stopway:gps-position", { detail: { coords: coords } }));
+        } catch (e) {}
+        if (typeof window.__stopwayEvaluateCoords === "function") {
+          try {
+            window.__stopwayEvaluateCoords(coords);
+          } catch (e) {
+            logMsg("EVAL_ERR", String(e && e.message || e));
+          }
+        }
+      }
+
+      function handleNativeMessage(rawData) {
+        let data = rawData;
+        if (typeof data === "string") {
+          try {
+            data = JSON.parse(data);
+          } catch (e) {
+            return;
+          }
+        }
+        if (!data || typeof data !== "object") return;
+
+        const msgType = data.type || data.event || data.action || "";
+        if (msgType === "STOPWAY_GPS_POSITION" || msgType === "GPS_POSITION" || msgType === "locationUpdate") {
+          const coords = data.coords || (
+            typeof data.latitude === "number" && typeof data.longitude === "number"
+              ? { latitude: data.latitude, longitude: data.longitude, accuracy: data.accuracy || 0 }
+              : null
+          );
+          applyIncomingCoords(coords, "NATIVE_POS");
+        } else if (msgType === "STOPWAY_GPS_SIGNAL") {
+          const restored = Boolean(data.restored);
+          logMsg("NATIVE_GPS_SIG", restored ? "RESTORED" : "LOST");
+          if (typeof window.__swHandleGpsSignal === "function") {
+            window.__swHandleGpsSignal(restored);
+          }
+        } else if (msgType === "STOPWAY_PERM_STATE") {
+          logMsg("NATIVE_PERM", JSON.stringify(data));
+          try {
+            window.postMessage(data, "*");
+          } catch (e) {}
+        } else if (msgType === "STOPWAY_ALARM_SIGNAL" || msgType === "TRIGGER_ALARM") {
+          pendingAlarmPayload = data;
+          logMsg("NATIVE_ALARM", (data.kind ? data.kind + ": " : "") + (data.reason || data.message || "riasztás"));
+          const isIdle = data.kind === "IDLE_1H" || data.kind === "IDLE_1H_ALARM" ||
+            (typeof data.kind === "string" && data.kind.indexOf("IDLE_1H") === 0);
+          if (isIdle) {
+            if (typeof window.__swOpenStagnationPrompt === "function") {
+              window.__swOpenStagnationPrompt(data.title, data.message);
+            }
+          } else {
+            nudgeSoundAndVibration(true);
+            const overlay = document.getElementById("alarmOverlay");
+            if (overlay && document.visibilityState === "visible") {
+              overlay.classList.add("active");
+            }
+          }
+          if (data.coords) {
+            applyIncomingCoords(data.coords, "ALARM_POS");
+          }
+        } else if (msgType === "STOPWAY_IDLE_SIGNAL" || msgType === "STOPWAY_RECONNECT_SIGNAL") {
+          logMsg("NATIVE_SIGNAL", msgType + (data.message ? ": " + data.message : ""));
+          nudgeSoundAndVibration(false);
+        }
+      }
+
+      window.addEventListener("message", function (ev) {
+        handleNativeMessage(ev && ev.data);
+      });
+
+      window.StopWayReceive = handleNativeMessage;
+
+      function probeNow(reason) {
+        const stopBtn = document.getElementById("stopWatchBtn");
+        const isActive = Boolean(stopBtn && stopBtn.style.display !== "none");
+        logMsg("PROBE", reason + (isActive ? " (watch=ON)" : " (watch=OFF)"));
+        if (!isActive || !navigator.geolocation) return;
+
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            if (pos && pos.coords) {
+              applyIncomingCoords(pos.coords, "PROBE_GPS");
+            }
+          },
+          function (err) {
+            const sinceBridge = lastBridgeFixAt ? Math.round((Date.now() - lastBridgeFixAt) / 1000) : -1;
+            logMsg("PROBE_ERR", `${err && err.message ? err.message : "no fix"} (lastBridge=${sinceBridge}s)`);
+            try {
+              window.dispatchEvent(new CustomEvent("stopway:gps-error", { detail: { error: err } }));
+            } catch (e) {}
+          },
+          { enableHighAccuracy: true, maximumAge: 0, timeout: 9000 }
+        );
+      }
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") {
+          probeNow("resume_visible");
+          if (pendingAlarmPayload) {
+            const isIdle = pendingAlarmPayload.kind === "IDLE_1H" || pendingAlarmPayload.kind === "IDLE_1H_ALARM" ||
+              (typeof pendingAlarmPayload.kind === "string" && pendingAlarmPayload.kind.indexOf("IDLE_1H") === 0);
+            if (isIdle && typeof window.__swOpenStagnationPrompt === "function") {
+              window.__swOpenStagnationPrompt(pendingAlarmPayload.title, pendingAlarmPayload.message);
+            } else {
+              const overlay = document.getElementById("alarmOverlay");
+              if (overlay && !overlay.classList.contains("active")) {
+                overlay.classList.add("active");
+              }
+              nudgeSoundAndVibration(true);
+            }
+            pendingAlarmPayload = null;
+          }
+        } else {
+          logMsg("BG_ENTER", "alkalmazás háttérbe került");
+        }
+      });
+
+      window.addEventListener("focus", function () {
+        probeNow("window_focus");
+      });
+
+      logMsg("SURVIVAL_INIT", "Háttér-túlélő réteg aktív");
+    })();
+  </script>
+
+  <!-- 1. GOMB CSOMAG (Helymeghatározás / GPS beállítás megnyitása) -->
+  <script>
+  /* STOPWAY_PKG_STEP1 */
+  (function () {
+    function callStep1Native() {
+      var payload = JSON.stringify({ step: 1, action: "enableLocationService" });
+      try {
+        if (window.StopWayNative && typeof window.StopWayNative.enableLocationService === "function") {
+          window.StopWayNative.enableLocationService(payload);
+        }
+      } catch (e) {}
+      try {
+        if (window.Android && typeof window.Android.enableLocationService === "function") {
+          window.Android.enableLocationService(payload);
+        }
+      } catch (e) {}
+      try {
+        window.dispatchEvent(new CustomEvent("stopway:bridge-command", {
+          detail: { source: "stopway_v6", action: "enableLocationService", step: 1 }
+        }));
+      } catch (e) {}
+    }
+
+    function onStep1Click(ev) {
+      if (ev) {
+        ev.preventDefault();
+        if (typeof ev.stopImmediatePropagation === "function") {
+          ev.stopImmediatePropagation();
+        }
+      }
+      callStep1Native();
+    }
+
+    var btn1 = document.getElementById("sw-addon-step-1");
+    if (btn1) {
+      btn1.addEventListener("click", onStep1Click, true);
+    }
+  })();
+  </script>
+
+  <!-- 2. GOMB CSOMAG (Helyadatok engedélyezése) -->
+  <script>
+  /* STOPWAY_PKG_STEP2 */
+  (function () {
+    function callStep2Native() {
+      var payload = JSON.stringify({ step: 2, action: "requestLocationPermission" });
+      try {
+        if (window.StopWayNative && typeof window.StopWayNative.requestLocationPermission === "function") {
+          window.StopWayNative.requestLocationPermission(payload);
+        }
+      } catch (e) {}
+      try {
+        if (window.Android && typeof window.Android.requestLocationPermission === "function") {
+          window.Android.requestLocationPermission(payload);
+        }
+      } catch (e) {}
+    }
+
+    function onStep2Click(ev) {
+      if (ev) {
+        ev.preventDefault();
+        if (typeof ev.stopImmediatePropagation === "function") {
+          ev.stopImmediatePropagation();
+        }
+      }
+      callStep2Native();
+      if (navigator.geolocation && typeof navigator.geolocation.getCurrentPosition === "function") {
+        navigator.geolocation.getCurrentPosition(
+          function () {},
+          function () {},
+          { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+        );
+      }
+    }
+
+    var btn2 = document.getElementById("sw-addon-step-2");
+    if (btn2) {
+      btn2.addEventListener("click", onStep2Click, true);
+    }
+  })();
+  </script>
+
+  <!-- 3. GOMB CSOMAG (Kétlépcsős háttérkövetés: 1. Igen/Nem -> 2. Megerősítés/Vissza) -->
+  <script>
+  /* STOPWAY_PKG_STEP3_22LANG */
+  (function () {
+    var STEP3_KEY = "stopway_step3_bg_enabled_v1";
+
+    var TEXTS = {
+      hu: {
+        choiceTitle: "Háttérben futó csatlakozás",
+        choiceDesc: "Engedélyezed, hogy a háttérben mindig csatlakozzon? Ha nem engedélyezed, zárolt képernyő vagy más alkalmazás közben leállhat a követés.",
+        yes: "Engedélyezem",
+        no: "Nem engedélyezem",
+        confirmTitle: "Biztos, hogy nem engedélyezed?",
+        confirmDesc: "Ha nem engedélyezed, a háttérben futás alatt leállhat a helyzetkövetés. Visszalépsz az engedélyezéshez, vagy tényleg nem engedélyezed?",
+        back: "Vissza az engedélyezéshez",
+        confirm: "Igen, biztos"
+      },
+      en: {
+        choiceTitle: "Background connection",
+        choiceDesc: "Do you allow always connecting in the background? If not allowed, tracking may stop when locked or in another app.",
+        yes: "Allow",
+        no: "Do not allow",
+        confirmTitle: "Are you sure you do not allow?",
+        confirmDesc: "If not allowed, tracking may stop in the background. Go back to allow, or are you really sure?",
+        back: "Back to allow",
+        confirm: "Yes, I'm sure"
+      },
+      tl: {
+        choiceTitle: "Koneksyon sa background",
+        choiceDesc: "Pinapayagan mo bang laging kumonekta sa background? Kung hindi papayagan, maaaring huminto ang pagsubaybay kapag naka-lock o nasa ibang app.",
+        yes: "Payagan",
+        no: "Huwag payagan",
+        confirmTitle: "Sigurado ka bang hindi mo papayagan?",
+        confirmDesc: "Kung hindi papayagan, maaaring huminto ang pagsubaybay sa background. Babalik ka ba sa pagpayag o sigurado ka na?",
+        back: "Bumalik sa pagpayag",
+        confirm: "Oo, sigurado ako"
+      },
+      he: {
+        choiceTitle: "חיבור ברקע",
+        choiceDesc: "האם לאפשר חיבור תמיד ברקע? ללא אישור, המעקב עלול לעצור במסך נעול או באפליקציה אחרת.",
+        yes: "מאשר",
+        no: "לא מאשר",
+        confirmTitle: "בטוח שלא לאשר?",
+        confirmDesc: "ללא אישור, המעקב ברקע עלול לעצור. לחזור לאישור או שבאמת לא לאשר?",
+        back: "חזרה לאישור",
+        confirm: "כן, בטוח"
+      },
+      ar: {
+        choiceTitle: "الاتصال في الخلفية",
+        choiceDesc: "هل تسمح بالاتصال دائماً في الخلفية؟ إذا لم تسمح، قد يتوقف التتبع عند قفل الشاشة أو في تطبيق آخر.",
+        yes: "سماح",
+        no: "عدم السماح",
+        confirmTitle: "هل أنت متأكد من عدم السماح؟",
+        confirmDesc: "إذا لم تسمح، قد يتوقف التتبع في الخلفية. العودة إلى السماح أم أنك متأكد؟",
+        back: "العودة إلى السماح",
+        confirm: "نعم، متأكد"
+      },
+      ru: {
+        choiceTitle: "Подключение в фоне",
+        choiceDesc: "Разрешаете всегда оставаться на связи в фоне? Без разрешения слежение может остановиться при блокировке или в другом приложении.",
+        yes: "Разрешить",
+        no: "Не разрешать",
+        confirmTitle: "Вы уверены, что не разрешаете?",
+        confirmDesc: "Без разрешения слежение в фоне может остановиться. Вернуться к разрешению или вы уверены?",
+        back: "Назад к разрешению",
+        confirm: "Да, уверен"
+      },
+      am: {
+        choiceTitle: "በጀርባ ግንኙነት",
+        choiceDesc: "ሁልጊዜ በጀርባ እንዲገናኝ ይፈቅዳሉ? ካልፈቀዱ ስክሪን ሲቆለፍ ወይም ሌላ መተግበሪያ ሲከፈት ክትትል ሊቋረጥ ይችላል።",
+        yes: "ፍቀድ",
+        no: "አትፍቀድ",
+        confirmTitle: "እርግጠኛ ነዎት አይፈቅዱም?",
+        confirmDesc: "ካልፈቀዱ በጀርባ ክትትል ሊቋረጥ ይችላል። ወደ መፍቀድ ይመለሱ ወይም እርግጠኛ ነዎት?",
+        back: "ወደ መፍቀድ ተመለስ",
+        confirm: "አዎ፣ እርግጠኛ ነኝ"
+      },
+      ti: {
+        choiceTitle: "ኣብ ድሕረ-ባይታ ምርኻብ",
+        choiceDesc: "ኩሉ ግዜ ኣብ ድሕረ-ባይታ ክርከብ ትፈቕዱ ድዩ? እንተ ዘይፈቒድኩም ስክሪን ክዕጾ ወይ ካልእ ኣፕ ክኽፈት ከሎ ክትትል ክቋረጽ ይኽእል።",
+        yes: "ፍቐድ",
+        no: "ኣይትፍቐድ",
+        confirmTitle: "ርግጸኛ ዲኹም ኣይትፈቕዱን?",
+        confirmDesc: "እንተ ዘይፈቒድኩም ኣብ ድሕረ-ባይታ ክትትል ክቋረጽ ይኽእል። ናብ ምፍቃድ ክትምለሱ ድዩ ወይ ርግጸኛ ኢኹም?",
+        back: "ናብ ምፍቃድ ተመለስ",
+        confirm: "እወ፣ ርግጸኛ እየ"
+      },
+      vi: {
+        choiceTitle: "Kết nối trong nền",
+        choiceDesc: "Bạn có cho phép luôn kết nối trong nền không? Nếu không cho phép, theo dõi có thể dừng khi khóa màn hình hoặc dùng app khác.",
+        yes: "Cho phép",
+        no: "Không cho phép",
+        confirmTitle: "Bạn có chắc không cho phép?",
+        confirmDesc: "Nếu không cho phép, theo dõi trong nền có thể dừng. Quay lại cho phép hay bạn chắc chắn?",
+        back: "Quay lại cho phép",
+        confirm: "Có, tôi chắc chắn"
+      },
+      fr: {
+        choiceTitle: "Connexion en arrière-plan",
+        choiceDesc: "Autorisez-vous la connexion permanente en arrière-plan ? Sinon, le suivi peut s'arrêter écran verrouillé ou dans une autre appli.",
+        yes: "Autoriser",
+        no: "Ne pas autoriser",
+        confirmTitle: "Voulez-vous vraiment refuser ?",
+        confirmDesc: "Sans autorisation, le suivi en arrière-plan peut s'arrêter. Revenir à l'autorisation ou êtes-vous sûr ?",
+        back: "Retour à l'autorisation",
+        confirm: "Oui, je suis sûr"
+      },
+      es: {
+        choiceTitle: "Conexión en segundo plano",
+        choiceDesc: "¿Permites conectarte siempre en segundo plano? Si no lo permites, el seguimiento puede detenerse con pantalla bloqueada o en otra app.",
+        yes: "Permitir",
+        no: "No permitir",
+        confirmTitle: "¿Seguro que no lo permites?",
+        confirmDesc: "Si no lo permites, el seguimiento en segundo plano puede detenerse. ¿Volver a permitir o estás seguro?",
+        back: "Volver a permitir",
+        confirm: "Sí, estoy seguro"
+      },
+      de: {
+        choiceTitle: "Hintergrundverbindung",
+        choiceDesc: "Erlauben Sie eine ständige Verbindung im Hintergrund? Ohne Freigabe kann das Tracking bei Sperrbildschirm oder anderer App stoppen.",
+        yes: "Erlauben",
+        no: "Nicht erlauben",
+        confirmTitle: "Wirklich nicht erlauben?",
+        confirmDesc: "Ohne Freigabe kann das Tracking im Hintergrund stoppen. Zurück zum Erlauben oder sind Sie sicher?",
+        back: "Zurück zum Erlauben",
+        confirm: "Ja, sicher"
+      },
+      zh: {
+        choiceTitle: "后台连接",
+        choiceDesc: "是否允许始终在后台连接？如不允许，锁屏或切换应用时定位追踪可能会停止。",
+        yes: "允许",
+        no: "不允许",
+        confirmTitle: "确定不允许吗？",
+        confirmDesc: "如不允许，后台追踪可能会停止。返回允许还是确定拒绝？",
+        back: "返回允许",
+        confirm: "是的，我确定"
+      },
+      ja: {
+        choiceTitle: "バックグラウンド接続",
+        choiceDesc: "バックグラウンドでの常時接続を許可しますか？許可しない場合、画面ロック中や別アプリ使用中に追跡が停止することがあります。",
+        yes: "許可する",
+        no: "許可しない",
+        confirmTitle: "本当に許可しませんか？",
+        confirmDesc: "許可しない場合、バックグラウンド追跡が停止することがあります。許可に戻るか、確定しますか？",
+        back: "許可に戻る",
+        confirm: "はい、確かです"
+      },
+      ko: {
+        choiceTitle: "백그라운드 연결",
+        choiceDesc: "백그라운드에서 항상 연결하는 것을 허용하시겠습니까? 허용하지 않으면 화면 잠금이나 다른 앱 사용 중 추적이 중단될 수 있습니다.",
+        yes: "허용",
+        no: "허용 안 함",
+        confirmTitle: "정말 허용하지 않으시겠습니까?",
+        confirmDesc: "허용하지 않으면 백그라운드 추적이 중단될 수 있습니다. 허용으로 돌아가시겠습니까, 확실합니까?",
+        back: "허용으로 돌아가기",
+        confirm: "네, 확실합니다"
+      },
+      it: {
+        choiceTitle: "Connessione in background",
+        choiceDesc: "Consenti di restare sempre connessi in background? Senza consenso, il tracciamento può fermarsi a schermo bloccato o in altre app.",
+        yes: "Consenti",
+        no: "Non consentire",
+        confirmTitle: "Sei sicuro di non consentire?",
+        confirmDesc: "Senza consenso, il tracciamento in background può fermarsi. Tornare a consenti o sei sicuro?",
+        back: "Torna a consenti",
+        confirm: "Sì, sono sicuro"
+      },
+      pt: {
+        choiceTitle: "Conexão em segundo plano",
+        choiceDesc: "Permite conectar sempre em segundo plano? Sem permissão, o rastreamento pode parar com tela bloqueada ou em outro app.",
+        yes: "Permitir",
+        no: "Não permitir",
+        confirmTitle: "Tem certeza de que não permite?",
+        confirmDesc: "Sem permissão, o rastreamento em segundo plano pode parar. Voltar para permitir ou tem certeza?",
+        back: "Voltar para permitir",
+        confirm: "Sim, tenho certeza"
+      },
+      uk: {
+        choiceTitle: "З'єднання у фоні",
+        choiceDesc: "Дозволяєте завжди залишатися на зв'язку у фоні? Без дозволу стеження може зупинитися при блокуванні або в іншому додатку.",
+        yes: "Дозволити",
+        no: "Не дозволяти",
+        confirmTitle: "Ви впевнені, що не дозволяєте?",
+        confirmDesc: "Без дозволу стеження у фоні може зупинитися. Повернутися до дозволу чи ви впевнені?",
+        back: "Назад до дозволу",
+        confirm: "Так, впевнений"
+      },
+      pl: {
+        choiceTitle: "Połączenie w tle",
+        choiceDesc: "Czy zezwalasz na stałe połączenie w tle? Bez zgody śledzenie może się zatrzymać na ekranie blokady lub w innej aplikacji.",
+        yes: "Zezwól",
+        no: "Nie zezwalaj",
+        confirmTitle: "Na pewno nie zezwalasz?",
+        confirmDesc: "Bez zgody śledzenie w tle może się zatrzymać. Wrócić do zezwolenia czy na pewno?",
+        back: "Wróć do zezwalania",
+        confirm: "Tak, na pewno"
+      },
+      tr: {
+        choiceTitle: "Arka plan bağlantısı",
+        choiceDesc: "Arka planda her zaman bağlanmaya izin veriyor musunuz? İzin verilmezse kilit ekranında veya başka uygulamada takip durabilir.",
+        yes: "İzin ver",
+        no: "İzin verme",
+        confirmTitle: "İzin vermediğinizden emin misiniz?",
+        confirmDesc: "İzin verilmezse arka planda takip durabilir. İzin vermeye dön veya emin misin?",
+        back: "İzin vermeye dön",
+        confirm: "Evet, eminim"
+      },
+      hi: {
+        choiceTitle: "बैकग्राउंड कनेक्शन",
+        choiceDesc: "क्या आप बैकग्राउंड में हमेशा जुड़े रहने की अनुमति देते हैं? अनुमति न देने पर लॉक स्क्रीन या अन्य ऐप में ट्रैकिंग रुक सकती है।",
+        yes: "अनुमति दें",
+        no: "अनुमति न दें",
+        confirmTitle: "क्या आप वाकई अनुमति नहीं देना चाहते?",
+        confirmDesc: "अनुमति न देने पर बैकग्राउंड ट्रैकिंग रुक सकती है। अनुमति पर वापस जाएं या निश्चित हैं?",
+        back: "अनुमति पर वापस जाएं",
+        confirm: "हाँ, मुझे यकीन है"
+      },
+      sw: {
+        choiceTitle: "Muunganisho wa chinichini",
+        choiceDesc: "Je, unaruhusu kuunganisha kila wakati chinichini? Usiporuhusu, ufuatiliaji unaweza kusimama skrini ikifungwa au ukiwa kwenye app nyingine.",
+        yes: "Ruhusu",
+        no: "Usiruhusu",
+        confirmTitle: "Una uhakika huruhusu?",
+        confirmDesc: "Usiporuhusu, ufuatiliaji chinichini unaweza kusimama. Rudi kuruhusu au una uhakika?",
+        back: "Rudi kuruhusu",
+        confirm: "Ndiyo, nina uhakika"
+      }
+    };
+
+    function currentTexts() {
+      var code = (document.documentElement.lang || "hu").toLowerCase().split(/[-_]/)[0];
+      return TEXTS[code] || TEXTS.hu;
+    }
+
+    var choiceBackdrop = document.getElementById("sw-addon-bg-choice-backdrop");
+    if (!choiceBackdrop) {
+      choiceBackdrop = document.createElement("div");
+      choiceBackdrop.id = "sw-addon-bg-choice-backdrop";
+      choiceBackdrop.className = "sw-addon-backdrop";
+      choiceBackdrop.setAttribute("role", "dialog");
+      choiceBackdrop.setAttribute("aria-modal", "true");
+      choiceBackdrop.innerHTML =
+        '<div class="sw-addon-card">' +
+          '<h3 id="sw-addon-bg-choice-title" class="sw-addon-title"></h3>' +
+          '<p id="sw-addon-bg-choice-desc" style="margin:0; font-size:0.9rem; line-height:1.45;"></p>' +
+          '<div class="sw-addon-actions">' +
+            '<button id="sw-addon-bg-choice-yes" class="sw-addon-btn primary" type="button"></button>' +
+            '<button id="sw-addon-bg-choice-no" class="sw-addon-btn danger" type="button"></button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(choiceBackdrop);
+    }
+
+    var step3Btn = document.getElementById("sw-addon-step-3");
+    var step3Mark = document.getElementById("sw-addon-step-3-mark");
+    var choiceTitle = document.getElementById("sw-addon-bg-choice-title");
+    var choiceDesc = document.getElementById("sw-addon-bg-choice-desc");
+    var choiceYes = document.getElementById("sw-addon-bg-choice-yes");
+    var choiceNo = document.getElementById("sw-addon-bg-choice-no");
+    var bgBackdrop = document.getElementById("sw-addon-bg-backdrop");
+    var bgTitle = document.getElementById("sw-addon-bg-title");
+    var bgDesc = document.getElementById("sw-addon-bg-desc");
+    var bgBack = document.getElementById("sw-addon-bg-back");
+    var bgConfirm = document.getElementById("sw-addon-bg-confirm");
+
+    function applyStep3Texts() {
+      var tx = currentTexts();
+      if (choiceTitle) choiceTitle.textContent = tx.choiceTitle;
+      if (choiceDesc) choiceDesc.textContent = tx.choiceDesc;
+      if (choiceYes) choiceYes.textContent = tx.yes;
+      if (choiceNo) choiceNo.textContent = tx.no;
+      if (bgTitle) bgTitle.textContent = tx.confirmTitle;
+      if (bgDesc) bgDesc.textContent = tx.confirmDesc;
+      if (bgBack) bgBack.textContent = tx.back;
+      if (bgConfirm) bgConfirm.textContent = tx.confirm;
+    }
+
+    function setStep3Mark(done) {
+      if (!step3Btn || !step3Mark) return;
+      step3Btn.classList.toggle("done", Boolean(done));
+      step3Mark.textContent = done ? "✓" : "○";
+      step3Mark.classList.toggle("ok", Boolean(done));
+    }
+
+    function callStep3Native(fn, payload) {
+      var raw = JSON.stringify(payload || {});
+      try {
+        if (window.StopWayNative && typeof window.StopWayNative[fn] === "function") {
+          window.StopWayNative[fn](raw);
+        }
+      } catch (e) {}
+      try {
+        if (window.Android && typeof window.Android[fn] === "function") {
+          window.Android[fn](raw);
+        }
+      } catch (e) {}
+    }
+
+    function openChoice(ev) {
+      if (ev) {
+        ev.preventDefault();
+        if (typeof ev.stopImmediatePropagation === "function") {
+          ev.stopImmediatePropagation();
+        }
+      }
+      applyStep3Texts();
+      if (bgBackdrop) bgBackdrop.classList.remove("open");
+      if (choiceBackdrop) choiceBackdrop.classList.add("open");
+    }
+
+    function onAllow(ev) {
+      if (ev) {
+        ev.preventDefault();
+        if (typeof ev.stopImmediatePropagation === "function") {
+          ev.stopImmediatePropagation();
+        }
+      }
+      if (choiceBackdrop) choiceBackdrop.classList.remove("open");
+      if (bgBackdrop) bgBackdrop.classList.remove("open");
+      try { localStorage.setItem(STEP3_KEY, "1"); } catch (e) {}
+      setStep3Mark(true);
+      callStep3Native("enableBackgroundAndNonstopGps", { background: true, nonstop: true });
+      callStep3Native("ensureBackgroundRunning", { background: true, nonstop: true });
+    }
+
+    function onDenyFirst(ev) {
+      if (ev) {
+        ev.preventDefault();
+        if (typeof ev.stopImmediatePropagation === "function") {
+          ev.stopImmediatePropagation();
+        }
+      }
+      applyStep3Texts();
+      if (choiceBackdrop) choiceBackdrop.classList.remove("open");
+      if (bgBackdrop) bgBackdrop.classList.add("open");
+    }
+
+    function onConfirmDeny(ev) {
+      if (ev) {
+        ev.preventDefault();
+        if (typeof ev.stopImmediatePropagation === "function") {
+          ev.stopImmediatePropagation();
+        }
+      }
+      if (bgBackdrop) bgBackdrop.classList.remove("open");
+      try { localStorage.setItem(STEP3_KEY, "0"); } catch (e) {}
+      setStep3Mark(false);
+      callStep3Native("disableBackgroundLocation", { background: false, nonstop: false });
+    }
+
+    if (step3Btn) step3Btn.addEventListener("click", openChoice, true);
+    if (choiceYes) choiceYes.addEventListener("click", onAllow, true);
+    if (choiceNo) choiceNo.addEventListener("click", onDenyFirst, true);
+    if (bgBack) bgBack.addEventListener("click", openChoice, true);
+    if (bgConfirm) bgConfirm.addEventListener("click", onConfirmDeny, true);
+    window.addEventListener("stopway:lang-changed", applyStep3Texts);
+    applyStep3Texts();
+  })();
+  </script>
+
+  <!-- 4. GOMB CSOMAG (Értesítések és megjelenés más appok felett -> Beállítások, 22 nyelven) -->
+  <script>
+  /* STOPWAY_PKG_STEP4_22LANG */
+  (function () {
+    var GUIDES = {
+      hu: "Engedélyezd az Értesítések (első sor) és a Megjelenés legfelül (utolsó előtti sor) engedélyeket a riasztáshoz és a felugró ablakhoz. Koppints ide a beállításokhoz.",
+      en: "Enable Notifications (first row) and Display over other apps (second to last row) for alarms and pop-ups. Tap here for settings.",
+      tl: "I-on ang Notifications (unang row) at Display over other apps (ikalawa sa huli) para sa alarm at pop-up. I-tap dito para sa settings.",
+      he: "אפשר התראות (שורה ראשונה) והצגה מעל אפליקציות אחרות (שורה לפני אחרונה) להתראות וחלונות קופצים. הקש כאן להגדרות.",
+      ar: "فعّل الإشعارات (السطر الأول) والظهور فوق التطبيقات الأخرى (السطر قبل الأخير) للتنبيهات والنوافذ المنبثقة. اضغط هنا للإعدادات.",
+      ru: "Включите Уведомления (первая строка) и Наложение поверх других окон (предпоследняя строка) для сигналов и окон. Нажмите здесь для настроек.",
+      am: "ለማንቂያ እና ለብቅ-ባይ መስኮቶች ማሳወቂያዎችን (የመጀመሪያ መስመር) እና ከሌሎች መተግበሪያዎች በላይ መታየትን (ከመጨረሻው በፊት ያለው መስመር) ያብሩ። ለቅንብሮች እዚህ ይንኩ።",
+      ti: "ንመጠንቀቒን ብቅ ዝብል መስኮትን ምልክታታት (ቀዳማይ መስመር) ከምኡ’ውን ኣብ ልዕሊ ካልእ ኣፕ ምርኣይ (ቅድሚ መወዳእታ መስመር) ኣኽእሉ። ንቅንብራት ኣብዚ ጠውቑ።",
+      vi: "Bật Thông báo (dòng đầu) và Hiển thị trên ứng dụng khác (dòng áp chót) cho báo thức và cửa sổ nổi. Chạm vào đây để mở cài đặt.",
+      fr: "Activez Notifications (première ligne) et Affichage par-dessus d'autres applis (avant-dernière ligne) pour l'alarme et les fenêtres. Appuyez ici pour les réglages.",
+      es: "Activa Notificaciones (primera fila) y Mostrar sobre otras apps (penúltima fila) para alarmas y ventanas emergentes. Toca aquí para ajustes.",
+      de: "Aktivieren Sie Benachrichtigungen (erste Zeile) und Über anderen Apps einblenden (vorletzte Zeile) für Alarme und Pop-ups. Hier tippen für Einstellungen.",
+      zh: "开启通知（第一行）和显示在其他应用上方（倒数第二行）以确保闹钟和弹窗正常显示。点击此处打开设置。",
+      ja: "アラームとポップアップのために、通知（1行目）と他のアプリの上に重ねて表示（最後から2行目）をオンにしてください。設定を開くにはここをタップ。",
+      ko: "알림 및 팝업을 위해 알림(첫 번째 줄)과 다른 앱 위에 표시(끝에서 두 번째 줄)를 켜세요. 설정을 열려면 여기를 탭하세요.",
+      it: "Attiva Notifiche (prima riga) e Mostra sopra altre app (penultima riga) per sveglie e popup. Tocca qui per le impostazioni.",
+      pt: "Ative Notificações (primeira linha) e Sobrepor a outros apps (penúltima linha) para alarmes e pop-ups. Toque aqui para configurações.",
+      uk: "Увімкніть Сповіщення (перший рядок) і Показ поверх інших додатків (передостанній рядок) для сигналів і вікон. Натисніть тут для налаштувань.",
+      pl: "Włącz Powiadomienia (pierwszy wiersz) i Wyświetlanie na wierzchu innych aplikacji (przedostatni wiersz) dla alarmów i okienek. Stuknij tu, aby otworzyć ustawienia.",
+      tr: "Alarmlar ve açılır pencereler için Bildirimler (ilk satır) ve Diğer uygulamaların üzerinde göster (sondan bir önceki satır) izinlerini açın. Ayarlar için buraya dokunun.",
+      hi: "अलार्म और पॉप-अप के लिए सूचनाएं (पहली पंक्ति) और अन्य ऐप्स के ऊपर दिखाएं (आखिरी से दूसरी पंक्ति) चालू करें। सेटिंग्स के लिए यहां टैप करें।",
+      sw: "Washa Arifa (mstari wa kwanza) na Kuonyesha juu ya app nyingine (mstari wa pili kutoka mwisho) kwa kengele na madirisha. Gusa hapa kwa mipangilio."
+    };
+
+    function getGuideText() {
+      var code = (document.documentElement.lang || "hu").toLowerCase().split(/[-_]/)[0];
+      return GUIDES[code] || GUIDES.hu;
+    }
+
+    function showGuideAndOpenSettings(ev) {
+      if (ev) {
+        ev.preventDefault();
+        if (typeof ev.stopImmediatePropagation === "function") {
+          ev.stopImmediatePropagation();
+        }
+      }
+      var box = document.getElementById("sw-addon-warn-box");
+      if (box) {
+        box.textContent = getGuideText();
+        box.style.display = "block";
+        box.style.cursor = "pointer";
+      }
+      var payload = JSON.stringify({ step: 4, action: "openAppDetailsSettings" });
+      try {
+        if (window.StopWayNative && typeof window.StopWayNative.openAppDetailsSettings === "function") {
+          window.StopWayNative.openAppDetailsSettings(payload);
+        }
+      } catch (e) {}
+      try {
+        if (window.Android && typeof window.Android.openAppDetailsSettings === "function") {
+          window.Android.openAppDetailsSettings(payload);
+        }
+      } catch (e) {}
+    }
+
+    var step4Btn = document.getElementById("sw-addon-step-4");
+    if (step4Btn) {
+      step4Btn.addEventListener("click", showGuideAndOpenSettings, true);
+    }
+
+    document.addEventListener("click", function (ev) {
+      var targetBox = ev && ev.target && ev.target.closest ? ev.target.closest("#sw-addon-warn-box") : null;
+      if (targetBox) {
+        showGuideAndOpenSettings(ev);
+      }
+    }, true);
+
+    window.addEventListener("stopway:lang-changed", function () {
+      var box = document.getElementById("sw-addon-warn-box");
+      if (box && box.style.display !== "none") {
+        box.textContent = getGuideText();
+      }
+    });
+  })();
+  </script>
+
+  <!-- FILIPPÍNÓ (TL) NYELV KIEGÉSZÍTÉS -->
+  <script>
+  /* STOPWAY_PKG_LANG_TL */
+  (function () {
+    if (typeof LANGUAGES === "undefined" || typeof TRANSLATIONS === "undefined") return;
+
+    if (!LANGUAGES.some(function (l) { return l.code === "tl"; })) {
+      LANGUAGES.push({ code: "tl", speech: "fil-PH", dir: "ltr", label: "Filipino" });
+    }
+
+    TRANSLATIONS.tl = {
+      brandTitle: "Alarm sa Destinasyon",
+      promptTitle: "Saan ka pupunta?",
+      langMenuTitle: "Pumili ng wika",
+      startWatch: "Simulan ang pagsubaybay",
+      stopWatch: "Ihinto ang pagsubaybay",
+      previewSound: "Subukan ang tunog",
+      loudMode: "Lakasan ang volume (kasabay ng musika)",
+      pickAudio: "Mag-load ng sariling tunog",
+      noCustomAudio: "Walang custom na audio na naka-load (aktibo ang built-in na tunog).",
+      customAudioLoaded: "Sariling tunog: ",
+      choosePlace: "Pumili ng isa sa 10 destinasyon.",
+      tapToWatch: "I-tap ang lugar para subaybayan, o pindutin ang ✏️ para i-edit.",
+      editModeOn: "Aktibo ang edit mode.",
+      noCoordsYet: "Wala pang nakatakdang lokasyon. I-tap para pumili sa mapa o maghanap ng address.",
+      watchingActive: "Aktibo ang GPS monitoring.",
+      coordsReady: "Nakatakda na ang destinasyon. Pindutin ang 'Simulan ang pagsubaybay'.",
+      beforeSuffix: "bago",
+      fixedPlace: "Nakapirmi",
+      freePlace: "Custom",
+      setPlaceHint: "Itakda ang lokasyon",
+      coordsSet: "Nakatakda",
+      themeDrawerTitle: "Istilo ng hitsura",
+      pickWallpaper: "Mag-load ng wallpaper",
+      flipGlass: "Maliwanag / Madilim",
+      simPrefix: "Test na distansya:",
+      triggerSim: "Subukan ang alarm",
+      adBanner: "Lugar para sa ad",
+      editModalTitle: "I-edit ang destinasyon",
+      editNameLabel: "Pangalan ng lugar",
+      addressSearchLabel: "Maghanap ng address o lugar",
+      addressSearchPlaceholder: "I-type ang address...",
+      searchBtn: "Hanapin",
+      useCurrentGps: "Kasalukuyang GPS",
+      savePlace: "I-save / OK",
+      cancelEdit: "Kanselahin",
+      alarmPrefix: "ALARM:",
+      dismissForever: "Tuluyang ihinto",
+      snoozeMain: "SNOOZE (20S)",
+      snoozeTap: "I-mute nang 20s",
+      snoozeLeft: "s",
+      alarmFooter: "20s snooze • Tuluyang ihinto sa kanang itaas.",
+      voiceListening: "Nakikinig...",
+      voiceSelected: "Napili:",
+      voiceNotFound: "Hindi nakilala:",
+      voiceUnavailable: "Hindi available ang voice recognition.",
+      defaultPlaces: ["Bahay", "Trabaho", "Lugar 3", "Lugar 4", "Lugar 5", "Lugar 6", "Lugar 7", "Lugar 8", "Lugar 9", "Lugar 10"],
+      themes: { classic: "Klasiko", glass: "Salamin", cartoon: "Komiks", gothic: "Gotiko", renaissance: "Renacimiento", punk: "Punk" },
+      sounds: {
+        roman_horn: "Tambuling pandigma ng Roma", clock_bell: "Kampana ng alarm clock", ship_horn: "Busina ng barko",
+        train_whistle: "Sipol ng tren", sonar_ping: "Sonar", fire_alarm: "Emergency alarm",
+        bronze_gong: "Gong na tanso", bugle_call: "Tunog ng bugle", church_bell: "Kampana ng simbahan",
+        morse_sos: "Senyas na Morse", digital_pulse: "Digital pulse"
+      }
+    };
+
+    if (typeof renderLangMenu === "function") {
+      renderLangMenu();
+    }
+  })();
+  </script>
+</body>
+</html>
