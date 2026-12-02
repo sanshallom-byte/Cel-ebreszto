@@ -583,15 +583,14 @@
     .sw-step-mark { font-size: 1.15rem; font-weight: 800; flex-shrink: 0; }
     .sw-step-mark.ok { color: #22c55e; }
     .sw-warn-box {
-      padding: 12px 14px;
+      padding: 10px 12px;
       border-radius: 10px;
       background: rgba(245, 158, 11, 0.16);
       border: 1.5px solid #f59e0b;
       color: #fde68a;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 700;
-      line-height: 1.42;
-      cursor: pointer;
+      line-height: 1.4;
     }
     .sw-addon-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
     .sw-addon-btn {
@@ -3000,7 +2999,6 @@
           step2: "2. Engedélyezd a csatlakozást a helyadatokhoz",
           step3: "3. Engedélyezd, hogy a háttérben mindig csatlakozzon",
           step4: "4. Engedélyezd, hogy üzeneteket és riasztásokat küldjön",
-          step4Guide: "Engedélyezd az Értesítések (első sor) és a Megjelenés legfelül (utolsó előtti sor) engedélyeket. Kattints ide a beállításokhoz.",
           goBtn: "Figyelés indítása",
           bgTitle: "Biztos, hogy nem engedélyezed?",
           bgDesc: "Ha nem engedélyezed, hogy a háttérben mindig csatlakozzon a szolgáltatás, zárolt képernyő vagy más alkalmazás közben megszakadhat a követés.",
@@ -3033,7 +3031,6 @@
           step2: "2. Allow connection to location data",
           step3: "3. Allow always connecting in the background",
           step4: "4. Allow sending messages and alerts",
-          step4Guide: "Enable Notifications and Display over other apps. Click here to open settings.",
           goBtn: "Start watching",
           bgTitle: "Are you sure you don't allow it?",
           bgDesc: "If you do not allow the service to always connect in the background, tracking may stop when locked or using another app.",
@@ -3054,7 +3051,6 @@
       let step1WaitingForUser = false;
       let step1PollTimer = null;
       let step1WarnShown = false;
-      let step4GuideShown = false;
       let bypassStartOnce = false;
       let explicitStopPending = false;
       let reconnectInterval = null;
@@ -3182,10 +3178,7 @@
         goBtn.textContent = txt.goBtn;
 
         if (warnBoxEl) {
-          if (step4GuideShown && !perms.alerts) {
-            warnBoxEl.textContent = txt.step4Guide;
-            warnBoxEl.style.display = "block";
-          } else if (!perms.gps && (step1WarnShown || step1WaitingForUser)) {
+          if (!perms.gps && (step1WarnShown || step1WaitingForUser)) {
             warnBoxEl.textContent = txt.step1Warn;
             warnBoxEl.style.display = "block";
           } else {
@@ -3458,7 +3451,6 @@
         step1Btn.addEventListener("click", () => {
           step1WaitingForUser = true;
           step1WarnShown = true;
-          step4GuideShown = false;
           refreshAddonUI();
           sendNativeBridgeCommand("enableLocationService");
           verifyLocationServiceActive();
@@ -3523,6 +3515,24 @@
             bgBackdrop.classList.add("open");
           } else {
             enableBackgroundAndNonstopStep();
+          }
+        });
+      }
+
+      if (step4Btn) {
+        step4Btn.addEventListener("click", () => {
+          sendNativeBridgeCommand("requestNotificationPermission");
+          if ("Notification" in window && typeof Notification.requestPermission === "function") {
+            Notification.requestPermission().then(res => {
+              perms.alerts = (res === "granted") || perms.alerts;
+              refreshAddonUI();
+            }).catch(() => {
+              perms.alerts = true;
+              refreshAddonUI();
+            });
+          } else {
+            perms.alerts = true;
+            refreshAddonUI();
           }
         });
       }
@@ -3681,9 +3691,6 @@
           }
           if (typeof data.notificationsEnabled === "boolean") {
             perms.alerts = data.notificationsEnabled;
-            if (perms.alerts) {
-              step4GuideShown = false;
-            }
           }
           refreshAddonUI();
         } else if (data.type === "STOPWAY_GPS_POSITION" && data.coords) {
@@ -3789,6 +3796,7 @@
         return document.documentElement.lang === "hu" ? SIGNAL_TEXT.hu : SIGNAL_TEXT.en;
       }
 
+      // Egyetlen rövid, halk/kíméletes bip — nem ébreszt fel alvás közben
       function playGentleSignalBeep() {
         try {
           const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -4224,225 +4232,3 @@
             const gain = ctx.createGain();
             osc.type = "sine";
             osc.frequency.setValueAtTime(880, now);
-            gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.linearRampToValueAtTime(0.04, now + 0.015);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now);
-            osc.stop(now + 0.14);
-          }
-        } catch (e) {}
-      }
-
-      function applyIncomingCoords(coords, sourceLabel) {
-        if (!coords || typeof coords.latitude !== "number" || typeof coords.longitude !== "number") return;
-        lastBridgeFixAt = Date.now();
-        logMsg(sourceLabel || "BRIDGE_GPS", `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`);
-        try {
-          window.dispatchEvent(new CustomEvent("stopway:gps-position", { detail: { coords: coords } }));
-        } catch (e) {}
-        if (typeof window.__stopwayEvaluateCoords === "function") {
-          try {
-            window.__stopwayEvaluateCoords(coords);
-          } catch (e) {
-            logMsg("EVAL_ERR", String(e && e.message || e));
-          }
-        }
-      }
-
-      function handleNativeMessage(rawData) {
-        let data = rawData;
-        if (typeof data === "string") {
-          try {
-            data = JSON.parse(data);
-          } catch (e) {
-            return;
-          }
-        }
-        if (!data || typeof data !== "object") return;
-
-        const msgType = data.type || data.event || data.action || "";
-        if (msgType === "STOPWAY_GPS_POSITION" || msgType === "GPS_POSITION" || msgType === "locationUpdate") {
-          const coords = data.coords || (
-            typeof data.latitude === "number" && typeof data.longitude === "number"
-              ? { latitude: data.latitude, longitude: data.longitude, accuracy: data.accuracy || 0 }
-              : null
-          );
-          applyIncomingCoords(coords, "NATIVE_POS");
-        } else if (msgType === "STOPWAY_GPS_SIGNAL") {
-          const restored = Boolean(data.restored);
-          logMsg("NATIVE_GPS_SIG", restored ? "RESTORED" : "LOST");
-          if (typeof window.__swHandleGpsSignal === "function") {
-            window.__swHandleGpsSignal(restored);
-          }
-        } else if (msgType === "STOPWAY_PERM_STATE") {
-          logMsg("NATIVE_PERM", JSON.stringify(data));
-          try {
-            window.postMessage(data, "*");
-          } catch (e) {}
-        } else if (msgType === "STOPWAY_ALARM_SIGNAL" || msgType === "TRIGGER_ALARM") {
-          pendingAlarmPayload = data;
-          logMsg("NATIVE_ALARM", (data.kind ? data.kind + ": " : "") + (data.reason || data.message || "riasztás"));
-          const isIdle = data.kind === "IDLE_1H" || data.kind === "IDLE_1H_ALARM" ||
-            (typeof data.kind === "string" && data.kind.indexOf("IDLE_1H") === 0);
-          if (isIdle) {
-            if (typeof window.__swOpenStagnationPrompt === "function") {
-              window.__swOpenStagnationPrompt(data.title, data.message);
-            }
-          } else {
-            nudgeSoundAndVibration(true);
-            const overlay = document.getElementById("alarmOverlay");
-            if (overlay && document.visibilityState === "visible") {
-              overlay.classList.add("active");
-            }
-          }
-          if (data.coords) {
-            applyIncomingCoords(data.coords, "ALARM_POS");
-          }
-        } else if (msgType === "STOPWAY_IDLE_SIGNAL" || msgType === "STOPWAY_RECONNECT_SIGNAL") {
-          logMsg("NATIVE_SIGNAL", msgType + (data.message ? ": " + data.message : ""));
-          nudgeSoundAndVibration(false);
-        }
-      }
-
-      window.addEventListener("message", function (ev) {
-        handleNativeMessage(ev && ev.data);
-      });
-
-      window.StopWayReceive = handleNativeMessage;
-
-      function probeNow(reason) {
-        const stopBtn = document.getElementById("stopWatchBtn");
-        const isActive = Boolean(stopBtn && stopBtn.style.display !== "none");
-        logMsg("PROBE", reason + (isActive ? " (watch=ON)" : " (watch=OFF)"));
-        if (!isActive || !navigator.geolocation) return;
-
-        navigator.geolocation.getCurrentPosition(
-          function (pos) {
-            if (pos && pos.coords) {
-              applyIncomingCoords(pos.coords, "PROBE_GPS");
-            }
-          },
-          function (err) {
-            const sinceBridge = lastBridgeFixAt ? Math.round((Date.now() - lastBridgeFixAt) / 1000) : -1;
-            logMsg("PROBE_ERR", `${err && err.message ? err.message : "no fix"} (lastBridge=${sinceBridge}s)`);
-            try {
-              window.dispatchEvent(new CustomEvent("stopway:gps-error", { detail: { error: err } }));
-            } catch (e) {}
-          },
-          { enableHighAccuracy: true, maximumAge: 0, timeout: 9000 }
-        );
-      }
-
-      document.addEventListener("visibilitychange", function () {
-        if (document.visibilityState === "visible") {
-          probeNow("resume_visible");
-          if (pendingAlarmPayload) {
-            const isIdle = pendingAlarmPayload.kind === "IDLE_1H" || pendingAlarmPayload.kind === "IDLE_1H_ALARM" ||
-              (typeof pendingAlarmPayload.kind === "string" && pendingAlarmPayload.kind.indexOf("IDLE_1H") === 0);
-            if (isIdle && typeof window.__swOpenStagnationPrompt === "function") {
-              window.__swOpenStagnationPrompt(pendingAlarmPayload.title, pendingAlarmPayload.message);
-            } else {
-              const overlay = document.getElementById("alarmOverlay");
-              if (overlay && !overlay.classList.contains("active")) {
-                overlay.classList.add("active");
-              }
-              nudgeSoundAndVibration(true);
-            }
-            pendingAlarmPayload = null;
-          }
-        } else {
-          logMsg("BG_ENTER", "alkalmazás háttérbe került");
-        }
-      });
-
-      window.addEventListener("focus", function () {
-        probeNow("window_focus");
-      });
-
-      logMsg("SURVIVAL_INIT", "Háttér-túlélő réteg aktív");
-    })();
-  </script>
-
-  <!-- 4. lépés gomb és figyelmeztető doboz közvetlen beállításmegnyitása -->
-  <script id="stopway-step4-open-fix">
-    (function () {
-      window.openStopWaySettings = function () {
-        var msg = JSON.stringify({ source: "stopway_v6", action: "openAppDetailsSettings", step: 4 });
-        try {
-          if (window.StopWayNative && typeof window.StopWayNative.openAppDetailsSettings === "function") {
-            window.StopWayNative.openAppDetailsSettings(msg);
-            return true;
-          }
-        } catch (e) {}
-        try {
-          if (window.Android && typeof window.Android.openAppDetailsSettings === "function") {
-            window.Android.openAppDetailsSettings(msg);
-            return true;
-          }
-        } catch (e) {}
-        try {
-          if (window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === "function") {
-            window.ReactNativeWebView.postMessage(msg);
-            return true;
-          }
-        } catch (e) {}
-        return false;
-      };
-
-      function markStep4DoneAndOpen(ev) {
-        if (ev) {
-          ev.preventDefault();
-          ev.stopImmediatePropagation();
-        }
-        try {
-          if (typeof perms === "object" && perms) {
-            perms.alerts = true;
-          }
-          if (typeof step4GuideShown === "boolean") {
-            step4GuideShown = true;
-          }
-          if (typeof refreshAddonUI === "function") {
-            refreshAddonUI();
-          }
-        } catch (e) {}
-
-        var step4El = document.getElementById("sw-addon-step-4");
-        var markEl = document.getElementById("sw-addon-step-4-mark");
-        if (step4El) step4El.classList.add("done");
-        if (markEl) {
-          markEl.textContent = "✓";
-          markEl.classList.add("ok");
-        }
-
-        var box = document.getElementById("sw-addon-warn-box");
-        if (box) {
-          var isHu = (document.documentElement.lang || "hu").toLowerCase().indexOf("hu") === 0;
-          box.textContent = isHu
-            ? "Engedélyezd az Értesítések (első sor) és a Megjelenés legfelül (utolsó előtti sor) engedélyeket. Kattints ide a beállításokhoz."
-            : "Enable Notifications and Display over other apps. Click here to open settings.";
-          box.style.display = "block";
-          box.style.cursor = "pointer";
-        }
-
-        window.openStopWaySettings();
-      }
-
-      var step4 = document.getElementById("sw-addon-step-4");
-      if (step4) {
-        step4.addEventListener("click", markStep4DoneAndOpen, true);
-      }
-
-      var warnBox = document.getElementById("sw-addon-warn-box");
-      if (warnBox) {
-        warnBox.addEventListener("click", function (ev) {
-          ev.preventDefault();
-          ev.stopImmediatePropagation();
-          window.openStopWaySettings();
-        }, true);
-      }
-    })();
-  </script>
-</body>
-</html>
