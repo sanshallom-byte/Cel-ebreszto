@@ -1,660 +1,400 @@
 name: Build Android APK
 
 on:
-workflow_dispatch:
-push:
-branches:
-- main
-- master
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
 
 jobs:
-build:
-runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-latest
 
-steps:
-- name: Checkout repository
-uses: actions/checkout@v4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-- name: Set up Node.js
-uses: actions/setup-node@v4
-with:
-node-version: "20"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
 
-- name: Set up JDK 17
-uses: actions/setup-java@v4
-with:
-distribution: "temurin"
-java-version: "17"
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
 
-- name: Install Capacitor and sync web assets
-run: |
-if [ -f package.json ]; then
-npm ci || npm install
-if grep -q '"build"' package.json; then
-npm run build
-fi
-fi
-mkdir -p www
-if [ -f index.html ] && [ ! -f www/index.html ]; then
-cp index.html www/index.html
-fi
-if [ -f www/index.html ]; then
-python3 - <<'PY'
+      - name: Install Capacitor and sync web assets
+        run: |
+          if [ -f package.json ]; then
+            npm ci || npm install
+            if grep -q '"build"' package.json; then
+              npm run build
+            fi
+          fi
+          mkdir -p www
+          if [ -f index.html ] && [ ! -f www/index.html ]; then
+            cp index.html www/index.html
+          fi
+          if [ -f www/index.html ]; then
+            python3 - <<'PY'
 from pathlib import Path
 
 html_path = Path("www/index.html")
 raw = html_path.read_text(encoding="utf-8", errors="ignore")
 
-marker = "/* STOPWAY_STEP3_STEP4_21LANG_WIRE /"
+if "'tl'" not in raw and '"tl"' not in raw:
+    raw = raw.replace(
+        "{ code: 'en', name: 'English'",
+        "{ code: 'tl', name: 'Filipino' }, { code: 'en', name: 'English'",
+        1,
+    )
+    raw = raw.replace(
+        '{"code":"en","name":"English"',
+        '{"code":"tl","name":"Filipino"},{"code":"en","name":"English"',
+        1,
+    )
+
+marker = "/* STOPWAY_STEP3_STEP4_22LANG_WIRE */"
 if marker not in raw:
-patch = """
+    patch = """
 <script>
-/ STOPWAY_STEP3_STEP4_21LANG_WIRE */
+/* STOPWAY_STEP3_STEP4_22LANG_WIRE */
 (function () {
-var I18N = {
-hu: {
-choiceTitle: "Háttérben futó csatlakozás",
-choiceDesc: "Engedélyezed, hogy a háttérben mindig csatlakozzon? Ha nem engedélyezed, zárolt képernyő vagy más alkalmazás közben leállhat a követés.",
-yes: "Engedélyezem",
-no: "Nem engedélyezem",
-confirmTitle: "Biztos, hogy nem engedélyezed?",
-confirmDesc: "Ha nem engedélyezed, a háttérben futás alatt leállhat a helyzetkövetés. Visszalépsz az engedélyezéshez, vagy tényleg nem engedélyezed?",
-backToAllow: "Vissza az engedélyezéshez",
-confirmDeny: "Biztos, hogy nem engedélyezem",
-guide: "Engedélyezd az Értesítések (első sor) és a Megjelenés legfelül (utolsó előtti sor) engedélyeket a riasztáshoz és a felugró ablakhoz. Beállításokhoz kattints ide."
-},
-en: {
-choiceTitle: "Background connection",
-choiceDesc: "Do you allow the app to always connect in the background? If not allowed, tracking may stop when locked or in another app.",
-yes: "Allow",
-no: "Do not allow",
-confirmTitle: "Are you sure you do not allow?",
-confirmDesc: "If not allowed, tracking may stop while running in the background. Go back to allow, or really do not allow?",
-backToAllow: "Back to allow",
-confirmDeny: "Sure, do not allow",
-guide: "Enable Notifications (first row) and Display over other apps (second to last row) for alarms and pop-up windows. Click here for settings."
-},
-de: {
-choiceTitle: "Hintergrundverbindung",
-choiceDesc: "Erlauben Sie, dass die App im Hintergrund immer verbunden bleibt? Ohne Freigabe kann das Tracking im Sperrbildschirm oder in anderen Apps stoppen.",
-yes: "Erlauben",
-no: "Nicht erlauben",
-confirmTitle: "Wirklich nicht erlauben?",
-confirmDesc: "Ohne Freigabe kann die Verfolgung im Hintergrund stoppen. Zurück zum Erlauben oder wirklich ablehnen?",
-backToAllow: "Zurück zum Erlauben",
-confirmDeny: "Wirklich nicht erlauben",
-guide: "Aktivieren Sie Benachrichtigungen (erste Zeile) und Über anderen Apps einblenden (vorletzte Zeile). Für Einstellungen hier klicken."
-},
-fr: {
-choiceTitle: "Connexion en arrière-plan",
-choiceDesc: "Autorisez-vous l'application à rester connectée en arrière-plan ? Sinon, le suivi peut s'arrêter écran verrouillé ou dans une autre appli.",
-yes: "Autoriser",
-no: "Ne pas autoriser",
-confirmTitle: "Voulez-vous vraiment refuser ?",
-confirmDesc: "Sans autorisation, le suivi peut s'arrêter en arrière-plan. Revenir à l'autorisation ou refuser vraiment ?",
-backToAllow: "Retour à l'autorisation",
-confirmDeny: "Vraiment ne pas autoriser",
-guide: "Activez Notifications (première ligne) et Affichage par-dessus d'autres applis (avant-dernière ligne). Cliquez ici pour les réglages."
-},
-es: {
-choiceTitle: "Conexión en segundo plano",
-choiceDesc: "¿Permites que la aplicación se conecte siempre en segundo plano? Si no lo permites, el seguimiento puede detenerse con pantalla bloqueada o en otra app.",
-yes: "Permitir",
-no: "No permitir",
-confirmTitle: "¿Seguro que no quieres permitirlo?",
-confirmDesc: "Si no lo permites, el seguimiento puede detenerse en segundo plano. ¿Volver a permitir o rechazar definitivamente?",
-backToAllow: "Volver a permitir",
-confirmDeny: "Seguro, no permitir",
-guide: "Activa Notificaciones (primera fila) y Mostrar sobre otras apps (penúltima fila). Pulsa aquí para ir a ajustes."
-},
-it: {
-choiceTitle: "Connessione in background",
-choiceDesc: "Consenti all'app di restare sempre connessa in background? Senza consenso, il tracciamento può fermarsi a schermo bloccato o in altre app.",
-yes: "Consenti",
-no: "Non consentire",
-confirmTitle: "Sei sicuro di non consentire?",
-confirmDesc: "Senza consenso, il tracciamento può fermarsi in background. Tornare a consentire o non consentire davvero?",
-backToAllow: "Torna a consenti",
-confirmDeny: "Sicuro, non consentire",
-guide: "Attiva Notifiche (prima riga) e Mostra sopra altre app (penultima riga). Tocca qui per le impostazioni."
-},
-pt: {
-choiceTitle: "Conexão em segundo plano",
-choiceDesc: "Você permite que o aplicativo fique sempre conectado em segundo plano? Sem permissão, o rastreamento pode parar com a tela bloqueada ou em outro app.",
-yes: "Permitir",
-no: "Não permitir",
-confirmTitle: "Tem certeza de que não quer permitir?",
-confirmDesc: "Sem permissão, o rastreamento pode parar em segundo plano. Voltar para permitir ou realmente não permitir?",
-backToAllow: "Voltar para permitir",
-confirmDeny: "Sim, não permitir",
-guide: "Ative Notificações (primeira linha) e Sobrepor a outros apps (penúltima linha). Toque aqui para abrir as configurações."
-},
-nl: {
-choiceTitle: "Achtergrondverbinding",
-choiceDesc: "Sta je toe dat de app altijd op de achtergrond verbonden blijft? Zonder toestemming kan het volgen stoppen bij vergrendeld scherm of in een andere app.",
-yes: "Toestaan",
-no: "Niet toestaan",
-confirmTitle: "Weet je zeker dat je dit niet toestaat?",
-confirmDesc: "Zonder toestemming kan het volgen op de achtergrond stoppen. Terug naar toestaan of echt weigeren?",
-backToAllow: "Terug naar toestaan",
-confirmDeny: "Zeker, niet toestaan",
-guide: "Schakel Meldingen (eerste regel) en Weergeven over andere apps (voorlaatste regel) in. Klik hier voor instellingen."
-},
-pl: {
-choiceTitle: "Połączenie w tle",
-choiceDesc: "Czy zezwalasz na stałe połączenie w tle? Bez zgody śledzenie może się zatrzymać na ekranie blokady lub w innej aplikacji.",
-yes: "Zezwól",
-no: "Nie zezwalaj",
-confirmTitle: "Na pewno nie zezwalasz?",
-confirmDesc: "Bez zgody śledzenie w tle może się zatrzymać. Wrócić do zezwolenia czy na pewno odmówić?",
-backToAllow: "Wróć do zezwalania",
-confirmDeny: "Na pewno nie zezwalam",
-guide: "Włącz Powiadomienia (pierwszy wiersz) i Wyświetlanie na wierzchu innych aplikacji (przedostatni wiersz). Kliknij tu, aby otworzyć ustawienia."
-},
-ro: {
-choiceTitle: "Conexiune în fundal",
-choiceDesc: "Permiți aplicației să se conecteze mereu în fundal? Dacă nu permiți, urmărirea se poate opri pe ecran blocat sau în altă aplicație.",
-yes: "Permite",
-no: "Nu permite",
-confirmTitle: "Sigur nu permiți?",
-confirmDesc: "Dacă nu permiți, urmărirea în fundal se poate opri. Revii la permisiune sau chiar nu permiți?",
-backToAllow: "Înapoi la permisiune",
-confirmDeny: "Sigur, nu permit",
-guide: "Activează Notificări (primul rând) și Afișare peste alte aplicații (penultimul rând). Apasă aici pentru setări."
-},
-cs: {
-choiceTitle: "Připojení na pozadí",
-choiceDesc: "Povolujete, aby byla aplikace stále připojena na pozadí? Bez povolení se může sledování zastavit na zamčené obrazovce nebo v jiné aplikaci.",
-yes: "Povolit",
-no: "Nepovolovat",
-confirmTitle: "Opravdu nechcete povolit?",
-confirmDesc: "Bez povolení se může sledování na pozadí zastavit. Vrátit se k povolení, nebo opravdu nepovolit?",
-backToAllow: "Zpět na povolení",
-confirmDeny: "Opravdu nepovolovat",
-guide: "Zapněte Oznámení (první řádek) a Zobrazení přes jiné aplikace (předposlední řádek). Kliknutím sem otevřete nastavení."
-},
-sk: {
-choiceTitle: "Pripojenie na pozadí",
-choiceDesc: "Povoľujete, aby bola aplikácia stále pripojená na pozadí? Bez povolenia sa môže sledovanie zastaviť na zamknutej obrazovce alebo v inej aplikácii.",
-yes: "Povoliť",
-no: "Nepovoliť",
-confirmTitle: "Naozaj nechcete povoliť?",
-confirmDesc: "Bez povolenia sa môže sledovanie na pozadí zastaviť. Vrátiť sa k povoleniu, alebo naozaj nepovoliť?",
-backToAllow: "Späť na povolenie",
-confirmDeny: "Naozaj nepovoliť",
-guide: "Zapnite Upozornenia (prvý riadok) a Zobrazovanie nad inými aplikáciami (predposledný riadok). Kliknutím sem otvoríte nastavenia."
-},
-hr: {
-choiceTitle: "Veza u pozadini",
-choiceDesc: "Dopuštate li da aplikacija uvijek bude povezana u pozadini? Bez dopuštenja praćenje može stati na zaključanom zaslonu ili u drugoj aplikaciji.",
-yes: "Dopusti",
-no: "Ne dopuštaj",
-confirmTitle: "Sigurno ne dopuštate?",
-confirmDesc: "Bez dopuštenja praćenje u pozadini može stati. Povratak na dopuštenje ili stvarno odbijanje?",
-backToAllow: "Natrag na dopuštenje",
-confirmDeny: "Sigurno ne dopuštam",
-guide: "Omogućite Obavijesti (prvi redak) i Prikaz preko drugih aplikacija (predzadnji redak). Dodirnite ovdje za postavke."
-},
-sr: {
-choiceTitle: "Veza u pozadini",
-choiceDesc: "Da li dozvoljavate da aplikacija uvek bude povezana u pozadini? Ako ne dozvolite, praćenje može stati na zaključanom ekranu ili u drugoj aplikaciji.",
-yes: "Dozvoli",
-no: "Ne dozvoljavaj",
-confirmTitle: "Da li ste sigurni da ne dozvoljavate?",
-confirmDesc: "Ako ne dozvolite, praćenje u pozadini može stati. Povratak na dozvolu ili zaista ne dozvoljavate?",
-backToAllow: "Nazad na dozvolu",
-confirmDeny: "Sigurno ne dozvoljavam",
-guide: "Omogućite Obaveštenja (prvi red) i Prikaz preko drugih aplikacija (pretposlednji red). Kliknite ovde za podešavanja."
-},
-uk: {
-choiceTitle: "З'єднання у фоні",
-choiceDesc: "Дозволяєте додатку постійно з'єднуватися у фоні? Без дозволу відстеження може зупинитися на заблокованому екрані або в іншому додатку.",
-yes: "Дозволити",
-no: "Не дозволяти",
-confirmTitle: "Ви впевнені, що не дозволяєте?",
-confirmDesc: "Без дозволу відстеження у фоні може зупинитися. Повернутися до дозволу чи справді заборонити?",
-backToAllow: "Назад до дозволу",
-confirmDeny: "Точно не дозволяю",
-guide: "Увімкніть Сповіщення (перший рядок) і Показ поверх інших додатків (передостанній рядок). Натисніть тут для налаштувань."
-},
-ru: {
-choiceTitle: "Подключение в фоне",
-choiceDesc: "Разрешаете приложению всегда оставаться на связи в фоне? Без разрешения отслеживание может остановиться при блокировке или в другом приложении.",
-yes: "Разрешить",
-no: "Не разрешать",
-confirmTitle: "Вы уверены, что не разрешаете?",
-confirmDesc: "Без разрешения отслеживание в фоне может остановиться. Вернуться к разрешению или действительно запретить?",
-backToAllow: "Назад к разрешению",
-confirmDeny: "Точно не разрешаю",
-guide: "Включите Уведомления (первая строка) и Наложение поверх других окон (предпоследняя строка). Нажмите здесь для настроек."
-},
-tr: {
-choiceTitle: "Arka plan bağlantısı",
-choiceDesc: "Uygulamanın arka planda her zaman bağlanmasına izin veriyor musunuz? İzin verilmezse kilit ekranında veya başka uygulamada takip durabilir.",
-yes: "İzin ver",
-no: "İzin verme",
-confirmTitle: "İzin vermediğinizden emin misiniz?",
-confirmDesc: "İzin verilmezse arka planda takip durabilir. İzin vermeye geri dön veya gerçekten reddet?",
-backToAllow: "İzin vermeye dön",
-confirmDeny: "Eminim, izin verme",
-guide: "Bildirimler (ilk satır) ve Diğer uygulamaların üzerinde göster (sondan bir önceki satır) izinlerini açın. Ayarlar için buraya dokunun."
-},
-ar: {
-choiceTitle: "الاتصال في الخلفية",
-choiceDesc: "هل تسمح للتطبيق بالاتصال دائماً في الخلفية؟ إذا لم تسمح، قد يتوقف التتبع عند قفل الشاشة أو في تطبيق آخر.",
-yes: "سماح",
-no: "عدم السماح",
-confirmTitle: "هل أنت متأكد من عدم السماح؟",
-confirmDesc: "إذا لم تسمح، قد يتوقف التتبع في الخلفية. العودة إلى السماح أم عدم السماح بالفعل؟",
-backToAllow: "العودة إلى السماح",
-confirmDeny: "متأكد، عدم السماح",
-guide: "فعّل الإشعارات (السطر الأول) والظهور فوق التطبيقات الأخرى (السطر قبل الأخير). اضغط هنا للإعدادات."
-},
-he: {
-choiceTitle: "חיבור ברקע",
-choiceDesc: "האם לאפשר לאפליקציה להתחבר תמיד ברקע? ללא אישור, המעקב עלול לעצור במסך נעול או באפליקציה אחרת.",
-yes: "אשר",
-no: "אל תאשר",
-confirmTitle: "בטוח שלא לאשר?",
-confirmDesc: "ללא אישור, המעקב ברקע עלול לעצור. לחזור לאישור או באמת לא לאשר?",
-backToAllow: "חזרה לאישור",
-confirmDeny: "בטוח, אל תאשר",
-guide: "הפעל התראות (שורה ראשונה) והצגה מעל אפליקציות אחרות (שורה לפני אחרונה). לחץ כאן להגדרות."
-},
-sv: {
-choiceTitle: "Bakgrundsanslutning",
-choiceDesc: "Tillåter du att appen alltid ansluter i bakgrunden? Utan tillstånd kan spårningen stanna vid låst skärm eller i en annan app.",
-yes: "Tillåt",
-no: "Tillåt inte",
-confirmTitle: "Är du säker på att du inte tillåter?",
-confirmDesc: "Utan tillstånd kan spårningen i bakgrunden stanna. Gå tillbaka till tillåt eller neka på riktigt?",
-backToAllow: "Tillbaka till tillåt",
-confirmDeny: "Säkert, tillåt inte",
-guide: "Aktivera Aviseringar (första raden) och Visa över andra appar (näst sista raden). Klicka här för inställningar."
-},
-el: {
-choiceTitle: "Σύνδεση στο παρασκήνιο",
-choiceDesc: "Επιτρέπετε στην εφαρμογή να συνδέεται πάντα στο παρασκήνιο; Χωρίς άδεια, ο εντοπισμός μπορεί να σταματήσει σε κλειδωμένη οθόνη ή σε άλλη εφαρμογή.",
-yes: "Να επιτραπεί",
-no: "Να μην επιτραπεί",
-confirmTitle: "Είστε σίγουροι ότι δεν επιτρέπετε;",
-confirmDesc: "Χωρίς άδεια, ο εντοπισμός στο παρασκήνιο μπορεί να σταματήσει. Επιστροφή στην άδεια ή οριστική άρνηση;",
-backToAllow: "Επιστροφή στην άδεια",
-confirmDeny: "Σίγουρα, να μην επιτραπεί",
-guide: "Ενεργοποιήστε τις Ειδοποιήσεις (πρώτη γραμμή) και την Εμφάνιση πάνω από άλλες εφαρμογές (προτελευταία γραμμή). Πατήστε εδώ για ρυθμίσεις."
-}
-};
+  var I18N = {
+    hu: {
+      choiceTitle: "Háttérben futó csatlakozás",
+      choiceDesc: "Engedélyezed, hogy a háttérben mindig csatlakozzon? Ha nem engedélyezed, zárolt képernyő vagy más alkalmazás közben leállhat a követés.",
+      yes: "Engedélyezem",
+      no: "Nem engedélyezem",
+      confirmTitle: "Biztos, hogy nem engedélyezed?",
+      confirmDesc: "Ha nem engedélyezed, a háttérben futás alatt leállhat a helyzetkövetés. Visszalépsz az engedélyezéshez, vagy tényleg nem engedélyezed?",
+      backToAllow: "Vissza az engedélyezéshez",
+      confirmDeny: "Biztos, hogy nem engedélyezem",
+      guide: "Engedélyezd az Értesítések (első sor) és a Megjelenés legfelül (utolsó előtti sor) engedélyeket a riasztáshoz és a felugró ablakhoz. Beállításokhoz kattints ide.",
+      locWarn: "Kérlek, kapcsold be a telefonodon a beállításoknál a helymeghatározást, hogy a követés működjön."
+    },
+    en: {
+      choiceTitle: "Background connection",
+      choiceDesc: "Do you allow the app to always connect in the background? If not allowed, tracking may stop when locked or in another app.",
+      yes: "Allow",
+      no: "Do not allow",
+      confirmTitle: "Are you sure you do not allow?",
+      confirmDesc: "If not allowed, tracking may stop while running in the background. Go back to allow, or really do not allow?",
+      backToAllow: "Back to allow",
+      confirmDeny: "Sure, do not allow",
+      guide: "Enable Notifications (first row) and Display over other apps (second to last row) for alarms and pop-up windows. Click here for settings.",
+      locWarn: "Please turn on location in your phone settings so tracking can work."
+    },
+    tl: {
+      choiceTitle: "Koneksyon sa background",
+      choiceDesc: "Pinapayagan mo bang laging kumonekta ang app sa background? Kung hindi papayagan, maaaring huminto ang pagsubaybay kapag naka-lock o nasa ibang app.",
+      yes: "Payagan",
+      no: "Huwag payagan",
+      confirmTitle: "Sigurado ka bang hindi mo papayagan?",
+      confirmDesc: "Kung hindi papayagan, maaaring huminto ang pagsubaybay sa background. Babalik sa pagpayag o talagang hindi papayagan?",
+      backToAllow: "Bumalik sa pagpayag",
+      confirmDeny: "Sigurado, huwag payagan",
+      guide: "I-on ang Notifications (unang row) at Display over other apps (pangalawa sa huli) para sa alarma at pop-up. I-tap dito para sa settings.",
+      locWarn: "Pakibuksan ang location sa settings ng iyong telepono para gumana ang pagsubaybay."
+    },
+    de: {
+      choiceTitle: "Hintergrundverbindung",
+      choiceDesc: "Erlauben Sie, dass die App im Hintergrund immer verbunden bleibt? Ohne Freigabe kann das Tracking im Sperrbildschirm oder in anderen Apps stoppen.",
+      yes: "Erlauben",
+      no: "Nicht erlauben",
+      confirmTitle: "Wirklich nicht erlauben?",
+      confirmDesc: "Ohne Freigabe kann die Verfolgung im Hintergrund stoppen. Zurück zum Erlauben oder wirklich ablehnen?",
+      backToAllow: "Zurück zum Erlauben",
+      confirmDeny: "Wirklich nicht erlauben",
+      guide: "Aktivieren Sie Benachrichtigungen (erste Zeile) und Über anderen Apps einblenden (vorletzte Zeile). Für Einstellungen hier klicken.",
+      locWarn: "Bitte aktiviere den Standort in den Telefoneinstellungen, damit die Ortung funktioniert."
+    },
+    fr: {
+      choiceTitle: "Connexion en arrière-plan",
+      choiceDesc: "Autorisez-vous l'application à rester connectée en arrière-plan ? Sinon, le suivi peut s'arrêter écran verrouillé ou dans une autre appli.",
+      yes: "Autoriser",
+      no: "Ne pas autoriser",
+      confirmTitle: "Voulez-vous vraiment refuser ?",
+      confirmDesc: "Sans autorisation, le suivi peut s'arrêter en arrière-plan. Revenir à l'autorisation ou refuser vraiment ?",
+      backToAllow: "Retour à l'autorisation",
+      confirmDeny: "Vraiment ne pas autoriser",
+      guide: "Activez Notifications (première ligne) et Affichage par-dessus d'autres applis (avant-dernière ligne). Cliquez ici pour les réglages.",
+      locWarn: "Veuillez activer la localisation dans les paramètres du téléphone pour que le suivi fonctionne."
+    },
+    es: {
+      choiceTitle: "Conexión en segundo plano",
+      choiceDesc: "¿Permites que la aplicación se conecte siempre en segundo plano? Si no lo permites, el seguimiento puede detenerse con pantalla bloqueada o en otra app.",
+      yes: "Permitir",
+      no: "No permitir",
+      confirmTitle: "¿Seguro que no quieres permitirlo?",
+      confirmDesc: "Si no lo permites, el seguimiento puede detenerse en segundo plano. ¿Volver a permitir o rechazar definitivamente?",
+      backToAllow: "Volver a permitir",
+      confirmDeny: "Seguro, no permitir",
+      guide: "Activa Notificaciones (primera fila) y Mostrar sobre otras apps (penúltima fila). Pulsa aquí para ir a ajustes.",
+      locWarn: "Activa la ubicación en los ajustes del teléfono para que funcione el seguimiento."
+    },
+    it: {
+      choiceTitle: "Connessione in background",
+      choiceDesc: "Consenti all'app di restare sempre connessa in background? Senza consenso, il tracciamento può fermarsi a schermo bloccato o in altre app.",
+      yes: "Consenti",
+      no: "Non consentire",
+      confirmTitle: "Sei sicuro di non consentire?",
+      confirmDesc: "Senza consenso, il tracciamento può fermarsi in background. Tornare a consentire o non consentire davvero?",
+      backToAllow: "Torna a consenti",
+      confirmDeny: "Sicuro, non consentire",
+      guide: "Attiva Notifiche (prima riga) e Mostra sopra altre app (penultima riga). Tocca qui per le impostazioni.",
+      locWarn: "Attiva la posizione nelle impostazioni del telefono affinché il tracciamento funzioni."
+    },
+    pt: {
+      choiceTitle: "Conexão em segundo plano",
+      choiceDesc: "Você permite que o aplicativo fique sempre conectado em segundo plano? Sem permissão, o rastreamento pode parar com a tela bloqueada ou em outro app.",
+      yes: "Permitir",
+      no: "Não permitir",
+      confirmTitle: "Tem certeza de que não quer permitir?",
+      confirmDesc: "Sem permissão, o rastreamento pode parar em segundo plano. Voltar para permitir ou realmente não permitir?",
+      backToAllow: "Voltar para permitir",
+      confirmDeny: "Sim, não permitir",
+      guide: "Ative Notificações (primeira linha) e Sobrepor a outros apps (penúltima linha). Toque aqui para abrir as configurações.",
+      locWarn: "Ative a localização nas configurações do telefone para o rastreamento funcionar."
+    },
+    nl: {
+      choiceTitle: "Achtergrondverbinding",
+      choiceDesc: "Sta je toe dat de app altijd op de achtergrond verbonden blijft? Zonder toestemming kan het volgen stoppen bij vergrendeld scherm of in een andere app.",
+      yes: "Toestaan",
+      no: "Niet toestaan",
+      confirmTitle: "Weet je zeker dat je dit niet toestaat?",
+      confirmDesc: "Zonder toestemming kan het volgen op de achtergrond stoppen. Terug naar toestaan of echt weigeren?",
+      backToAllow: "Terug naar toestaan",
+      confirmDeny: "Zeker, niet toestaan",
+      guide: "Schakel Meldingen (eerste regel) en Weergeven over andere apps (voorlaatste regel) in. Klik hier voor instellingen.",
+      locWarn: "Schakel locatie in de telefooninstellingen in zodat het volgen werkt."
+    },
+    pl: {
+      choiceTitle: "Połączenie w tle",
+      choiceDesc: "Czy zezwalasz na stałe połączenie w tle? Bez zgody śledzenie może się zatrzymać na ekranie blokady lub w innej aplikacji.",
+      yes: "Zezwól",
+      no: "Nie zezwalaj",
+      confirmTitle: "Na pewno nie zezwalasz?",
+      confirmDesc: "Bez zgody śledzenie w tle może się zatrzymać. Wrócić do zezwolenia czy na pewno odmówić?",
+      backToAllow: "Wróć do zezwalania",
+      confirmDeny: "Na pewno nie zezwalam",
+      guide: "Włącz Powiadomienia (pierwszy wiersz) i Wyświetlanie na wierzchu innych aplikacji (przedostatni wiersz). Kliknij tu, aby otworzyć ustawienia.",
+      locWarn: "Włącz lokalizację w ustawieniach telefonu, aby śledzenie działało."
+    },
+    ro: {
+      choiceTitle: "Conexiune în fundal",
+      choiceDesc: "Permiți aplicației să se conecteze mereu în fundal? Dacă nu permiți, urmărirea se poate opri pe ecran blocat sau în altă aplicație.",
+      yes: "Permite",
+      no: "Nu permite",
+      confirmTitle: "Sigur nu permiți?",
+      confirmDesc: "Dacă nu permiți, urmărirea în fundal se poate opri. Revii la permisiune sau chiar nu permiți?",
+      backToAllow: "Înapoi la permisiune",
+      confirmDeny: "Sigur, nu permit",
+      guide: "Activează Notificări (primul rând) și Afișare peste alte aplicații (penultimul rând). Apasă aici pentru setări.",
+      locWarn: "Pornește localizarea în setările telefonului pentru ca urmărirea să funcționeze."
+    },
+    cs: {
+      choiceTitle: "Připojení na pozadí",
+      choiceDesc: "Povolujete, aby byla aplikace stále připojena na pozadí? Bez povolení se může sledování zastavit na zamčené obrazovce nebo v jiné aplikaci.",
+      yes: "Povolit",
+      no: "Nepovolovat",
+      confirmTitle: "Opravdu nechcete povolit?",
+      confirmDesc: "Bez povolení se může sledování na pozadí zastavit. Vrátit se k povolení, nebo opravdu nepovolit?",
+      backToAllow: "Zpět na povolení",
+      confirmDeny: "Opravdu nepovolovat",
+      guide: "Zapněte Oznámení (první řádek) a Zobrazení přes jiné aplikace (předposlední řádek). Kliknutím sem otevřete nastavení.",
+      locWarn: "Zapněte v nastavení telefonu polohu, aby sledování fungovalo."
+    },
+    sk: {
+      choiceTitle: "Pripojenie na pozadí",
+      choiceDesc: "Povoľujete, aby bola aplikácia stále pripojená na pozadí? Bez povolenia sa môže sledovanie zastaviť na zamknutej obrazovce alebo v inej aplikácii.",
+      yes: "Povoliť",
+      no: "Nepovoliť",
+      confirmTitle: "Naozaj nechcete povoliť?",
+      confirmDesc: "Bez povolenia sa môže sledovanie na pozadí zastaviť. Vrátiť sa k povoleniu, alebo naozaj nepovoliť?",
+      backToAllow: "Späť na povolenie",
+      confirmDeny: "Naozaj nepovoliť",
+      guide: "Zapnite Upozornenia (prvý riadok) a Zobrazovanie nad inými aplikáciami (predposledný riadok). Kliknutím sem otvoríte nastavenia.",
+      locWarn: "Zapnite v nastaveniach telefónu polohu, aby sledovanie fungovalo."
+    },
+    hr: {
+      choiceTitle: "Veza u pozadini",
+      choiceDesc: "Dopuštate li da aplikacija uvijek bude povezana u pozadini? Bez dopuštenja praćenje može stati na zaključanom zaslonu ili u drugoj aplikaciji.",
+      yes: "Dopusti",
+      no: "Ne dopuštaj",
+      confirmTitle: "Sigurno ne dopuštate?",
+      confirmDesc: "Bez dopuštenja praćenje u pozadini može stati. Povratak na dopuštenje ili stvarno odbijanje?",
+      backToAllow: "Natrag na dopuštenje",
+      confirmDeny: "Sigurno ne dopuštam",
+      guide: "Omogućite Obavijesti (prvi redak) i Prikaz preko drugih aplikacija (predzadnji redak). Dodirnite ovdje za postavke.",
+      locWarn: "Uključite lokaciju u postavkama telefona kako bi praćenje radilo."
+    },
+    sr: {
+      choiceTitle: "Veza u pozadini",
+      choiceDesc: "Da li dozvoljavate da aplikacija uvek bude povezana u pozadini? Ako ne dozvolite, praćenje može stati na zaključanom ekranu ili u drugoj aplikaciji.",
+      yes: "Dozvoli",
+      no: "Ne dozvoljavaj",
+      confirmTitle: "Da li ste sigurni da ne dozvoljavate?",
+      confirmDesc: "Ako ne dozvolite, praćenje u pozadini može stati. Povratak na dozvolu ili zaista ne dozvoljavate?",
+      backToAllow: "Nazad na dozvolu",
+      confirmDeny: "Sigurno ne dozvoljavam",
+      guide: "Omogućite Obaveštenja (prvi red) i Prikaz preko drugih aplikacija (pretposlednji red). Kliknite ovde za podešavanja.",
+      locWarn: "Uključite lokaciju u podešavanjima telefona da bi praćenje radilo."
+    },
+    uk: {
+      choiceTitle: "З'єднання у фоні",
+      choiceDesc: "Дозволяєте додатку постійно з'єднуватися у фоні? Без дозволу відстеження може зупинитися на заблокованому екрані або в іншому додатку.",
+      yes: "Дозволити",
+      no: "Не дозволяти",
+      confirmTitle: "Ви впевнені, що не дозволяєте?",
+      confirmDesc: "Без дозволу відстеження у фоні може зупинитися. Повернутися до дозволу чи справді заборонити?",
+      backToAllow: "Назад до дозволу",
+      confirmDeny: "Точно не дозволяю",
+      guide: "Увімкніть Сповіщення (перший рядок) і Показ поверх інших додатків (передостанній рядок). Натисніть тут для налаштувань.",
+      locWarn: "Увімкніть геодані в налаштуваннях телефону, щоб відстеження працювало."
+    },
+    ru: {
+      choiceTitle: "Подключение в фоне",
+      choiceDesc: "Разрешаете приложению всегда оставаться на связи в фоне? Без разрешения отслеживание может остановиться при блокировке или в другом приложении.",
+      yes: "Разрешить",
+      no: "Не разрешать",
+      confirmTitle: "Вы уверены, что не разрешаете?",
+      confirmDesc: "Без разрешения отслеживание в фоне может остановиться. Вернуться к разрешению или действительно запретить?",
+      backToAllow: "Назад к разрешению",
+      confirmDeny: "Точно не разрешаю",
+      guide: "Включите Уведомления (первая строка) и Наложение поверх других окон (предпоследняя строка). Нажмите здесь для настроек.",
+      locWarn: "Включите геолокацию в настройках телефона, чтобы отслеживание работало."
+    },
+    tr: {
+      choiceTitle: "Arka plan bağlantısı",
+      choiceDesc: "Uygulamanın arka planda her zaman bağlanmasına izin veriyor musunuz? İzin verilmezse kilit ekranında veya başka uygulamada takip durabilir.",
+      yes: "İzin ver",
+      no: "İzin verme",
+      confirmTitle: "İzin vermediğinizden emin misiniz?",
+      confirmDesc: "İzin verilmezse arka planda takip durabilir. İzin vermeye geri dön veya gerçekten reddet?",
+      backToAllow: "İzin vermeye dön",
+      confirmDeny: "Eminim, izin verme",
+      guide: "Bildirimler (ilk satır) ve Diğer uygulamaların üzerinde göster (sondan bir önceki satır) izinlerini açın. Ayarlar için buraya dokunun.",
+      locWarn: "Takibin çalışması için lütfen telefon ayarlarından konumu açın."
+    },
+    ar: {
+      choiceTitle: "الاتصال في الخلفية",
+      choiceDesc: "هل تسمح للتطبيق بالاتصال دائماً في الخلفية؟ إذا لم تسمح، قد يتوقف التتبع عند قفل الشاشة أو في تطبيق آخر.",
+      yes: "سماح",
+      no: "عدم السماح",
+      confirmTitle: "هل أنت متأكد من عدم السماح؟",
+      confirmDesc: "إذا لم تسمح، قد يتوقف التتبع في الخلفية. العودة إلى السماح أم عدم السماح بالفعل؟",
+      backToAllow: "العودة إلى السماح",
+      confirmDeny: "متأكد، عدم السماح",
+      guide: "فعّل الإشعارات (السطر الأول) والظهور فوق التطبيقات الأخرى (السطر قبل الأخير). اضغط هنا للإعدادات.",
+      locWarn: "يرجى تشغيل الموقع من إعدادات الهاتف حتى يعمل التتبع."
+    },
+    he: {
+      choiceTitle: "חיבור ברקע",
+      choiceDesc: "האם לאפשר לאפליקציה להתחבר תמיד ברקע? ללא אישור, המעקב עלול לעצור במסך נעול או באפליקציה אחרת.",
+      yes: "אשר",
+      no: "אל תאשר",
+      confirmTitle: "בטוח שלא לאשר?",
+      confirmDesc: "ללא אישור, המעקב ברקע עלול לעצור. לחזור לאישור או באמת לא לאשר?",
+      backToAllow: "חזרה לאישור",
+      confirmDeny: "בטוח, אל תאשר",
+      guide: "הפעל התראות (שורה ראשונה) והצגה מעל אפליקציות אחרות (שורה לפני אחרונה). לחץ כאן להגדרות.",
+      locWarn: "אנא הפעל מיקום בהגדרות הטלפון כדי שהמעקב יעבוד."
+    },
+    sv: {
+      choiceTitle: "Bakgrundsanslutning",
+      choiceDesc: "Tillåter du att appen alltid ansluter i bakgrunden? Utan tillstånd kan spårningen stanna vid låst skärm eller i en annan app.",
+      yes: "Tillåt",
+      no: "Tillåt inte",
+      confirmTitle: "Är du säker på att du inte tillåter?",
+      confirmDesc: "Utan tillstånd kan spårningen i bakgrunden stanna. Gå tillbaka till tillåt eller neka på riktigt?",
+      backToAllow: "Tillbaka till tillåt",
+      confirmDeny: "Säkert, tillåt inte",
+      guide: "Aktivera Aviseringar (första raden) och Visa över andra appar (näst sista raden). Klicka här för inställningar.",
+      locWarn: "Aktivera plats i telefonens inställningar så att spårningen fungerar."
+    },
+    el: {
+      choiceTitle: "Σύνδεση στο παρασκήνιο",
+      choiceDesc: "Επιτρέπετε στην εφαρμογή να συνδέεται πάντα στο παρασκήνιο; Χωρίς άδεια, ο εντοπισμός μπορεί να σταματήσει σε κλειδωμένη οθόνη ή σε άλλη εφαρμογή.",
+      yes: "Να επιτραπεί",
+      no: "Να μην επιτραπεί",
+      confirmTitle: "Είστε σίγουροι ότι δεν επιτρέπετε;",
+      confirmDesc: "Χωρίς άδεια, ο εντοπισμός στο παρασκήνιο μπορεί να σταματήσει. Επιστροφή στην άδεια ή οριστική άρνηση;",
+      backToAllow: "Επιστροφή στην άδεια",
+      confirmDeny: "Σίγουρα, να μην επιτραπεί",
+      guide: "Ενεργοποιήστε τις Ειδοποιήσεις (πρώτη γραμμή) και την Εμφάνιση πάνω από άλλες εφαρμογές (προτελευταία γραμμή). Πατήστε εδώ για ρυθμίσεις.",
+      locWarn: "Ενεργοποιήστε την τοποθεσία στις ρυθμίσεις του τηλεφώνου για να λειτουργεί ο εντοπισμός."
+    }
+  };
 
-var STEP3_KEY = "stopway_step3_bg_enabled_v1";
+  function callNative(fnName, payload) {
+    var rawPayload = JSON.stringify(payload || {});
+    var called = false;
+    try {
+      if (window.StopWayNative && typeof window.StopWayNative[fnName] === "function") {
+        window.StopWayNative[fnName](rawPayload);
+        called = true;
+      }
+    } catch (e) {}
+    try {
+      if (window.Android && typeof window.Android[fnName] === "function") {
+        window.Android[fnName](rawPayload);
+        called = true;
+      }
+    } catch (e) {}
+    if (!called) {
+      try {
+        window.location.href = "stopway://" + encodeURIComponent(fnName) + "?data=" + encodeURIComponent(rawPayload);
+      } catch (e) {}
+    }
+    return called;
+  }
 
-function readPersistedStep3() {
-try {
-return localStorage.getItem(STEP3_KEY) === "1";
-} catch (e) {
-return false;
-}
-}
-
-function writePersistedStep3(val) {
-try {
-localStorage.setItem(STEP3_KEY, val ? "1" : "0");
-} catch (e) {}
-}
-
-function detectLangCode() {
-var candidates = [
-document.documentElement && document.documentElement.getAttribute("lang"),
-window.STOPWAY_LANG,
-localStorage && (localStorage.getItem("stopway_lang") || localStorage.getItem("lang") || localStorage.getItem("language")),
-navigator && navigator.language
- ];
-for (var i = 0; i < candidates.length; i++) {
-var val = candidates[i];
-if (!val || typeof val !== "string") continue;
-var code = val.trim().toLowerCase().split(/[-_]/)[0];
-if (I18N[code]) return code;
-}
-return "hu";
-}
-
-function getDict() {
-return I18N[detectLangCode()] || I18N.hu;
-}
-
-var oldBtn = document.getElementById("sw-addon-open-settings-btn");
-if (oldBtn && oldBtn.parentNode) {
-oldBtn.parentNode.removeChild(oldBtn);
-}
-
-var choiceBackdrop = document.getElementById("sw-addon-bg-choice-backdrop");
-if (!choiceBackdrop) {
-choiceBackdrop = document.createElement("div");
-choiceBackdrop.id = "sw-addon-bg-choice-backdrop";
-choiceBackdrop.className = "sw-addon-backdrop";
-choiceBackdrop.setAttribute("role", "dialog");
-choiceBackdrop.setAttribute("aria-modal", "true");
-choiceBackdrop.innerHTML =
-'<div class="sw-addon-card">' +
-'<h3 id="sw-addon-bg-choice-title" class="sw-addon-title"></h3>' +
-'<p id="sw-addon-bg-choice-desc" style="margin:0; font-size:0.9rem; line-height:1.45;"></p>' +
-'<div class="sw-addon-actions">' +
-'<button id="sw-addon-bg-choice-yes" class="sw-addon-btn primary" type="button"></button>' +
-'<button id="sw-addon-bg-choice-no" class="sw-addon-btn danger" type="button"></button>' +
-'</div>' +
-'</div>';
-document.body.appendChild(choiceBackdrop);
-}
-
-var choiceTitle = document.getElementById("sw-addon-bg-choice-title");
-var choiceDesc = document.getElementById("sw-addon-bg-choice-desc");
-var choiceYesBtn = document.getElementById("sw-addon-bg-choice-yes");
-var choiceNoBtn = document.getElementById("sw-addon-bg-choice-no");
-
-var step3Btn = document.getElementById("sw-addon-step-3");
-var step3Mark = document.getElementById("sw-addon-step-3-mark");
-var step4Btn = document.getElementById("sw-addon-step-4");
-var step4Mark = document.getElementById("sw-addon-step-4-mark");
-var bgBackdrop = document.getElementById("sw-addon-bg-backdrop");
-var bgTitle = bgBackdrop ? bgBackdrop.querySelector("h3, .sw-addon-title") : null;
-var bgDesc = bgBackdrop ? bgBackdrop.querySelector("p") : null;
-var bgBackBtn = document.getElementById("sw-addon-bg-back");
-var bgConfirmBtn = document.getElementById("sw-addon-bg-confirm");
-var warnBox = document.getElementById("sw-addon-warn-box");
-
-function styleWarnBox(el) {
-if (!el) return;
-el.setAttribute("role", "button");
-el.setAttribute("tabindex", "0");
-el.style.position = "relative";
-el.style.zIndex = "30";
-el.style.pointerEvents = "auto";
-el.style.cursor = "pointer";
-el.style.padding = "14px 15px";
-el.style.minHeight = "58px";
-el.style.fontSize = "0.92rem";
-el.style.lineHeight = "1.45";
-el.style.fontWeight = "600";
-el.style.userSelect = "none";
-el.style.transition = "transform 90ms ease, filter 120ms ease";
-}
-
-styleWarnBox(warnBox);
-
-var latestNativeState = {
-locationEnabled: false,
-locationPermission: false,
-backgroundEnabled: false,
-serviceRunning: false,
-notificationsEnabled: false,
-notificationPermission: false,
-overlayEnabled: false
-};
-
-function syncTexts() {
-var d = getDict();
-if (choiceTitle) choiceTitle.textContent = d.choiceTitle;
-if (choiceDesc) choiceDesc.textContent = d.choiceDesc;
-if (choiceYesBtn) choiceYesBtn.textContent = d.yes;
-if (choiceNoBtn) choiceNoBtn.textContent = d.no;
-if (bgTitle) bgTitle.textContent = d.confirmTitle;
-if (bgDesc) bgDesc.textContent = d.confirmDesc;
-if (bgBackBtn) bgBackBtn.textContent = d.backToAllow;
-if (bgConfirmBtn) bgConfirmBtn.textContent = d.confirmDeny;
-}
-
-function setStepVisual(btn, mark, active) {
-if (!btn || !mark) return;
-btn.classList.toggle("done", Boolean(active));
-mark.textContent = active ? "✓" : "○";
-mark.classList.toggle("ok", Boolean(active));
-}
-
-function callNative(fnName, payload) {
-var raw = JSON.stringify(payload || {});
-var called = false;
-try {
-if (window.StopWayNative && typeof window.StopWayNative[fnName] === "function") {
-window.StopWayNativefnName;
-called = true;
-}
-} catch (e) {}
-try {
-if (window.Android && typeof window.Android[fnName] === "function") {
-window.AndroidfnName;
-called = true;
-}
-} catch (e) {}
-return called;
-}
-
-function keepBackgroundGpsAlive() {
-callNative("ensureBackgroundRunning", { background: true, nonstop: true });
-callNative("startNonstopLocation", { background: true, nonstop: true });
-callNative("pollLocation", { background: true });
-}
-
-function evaluateInBackgroundIfNeeded(msg) {
-if (!msg || !msg.coords) return;
-var lat = Number(msg.coords.latitude);
-var lng = Number(msg.coords.longitude);
-if (!isFinite(lat) || !isFinite(lng)) return;
-try {
-if (typeof window.evaluatePosition === "function") {
-window.evaluatePosition(lat, lng, msg.coords.accuracy);
-} else if (typeof window.onGpsPosition === "function") {
-window.onGpsPosition(lat, lng, msg.coords.accuracy);
-}
-} catch (e) {}
-}
-
-function markStep3Approved() {
-if (choiceBackdrop) choiceBackdrop.classList.remove("open");
-if (bgBackdrop) bgBackdrop.classList.remove("open");
-writePersistedStep3(true);
-latestNativeState.backgroundEnabled = true;
-latestNativeState.serviceRunning = true;
-setStepVisual(step3Btn, step3Mark, true);
-callNative("enableBackgroundAndNonstopGps", { background: true, nonstop: true });
-keepBackgroundGpsAlive();
-}
-
-function markStep3DeniedInitial() {
-syncTexts();
-if (choiceBackdrop) choiceBackdrop.classList.remove("open");
-if (bgBackdrop) {
-bgBackdrop.classList.add("open");
-}
-}
-
-function confirmStep3DeniedFinal() {
-if (bgBackdrop) bgBackdrop.classList.remove("open");
-writePersistedStep3(false);
-latestNativeState.backgroundEnabled = false;
-latestNativeState.serviceRunning = false;
-setStepVisual(step3Btn, step3Mark, false);
-callNative("disableBackgroundLocation", { background: false, nonstop: false });
-}
-
-function openStep3Choice() {
-syncTexts();
-if (bgBackdrop) bgBackdrop.classList.remove("open");
-if (choiceBackdrop) choiceBackdrop.classList.add("open");
-}
-
-function applyStep4RealState() {
-var ready = Boolean(latestNativeState.notificationPermission && latestNativeState.overlayEnabled);
-latestNativeState.notificationsEnabled = ready;
-setStepVisual(step4Btn, step4Mark, ready);
-}
-
-function flashWarnBox(box) {
-if (!box) return;
-box.style.transform = "scale(0.985)";
-box.style.filter = "brightness(1.2)";
-setTimeout(function () {
-if (!box) return;
-box.style.transform = "scale(1)";
-box.style.filter = "brightness(1)";
-}, 160);
-}
-
-function showWarnGuide() {
-var d = getDict();
-warnBox = document.getElementById("sw-addon-warn-box") || warnBox;
-styleWarnBox(warnBox);
-if (warnBox) {
-warnBox.style.display = "block";
-if (!warnBox.textContent || !warnBox.textContent.trim()) {
-warnBox.textContent = d.guide;
-}
-flashWarnBox(warnBox);
-}
-}
-
-function openAppSettingsNow(ev) {
-if (ev) {
-ev.preventDefault();
-ev.stopPropagation();
-if (typeof ev.stopImmediatePropagation === "function") {
-ev.stopImmediatePropagation();
-}
-}
-showWarnGuide();
-callNative("openAppDetailsSettings", { step: 4, lang: detectLangCode() });
-}
-
-document.addEventListener("pointerdown", function (ev) {
-var box = ev && ev.target && ev.target.closest ? ev.target.closest("#sw-addon-warn-box, [id*='warn-box']") : null;
-if (box) {
-styleWarnBox(box);
-box.style.transform = "scale(0.985)";
-}
-}, true);
-
-document.addEventListener("click", function (ev) {
-var box = ev && ev.target && ev.target.closest ? ev.target.closest("#sw-addon-warn-box, [id*='warn-box']") : null;
-if (box) {
-openAppSettingsNow(ev);
-}
-}, true);
-
-if (step3Btn) {
-step3Btn.addEventListener("click", function (ev) {
-ev.preventDefault();
-ev.stopImmediatePropagation();
-openStep3Choice();
-}, true);
-}
-
-if (choiceYesBtn) {
-choiceYesBtn.addEventListener("click", function (ev) {
-ev.preventDefault();
-ev.stopImmediatePropagation();
-markStep3Approved();
-}, true);
-}
-
-if (choiceNoBtn) {
-choiceNoBtn.addEventListener("click", function (ev) {
-ev.preventDefault();
-ev.stopImmediatePropagation();
-markStep3DeniedInitial();
-}, true);
-}
-
-if (bgBackBtn) {
-bgBackBtn.addEventListener("click", function (ev) {
-ev.preventDefault();
-ev.stopImmediatePropagation();
-openStep3Choice();
-}, true);
-}
-
-if (bgConfirmBtn) {
-bgConfirmBtn.addEventListener("click", function (ev) {
-ev.preventDefault();
-ev.stopImmediatePropagation();
-confirmStep3DeniedFinal();
-}, true);
-}
-
-if (step4Btn) {
-step4Btn.addEventListener("click", function (ev) {
-openAppSettingsNow(ev);
-}, true);
-}
-
-window.addEventListener("message", function (ev) {
-var data = ev && ev.data;
-if (!data || typeof data !== "object") return;
-if (data.type === "STOPWAY_GPS_POSITION") {
-evaluateInBackgroundIfNeeded(data);
-} else if (data.type === "STOPWAY_PERM_STATE") {
-latestNativeState = Object.assign({}, latestNativeState, data);
-var realBgActive = Boolean(data.serviceRunning || data.backgroundEnabled);
-if (realBgActive) {
-writePersistedStep3(true);
-setStepVisual(step3Btn, step3Mark, true);
-keepBackgroundGpsAlive();
-} else {
-setStepVisual(step3Btn, step3Mark, false);
-}
-applyStep4RealState();
-}
-});
-
-document.addEventListener("visibilitychange", function () {
-syncTexts();
-if (document.hidden) {
-if (readPersistedStep3() || latestNativeState.serviceRunning || latestNativeState.backgroundEnabled) {
-keepBackgroundGpsAlive();
-}
-} else {
-callNative("checkLocationService", {});
-if (readPersistedStep3() && !latestNativeState.serviceRunning) {
-keepBackgroundGpsAlive();
-}
-}
-});
-
-syncTexts();
-setTimeout(function () {
-if (readPersistedStep3()) {
-setStepVisual(step3Btn, step3Mark, true);
-keepBackgroundGpsAlive();
-}
-callNative("checkLocationService", {});
-applyStep4RealState();
-}, 100);
+  document.addEventListener("click", function (ev) {
+    var t = ev && ev.target;
+    if (!t || !t.closest) return;
+    var step1 = t.closest("#sw-addon-step-1, [data-step='1']");
+    var warn = t.closest("#sw-addon-warn-box, [id*='warn-box']");
+    var step4 = t.closest("#sw-addon-step-4, [data-step='4']");
+    if (step1 || warn) {
+      callNative("openLocationSettings", { step: 1 });
+      callNative("openAppDetailsSettings", { step: 1 });
+    } else if (step4) {
+      callNative("openAppDetailsSettings", { step: 4 });
+    }
+  }, true);
 })();
 </script>
 """
-if "</body>" in raw:
-raw = raw.replace("</body>", patch + "\n</body>", 1)
-else:
-raw = raw + patch
-html_path.write_text(raw, encoding="utf-8")
+    if "</body>" in raw:
+        raw = raw.replace("</body>", patch + "\n</body>", 1)
+    else:
+        raw = raw + patch
+    html_path.write_text(raw, encoding="utf-8")
 PY
-fi
-if [ ! -f package.json ]; then
-npm init -y
-npm install @capacitor/core @capacitor/cli @capacitor/android
-elif ! node -e "require('@capacitor/core')" 2>/dev/null; then
-npm install @capacitor/core @capacitor/cli @capacitor/android
-fi
-if [ ! -f capacitor.config.json ] && [ ! -f capacitor.config.ts ]; then
-npx cap init StopWay com.stopway.app --web-dir=www
-fi
-if [ ! -d android ]; then
-npx cap add android
-fi
-npx cap sync android
+          fi
+          if [ ! -f package.json ]; then
+            npm init -y
+            npm install @capacitor/core @capacitor/cli @capacitor/android
+          elif ! node -e "require('@capacitor/core')" 2>/dev/null; then
+            npm install @capacitor/core @capacitor/cli @capacitor/android
+          fi
+          if [ ! -f capacitor.config.json ] && [ ! -f capacitor.config.ts ]; then
+            npx cap init StopWay com.stopway.app --web-dir=www
+          fi
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+          npx cap sync android
 
-- name: Configure AndroidManifest, AppIcon, StopWayLocationService and MainActivity
-run: |
-MANIFEST="android/app/src/main/AndroidManifest.xml"
-if [ -f "$`MANIFEST" ]; then
-python3 - <<'PY'
+      - name: Configure AndroidManifest, AppIcon, StopWayLocationService and MainActivity
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ]; then
+            python3 - <<'PY'
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -666,110 +406,110 @@ tree = ET.parse(p)
 root = tree.getroot()
 
 perms = [
-"android.permission.ACCESS_COARSE_LOCATION",
-"android.permission.ACCESS_FINE_LOCATION",
-"android.permission.ACCESS_BACKGROUND_LOCATION",
-"android.permission.FOREGROUND_SERVICE",
-"android.permission.FOREGROUND_SERVICE_LOCATION",
-"android.permission.POST_NOTIFICATIONS",
-"android.permission.SYSTEM_ALERT_WINDOW",
-"android.permission.WAKE_LOCK",
-"android.permission.VIBRATE",
-"android.permission.INTERNET",
- ]
+    "android.permission.ACCESS_COARSE_LOCATION",
+    "android.permission.ACCESS_FINE_LOCATION",
+    "android.permission.ACCESS_BACKGROUND_LOCATION",
+    "android.permission.FOREGROUND_SERVICE",
+    "android.permission.FOREGROUND_SERVICE_LOCATION",
+    "android.permission.POST_NOTIFICATIONS",
+    "android.permission.SYSTEM_ALERT_WINDOW",
+    "android.permission.WAKE_LOCK",
+    "android.permission.VIBRATE",
+    "android.permission.INTERNET",
+]
 
 existing_perms = {
-el.attrib.get(f"{{{ANDROID_NS}}}name")
-for el in root.findall("uses-permission")
+    el.attrib.get(f"{{{ANDROID_NS}}}name")
+    for el in root.findall("uses-permission")
 }
 
 app = root.find("application")
 insert_idx = list(root).index(app) if app is not None else len(root)
 
 for perm in perms:
-if perm not in existing_perms:
-el = ET.Element("uses-permission", {f"{{{ANDROID_NS}}}name": perm})
-root.insert(insert_idx, el)
-insert_idx += 1
+    if perm not in existing_perms:
+        el = ET.Element("uses-permission", {f"{{{ANDROID_NS}}}name": perm})
+        root.insert(insert_idx, el)
+        insert_idx += 1
 
 if app is not None:
-app.set(f"{{{ANDROID_NS}}}usesCleartextTraffic", "true")
-has_service = any(
-s.attrib.get(f"{{{ANDROID_NS}}}name") == "com.stopway.app.StopWayLocationService"
-for s in app.findall("service")
-)
-if not has_service:
-ET.SubElement(app, "service", {
-f"{{{ANDROID_NS}}}name": "com.stopway.app.StopWayLocationService",
-f"{{{ANDROID_NS}}}enabled": "true",
-f"{{{ANDROID_NS}}}exported": "false",
-f"{{{ANDROID_NS}}}foregroundServiceType": "location",
-})
+    app.set(f"{{{ANDROID_NS}}}usesCleartextTraffic", "true")
+    has_service = any(
+        s.attrib.get(f"{{{ANDROID_NS}}}name") == "com.stopway.app.StopWayLocationService"
+        for s in app.findall("service")
+    )
+    if not has_service:
+        ET.SubElement(app, "service", {
+            f"{{{ANDROID_NS}}}name": "com.stopway.app.StopWayLocationService",
+            f"{{{ANDROID_NS}}}enabled": "true",
+            f"{{{ANDROID_NS}}}exported": "false",
+            f"{{{ANDROID_NS}}}foregroundServiceType": "location",
+        })
 
 tree.write(p, encoding="utf-8", xml_declaration=True)
 PY
-fi
+          fi
 
-python3 - <<'PY'
+          python3 - <<'PY'
 from pathlib import Path
 import shutil
 import subprocess
 
 candidates = [
-Path("www/icon.jpg"),
-Path("icon.jpg"),
-Path("www/Icon.jpg"),
-Path("www/icon.png"),
- ]
+    Path("www/icon.jpg"),
+    Path("icon.jpg"),
+    Path("www/Icon.jpg"),
+    Path("www/icon.png"),
+]
 src_img = next((c for c in candidates if c.exists()), None)
 
 res_root = Path("android/app/src/main/res")
 anydpi = res_root / "mipmap-anydpi-v26"
 if anydpi.exists():
-shutil.rmtree(anydpi, ignore_errors=True)
+    shutil.rmtree(anydpi, ignore_errors=True)
 
 sizes = {
-"mipmap-mdpi": 48,
-"mipmap-hdpi": 72,
-"mipmap-xhdpi": 96,
-"mipmap-xxhdpi": 144,
-"mipmap-xxxhdpi": 192,
+    "mipmap-mdpi": 48,
+    "mipmap-hdpi": 72,
+    "mipmap-xhdpi": 96,
+    "mipmap-xxhdpi": 144,
+    "mipmap-xxxhdpi": 192,
 }
 
 if src_img is None:
-print("ERROR: icon.jpg not found!")
+    print("ERROR: icon.jpg not found!")
 else:
-print("Applying icon from:", src_img.as_posix())
-has_ffmpeg = shutil.which("ffmpeg") is not None
-for folder, px in sizes.items():
-out_dir = res_root / folder
-out_dir.mkdir(parents=True, exist_ok=True)
-if has_ffmpeg:
-vf = (
-f"crop=iw0.72:ih0.72:iw0.14:ih0.14,"
-f"scale={px}:{px}:force_original_aspect_ratio=increase,"
-f"crop={px}:{px}"
-)
-base_png = out_dir / "ic_launcher.png"
-subprocess.run(
-["ffmpeg", "-y", "-i", str(src_img), "-vf", vf, "-frames:v", "1", str(base_png)],
-check=True,
-stdout=subprocess.DEVNULL,
-stderr=subprocess.DEVNULL,
-)
-for fname in ("ic_launcher_round.png", "ic_launcher_foreground.png"):
-shutil.copyfile(base_png, out_dir / fname)
-print("Wrote via ffmpeg:", out_dir.as_posix())
-else:
-for fname in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
-shutil.copyfile(src_img, out_dir / fname)
-print("Copied raw fallback:", out_dir.as_posix())
+    print("Applying icon from:", src_img.as_posix())
+    has_ffmpeg = shutil.which("ffmpeg") is not None
+    for folder, px in sizes.items():
+        out_dir = res_root / folder
+        out_dir.mkdir(parents=True, exist_ok=True)
+        if has_ffmpeg:
+            vf = (
+                f"crop=0.72*iw:0.72*ih:0.14*iw:0.14*ih,"
+                f"scale={px}:{px}:force_original_aspect_ratio=increase,"
+                f"crop={px}:{px}"
+            )
+            base_png = out_dir / "ic_launcher.png"
+            subprocess.run(
+                ["ffmpeg", "-y", "-i", str(src_img), "-vf", vf, "-frames:v", "1", str(base_png)],
+                check=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            for fname in ("ic_launcher_round.png", "ic_launcher_foreground.png"):
+                shutil.copyfile(base_png, out_dir / fname)
+            print("Wrote via ffmpeg:", out_dir.as_posix())
+        else:
+            for fname in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+                shutil.copyfile(src_img, out_dir / fname)
+            print("Copied raw fallback:", out_dir.as_posix())
 PY
 
-PKG_DIR="android/app/src/main/java/com/stopway/app"
-mkdir -p "`$PKG_DIR"
+          PKG_DIR="android/app/src/main/java/com/stopway/app"
+          mkdir -p "$PKG_DIR"
 
-cat <<'EOF' > "$`PKG_DIR/StopWayLocationService.java"
+          cat <<'EOF' > "$PKG_DIR/StopWayLocationService.java"
 package com.stopway.app;
 
 import android.Manifest;
@@ -807,333 +547,396 @@ import androidx.core.content.ContextCompat;
 import org.json.JSONObject;
 
 public class StopWayLocationService extends Service implements LocationListener {
-public static final String CHANNEL_ID = "stopway_fg_channel";
-public static final String ALERT_CHANNEL_ID = "stopway_alert_channel_v5";
-public static final int NOTIF_ID = 1001;
-public static final int ALERT_NOTIF_ID = 1002;
+  public static final String CHANNEL_ID = "stopway_fg_channel";
+  public static final String ALERT_CHANNEL_ID = "stopway_alert_channel_v5";
+  public static final int NOTIF_ID = 1001;
+  public static final int ALERT_NOTIF_ID = 1002;
 
-public static final String ACTION_START = "com.stopway.app.action.START";
-public static final String ACTION_STOP = "com.stopway.app.action.STOP";
-public static final String ACTION_POLL = "com.stopway.app.action.POLL";
-public static final String ACTION_ALERT = "com.stopway.app.action.ALERT";
-public static final String ACTION_SILENCE_ALARM = "com.stopway.app.action.SILENCE_ALARM";
+  public static final String ACTION_START = "com.stopway.app.action.START";
+  public static final String ACTION_STOP = "com.stopway.app.action.STOP";
+  public static final String ACTION_POLL = "com.stopway.app.action.POLL";
+  public static final String ACTION_ALERT = "com.stopway.app.action.ALERT";
+  public static final String ACTION_SILENCE_ALARM = "com.stopway.app.action.SILENCE_ALARM";
 
-private static volatile boolean running = false;
-private static volatile boolean triggeredByAlarm = false;
-private static volatile Location lastLocation = null;
-private static volatile boolean signalLost = false;
-private static MediaPlayer activePlayer = null;
-private static Ringtone fallbackRingtone = null;
-private static final Handler ringHandler = new Handler(Looper.getMainLooper());
-private static Runnable stopRingRunnable = null;
+  private static volatile boolean running = false;
+  private static volatile boolean triggeredByAlarm = false;
+  private static volatile Location lastLocation = null;
+  private static volatile boolean signalLost = false;
+  private static MediaPlayer activePlayer = null;
+  private static Ringtone fallbackRingtone = null;
+  private static final Handler ringHandler = new Handler(Looper.getMainLooper());
+  private static Runnable stopRingRunnable = null;
 
-private LocationManager locationManager;
-private PowerManager.WakeLock wakeLock;
+  private LocationManager locationManager;
+  private PowerManager.WakeLock wakeLock;
 
-public static boolean isRunning() {
-return running;
-}
+  public static boolean isRunning() {
+    return running;
+  }
 
-public static boolean wasTriggeredByAlarm() {
-return triggeredByAlarm;
-}
+  public static boolean wasTriggeredByAlarm() {
+    return triggeredByAlarm;
+  }
 
-public static void clearAlarmTriggerFlag() {
-triggeredByAlarm = false;
-}
+  public static void clearAlarmTriggerFlag() {
+    triggeredByAlarm = false;
+  }
 
-public static Location getLastLocation() {
-return lastLocation;
-}
+  public static Location getLastLocation() {
+    return lastLocation;
+  }
 
-public static void stopAlertAudio() {
-if (stopRingRunnable != null) {
-ringHandler.removeCallbacks(stopRingRunnable);
-stopRingRunnable = null;
-}
-try {
-if (activePlayer != null) {
-if (activePlayer.isPlaying()) {
-activePlayer.stop();
-}
-activePlayer.release();
-}
-} catch (Exception ex) {}
-activePlayer = null;
+  public static void stopAlertAudio() {
+    if (stopRingRunnable != null) {
+      ringHandler.removeCallbacks(stopRingRunnable);
+      stopRingRunnable = null;
+    }
+    try {
+      if (activePlayer != null) {
+        if (activePlayer.isPlaying()) {
+          activePlayer.stop();
+        }
+        activePlayer.release();
+      }
+    } catch (Exception ex) {}
+    activePlayer = null;
 
-try {
-if (fallbackRingtone != null && fallbackRingtone.isPlaying()) {
-fallbackRingtone.stop();
-}
-} catch (Exception ex) {}
-fallbackRingtone = null;
-}
+    try {
+      if (fallbackRingtone != null && fallbackRingtone.isPlaying()) {
+        fallbackRingtone.stop();
+      }
+    } catch (Exception ex) {}
+    fallbackRingtone = null;
+  }
 
-public static void stopVibrationNow(Context ctx) {
-try {
-Vibrator vib = (Vibrator) ctx.getSystemService(Context.VIBRATOR_SERVICE);
-if (vib != null) {
-vib.cancel();
-}
-} catch (Exception ex) {}
-}
+  public static void stopVibrationNow(Context ctx) {
+    try {
+      Vibrator vib = (Vibrator) ctx.getSystemService(Context.VIBRATOR_SERVICE);
+      if (vib != null) {
+        vib.cancel();
+      }
+    } catch (Exception ex) {}
+  }
 
-@Override
-public void onCreate() {
-super.onCreate();
-locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
-createChannels();
-acquireWakeLock();
-}
+  private void createChannels() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+      if (nm != null) {
+        NotificationChannel fgCh = new NotificationChannel(
+            CHANNEL_ID,
+            "StopWay háttérkövetés",
+            NotificationManager.IMPORTANCE_LOW
+        );
+        nm.createNotificationChannel(fgCh);
 
-private void acquireWakeLock() {
-try {
-if (wakeLock == null) {
-PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-if (pm != null) {
-wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "StopWay:LocationWakeLock");
-wakeLock.setReferenceCounted(false);
-}
-}
-if (wakeLock != null && !wakeLock.isHeld()) {
-wakeLock.acquire(6 * 60 * 60 * 1000L);
-}
-} catch (Exception ex) {}
-}
+        NotificationChannel alCh = new NotificationChannel(
+            ALERT_CHANNEL_ID,
+            "StopWay riasztás",
+            NotificationManager.IMPORTANCE_HIGH
+        );
+        nm.createNotificationChannel(alCh);
+      }
+    }
+  }
 
-private void releaseWakeLock() {
-try {
-if (wakeLock != null && wakeLock.isHeld()) {
-wakeLock.release();
-}
-} catch (Exception ex) {}
-}
+  private Notification buildForegroundNotification(String text) {
+    Intent openIntent = new Intent(this, MainActivity.class);
+    openIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+    int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+      flags |= PendingIntent.FLAG_IMMUTABLE;
+    }
+    PendingIntent pi = PendingIntent.getActivity(this, 0, openIntent, flags);
+    return new NotificationCompat.Builder(this, CHANNEL_ID)
+        .setContentTitle("StopWay")
+        .setContentText(text)
+        .setSmallIcon(android.R.drawable.ic_menu_mylocation)
+        .setContentIntent(pi)
+        .setOngoing(true)
+        .build();
+  }
 
-@Override
-public int onStartCommand(Intent intent, int flags, int startId) {
-String action = intent != null ? intent.getAction() : ACTION_START;
+  @Override
+  public void onCreate() {
+    super.onCreate();
+    locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+    createChannels();
+    acquireWakeLock();
+  }
 
-if (ACTION_SILENCE_ALARM.equals(action)) {
-stopAlertAudio();
-stopVibrationNow(this);
-return START_STICKY;
-}
+  private void acquireWakeLock() {
+    try {
+      if (wakeLock == null) {
+        PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        if (pm != null) {
+          wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "StopWay:LocationWakeLock");
+          wakeLock.setReferenceCounted(false);
+        }
+      }
+      if (wakeLock != null && !wakeLock.isHeld()) {
+        wakeLock.acquire(6 * 60 * 60 * 1000L);
+      }
+    } catch (Exception ex) {}
+  }
 
-if (ACTION_STOP.equals(action)) {
-running = false;
-triggeredByAlarm = false;
-signalLost = false;
-stopAlertAudio();
-stopVibrationNow(this);
-stopLocationUpdates();
-releaseWakeLock();
-stopForeground(true);
-stopSelf();
-return START_NOT_STICKY;
-}
+  private void releaseWakeLock() {
+    try {
+      if (wakeLock != null && wakeLock.isHeld()) {
+        wakeLock.release();
+      }
+    } catch (Exception ex) {}
+  }
 
-if (ACTION_ALERT.equals(action)) {
-String title = intent != null && intent.getStringExtra("title") != null
-? intent.getStringExtra("title") : "StopWay Riasztás";
-String body = intent != null && intent.getStringExtra("body") != null
-? intent.getStringExtra("body") : "Célpont közelében vagy stagnálás észlelve.";
-String kind = intent != null && intent.getStringExtra("kind") != null
-? intent.getStringExtra("kind") : "ARRIVAL_ALARM";
-triggerStrongAlarmAndBringFront(title, body, kind);
-return START_STICKY;
-}
+  @Override
+  public int onStartCommand(Intent intent, int flags, int startId) {
+    String action = intent != null ? intent.getAction() : ACTION_START;
 
-if (ACTION_POLL.equals(action)) {
-running = true;
-acquireWakeLock();
-requestUpdatesNow();
-return START_STICKY;
-}
+    if (ACTION_SILENCE_ALARM.equals(action)) {
+      stopAlertAudio();
+      stopVibrationNow(this);
+      return START_STICKY;
+    }
 
-running = true;
-acquireWakeLock();
-Notification notif = buildForegroundNotification("StopWay háttér-helyzetkövetés aktív");
-try {
-if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
-} else {
-startForeground(NOTIF_ID, notif);
-}
-} catch (Exception ex) {}
+    if (ACTION_STOP.equals(action)) {
+      running = false;
+      triggeredByAlarm = false;
+      signalLost = false;
+      stopAlertAudio();
+      stopVibrationNow(this);
+      stopLocationUpdates();
+      releaseWakeLock();
+      stopForeground(true);
+      stopSelf();
+      return START_NOT_STICKY;
+    }
 
-requestUpdatesNow();
-return START_STICKY;
-}
+    if (ACTION_ALERT.equals(action)) {
+      String title = intent != null && intent.getStringExtra("title") != null
+          ? intent.getStringExtra("title") : "StopWay Riasztás";
+      String body = intent != null && intent.getStringExtra("body") != null
+          ? intent.getStringExtra("body") : "Célpont közelében vagy stagnálás észlelve.";
+      String kind = intent != null && intent.getStringExtra("kind") != null
+          ? intent.getStringExtra("kind") : "ARRIVAL_ALARM";
+      triggerStrongAlarmAndBringFront(title, body, kind);
+      return START_STICKY;
+    }
 
-private void requestUpdatesNow() {
-if (locationManager == null) return;
-boolean hasFine = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
-boolean hasCoarse = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
-if (!hasFine && !hasCoarse) return;
+    if (ACTION_POLL.equals(action)) {
+      running = true;
+      acquireWakeLock();
+      requestUpdatesNow();
+      return START_STICKY;
+    }
 
-try {
-locationManager.removeUpdates(this);
-if (hasFine && locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1500L, 0f, this, Looper.getMainLooper());
-}
-if (hasCoarse && locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 3000L, 0f, this, Looper.getMainLooper());
-}
-Location best = null;
-if (hasFine) {
-Location g = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
-if (g != null) best = g;
-}
-if (hasCoarse) {
-Location n = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
-if (n != null && (best == null || n.getTime() > best.getTime())) best = n;
-}
-if (best != null) {
-onLocationChanged(best);
-}
-} catch (SecurityException ex) {}
-}
+    running = true;
+    acquireWakeLock();
+    Notification notif = buildForegroundNotification("StopWay háttér-helyzetkövetés aktív");
+    try {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
+      } else {
+        startForeground(NOTIF_ID, notif);
+      }
+    } catch (Exception ex) {}
 
-private void stopLocationUpdates() {
-try {
-if (locationManager != null) {
-locationManager.removeUpdates(this);
-}
-} catch (Exception ex) {}
-}
+    requestUpdatesNow();
+    return START_STICKY;
+  }
 
-@Override
-public void onLocationChanged(Location location) {
-if (location == null) return;
-lastLocation = location;
-if (signalLost) {
-signalLost = false;
-notifySignalState(true);
-}
-try {
-JSONObject obj = new JSONObject();
-obj.put("type", "STOPWAY_GPS_POSITION");
-obj.put("background", true);
-JSONObject coords = new JSONObject();
-coords.put("latitude", location.getLatitude());
-coords.put("longitude", location.getLongitude());
-coords.put("accuracy", location.getAccuracy());
-obj.put("coords", coords);
-MainActivity.sendToWebView(obj.toString());
-} catch (Exception ex) {}
-}
+  private void requestUpdatesNow() {
+    if (locationManager == null) return;
+    boolean hasFine = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    boolean hasCoarse = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    if (!hasFine && !hasCoarse) return;
 
-@Override
-public void onProviderDisabled(String provider) {
-if (LocationManager.GPS_PROVIDER.equals(provider)) {
-signalLost = true;
-notifySignalState(false);
-}
-}
+    try {
+      locationManager.removeUpdates(this);
+      if (hasFine && locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+        locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1500L, 0f, this, Looper.getMainLooper());
+      }
+      if (hasCoarse && locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+        locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 3000L, 0f, this, Looper.getMainLooper());
+      }
+      Location best = null;
+      if (hasFine) {
+        Location g = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
+        if (g != null) best = g;
+      }
+      if (hasCoarse) {
+        Location n = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
+        if (n != null && (best == null || n.getTime() > best.getTime())) best = n;
+      }
+      if (best != null) {
+        onLocationChanged(best);
+      }
+    } catch (SecurityException ex) {}
+  }
 
-@Override
-public void onProviderEnabled(String provider) {
-if (LocationManager.GPS_PROVIDER.equals(provider) && signalLost) {
-signalLost = false;
-notifySignalState(true);
-}
-}
+  private void stopLocationUpdates() {
+    try {
+      if (locationManager != null) {
+        locationManager.removeUpdates(this);
+      }
+    } catch (Exception ex) {}
+  }
 
-@Override
-public void onStatusChanged(String provider, int status, Bundle extras) {}
+  @Override
+  public void onLocationChanged(Location location) {
+    if (location == null) return;
+    lastLocation = location;
+    if (signalLost) {
+      signalLost = false;
+      notifySignalState(true);
+    }
+    try {
+      JSONObject obj = new JSONObject();
+      obj.put("type", "STOPWAY_GPS_POSITION");
+      obj.put("background", true);
+      JSONObject coords = new JSONObject();
+      coords.put("latitude", location.getLatitude());
+      coords.put("longitude", location.getLongitude());
+      coords.put("accuracy", location.getAccuracy());
+      obj.put("coords", coords);
+      MainActivity.sendToWebView(obj.toString());
+    } catch (Exception ex) {}
+  }
 
-private void notifySignalState(boolean restored) {
-try {
-JSONObject obj = new JSONObject();
-obj.put("type", "STOPWAY_GPS_SIGNAL");
-obj.put("restored", restored);
-MainActivity.sendToWebView(obj.toString());
-} catch (Exception ex) {}
-}
+  @Override
+  public void onProviderDisabled(String provider) {
+    if (LocationManager.GPS_PROVIDER.equals(provider)) {
+      signalLost = true;
+      notifySignalState(false);
+    }
+  }
 
-private void triggerStrongAlarmAndBringFront(String title, String body, String kind) {
-triggeredByAlarm = true;
+  @Override
+  public void onProviderEnabled(String provider) {
+    if (LocationManager.GPS_PROVIDER.equals(provider) && signalLost) {
+      signalLost = false;
+      notifySignalState(true);
+    }
+  }
 
-try {
-AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-if (am != null) {
-int maxAlarm = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
-am.setStreamVolume(AudioManager.STREAM_ALARM, maxAlarm, 0);
-}
-} catch (Exception ex) {}
+  @Override
+  public void onStatusChanged(String provider, int status, Bundle extras) {}
 
-stopAlertAudio();
-boolean playedWithMediaPlayer = false;
+  private void notifySignalState(boolean restored) {
+    try {
+      JSONObject obj = new JSONObject();
+      obj.put("type", "STOPWAY_GPS_SIGNAL");
+      obj.put("restored", restored);
+      MainActivity.sendToWebView(obj.toString());
+    } catch (Exception ex) {}
+  }
 
-Uri alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-if (alarmUri == null) {
-alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
-}
-if (alarmUri == null) {
-alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-}
+  private void triggerStrongAlarmAndBringFront(String title, String body, String kind) {
+    triggeredByAlarm = true;
 
-if (alarmUri != null) {
-try {
-MediaPlayer mp = new MediaPlayer();
-mp.setDataSource(getApplicationContext(), alarmUri);
-if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-mp.setAudioAttributes(new AudioAttributes.Builder()
-.setUsage(AudioAttributes.USAGE_ALARM)
-.setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-.build());
-} else {
-mp.setAudioStreamType(AudioManager.STREAM_ALARM);
-}
-mp.setVolume(1.0f, 1.0f);
-mp.setLooping(true);
-mp.prepare();
-mp.start();
-activePlayer = mp;
-playedWithMediaPlayer = true;
-} catch (Exception ex) {
-playedWithMediaPlayer = false;
-}
+    try {
+      AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+      if (am != null) {
+        int maxAlarm = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
+        am.setStreamVolume(AudioManager.STREAM_ALARM, maxAlarm, 0);
+      }
+    } catch (Exception ex) {}
 
-if (!playedWithMediaPlayer) {
-try {
-Ringtone rt = RingtoneManager.getRingtone(getApplicationContext(), alarmUri);
-if (rt != null) {
-if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-rt.setAudioAttributes(new AudioAttributes.Builder()
-.setUsage(AudioAttributes.USAGE_ALARM)
-.setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-.build());
-} else {
-rt.setStreamType(AudioManager.STREAM_ALARM);
-}
-rt.play();
-fallbackRingtone = rt;
-}
-} catch (Exception ex) {}
-}
-}
+    stopAlertAudio();
+    boolean playedWithMediaPlayer = false;
 
-stopRingRunnable = () -> {
-stopAlertAudio();
-stopVibrationNow(getApplicationContext());
-};
-ringHandler.postDelayed(stopRingRunnable, 15000L);
+    Uri alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+    if (alarmUri == null) {
+      alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+    }
+    if (alarmUri == null) {
+      alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+    }
 
-try {
-Vibrator vib = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
-if (vib != null) {
-long[] pattern = new long[]{0, 650, 250, 650, 250, 800, 300};
-if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-vib.vibrate(VibrationEffect.createWaveform(pattern, 0));
-} else {
-vib.vibrate(pattern, 0);
-}
-}
-} catch (Exception ex) {}
+    if (alarmUri != null) {
+      try {
+        MediaPlayer mp = new MediaPlayer();
+        mp.setDataSource(getApplicationContext(), alarmUri);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+          mp.setAudioAttributes(new AudioAttributes.Builder()
+              .setUsage(AudioAttributes.USAGE_ALARM)
+              .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+              .build());
+        } else {
+          mp.setAudioStreamType(AudioManager.STREAM_ALARM);
+        }
+        mp.setVolume(1.0f, 1.0f);
+        mp.setLooping(true);
+        mp.prepare();
+        mp.start();
+        activePlayer = mp;
+        playedWithMediaPlayer = true;
+      } catch (Exception ex) {
+        playedWithMediaPlayer = false;
+      }
 
-Intent launch = new Intent(this, MainActivity.class);
-launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-launch.putExtra("alarm_kind", kind);
-launch.putExtra("alarm_title", title);
-launch.putExtra("alarm
+      if (!playedWithMediaPlayer) {
+        try {
+          Ringtone rt = RingtoneManager.getRingtone(getApplicationContext(), alarmUri);
+          if (rt != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+              rt.setAudioAttributes(new AudioAttributes.Builder()
+                  .setUsage(AudioAttributes.USAGE_ALARM)
+                  .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                  .build());
+            } else {
+              rt.setStreamType(AudioManager.STREAM_ALARM);
+            }
+            rt.play();
+            fallbackRingtone = rt;
+          }
+        } catch (Exception ex) {}
+      }
+    }
+
+    stopRingRunnable = () -> {
+      stopAlertAudio();
+      stopVibrationNow(getApplicationContext());
+    };
+    ringHandler.postDelayed(stopRingRunnable, 15000L);
+
+    try {
+      Vibrator vib = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+      if (vib != null) {
+        long[] pattern = new long[]{0, 650, 250, 650, 250, 800, 300};
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+          vib.vibrate(VibrationEffect.createWaveform(pattern, 0));
+        } else {
+          vib.vibrate(pattern, 0);
+        }
+      }
+    } catch (Exception ex) {}
+
+    Intent launch = new Intent(this, MainActivity.class);
+    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+    launch.putExtra("alarm_kind", kind);
+    launch.putExtra("alarm_title", title);
+    launch.putExtra("alarm_body", body);
+    try {
+      startActivity(launch);
+    } catch (Exception ex) {}
+  }
+
+  @Nullable
+  @Override
+  public IBinder onBind(Intent intent) {
+    return null;
+  }
+
+  @Override
+  public void onDestroy() {
+    running = false;
+    stopLocationUpdates();
+    releaseWakeLock();
+    super.onDestroy();
+  }
+}
+EOF
+
+      - name: Assemble debug APK
+        run: |
+          cd android
+          ./gradlew assembleDebug
