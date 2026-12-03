@@ -73,7 +73,8 @@ jobs:
                 confirmDesc: "Ha nem engedélyezed, a háttérben futás alatt leállhat a helyzetkövetés. Visszalépsz az engedélyezéshez, vagy tényleg nem engedélyezed?",
                 backToAllow: "Vissza az engedélyezéshez",
                 confirmDeny: "Biztos, hogy nem engedélyezem",
-                guide: "Engedélyezd az Értesítések (első sor) és a Megjelenés legfelül (utolsó előtti sor) engedélyeket a riasztáshoz és a felugró ablakhoz. Beállításokhoz kattints ide."
+                guide: "Engedélyezd az Értesítések (első sor) és a Megjelenés legfelül (utolsó előtti sor) engedélyeket a riasztáshoz és a felugró ablakhoz. Beállításokhoz kattints ide.",
+                locWarn: "Kérlek, kapcsold be a telefonodon a beállításoknál a helymeghatározást, hogy a követés működjön."
               },
               en: {
                 choiceTitle: "Background connection",
@@ -84,7 +85,8 @@ jobs:
                 confirmDesc: "If not allowed, tracking may stop while running in the background. Go back to allow, or really do not allow?",
                 backToAllow: "Back to allow",
                 confirmDeny: "Sure, do not allow",
-                guide: "Enable Notifications (first row) and Display over other apps (second to last row) for alarms and pop-up windows. Click here for settings."
+                guide: "Enable Notifications (first row) and Display over other apps (second to last row) for alarms and pop-up windows. Click here for settings.",
+                locWarn: "Please turn on location in your phone settings so tracking can work."
               },
               tl: {
                 choiceTitle: "Koneksyon sa background",
@@ -95,7 +97,8 @@ jobs:
                 confirmDesc: "Kung hindi papayagan, maaaring huminto ang pagsubaybay sa background. Babalik sa pagpayag o talagang hindi papayagan?",
                 backToAllow: "Bumalik sa pagpayag",
                 confirmDeny: "Sigurado, huwag payagan",
-                guide: "I-on ang Notifications (unang row) at Display over other apps (pangalawa sa huli) para sa alarma at pop-up. I-tap dito para sa settings."
+                guide: "I-on ang Notifications (unang row) at Display over other apps (pangalawa sa huli) para sa alarma at pop-up. I-tap dito para sa settings.",
+                locWarn: "Pakibuksan ang location sa settings ng iyong telepono para gumana ang pagsubaybay."
               },
               de: {
                 choiceTitle: "Hintergrundverbindung",
@@ -106,18 +109,20 @@ jobs:
                 confirmDesc: "Ohne Freigabe kann die Verfolgung im Hintergrund stoppen. Zurück zum Erlauben oder wirklich ablehnen?",
                 backToAllow: "Zurück zum Erlauben",
                 confirmDeny: "Wirklich nicht erlauben",
-                guide: "Aktivieren Sie Benachrichtigungen (erste Zeile) und Über anderen Apps einblenden (vorletzte Zeile). Für Einstellungen hier klicken."
+                guide: "Aktivieren Sie Benachrichtigungen (erste Zeile) und Über anderen Apps einblenden (vorletzte Zeile). Für Einstellungen hier klicken.",
+                locWarn: "Bitte aktiviere den Standort in den Telefoneinstellungen, damit die Ortung funktioniert."
               },
               fr: {
                 choiceTitle: "Connexion en arrière-plan",
-                choiceDesc: "Autorisez-vous l application a rester connectee en arriere-plan ? Sinon, le suivi peut s arreter ecran verrouille ou dans une autre appli.",
+                choiceDesc: "Autorisez-vous l'application à rester connectée en arrière-plan ? Sinon, le suivi peut s'arrêter écran verrouillé ou dans une autre appli.",
                 yes: "Autoriser",
                 no: "Ne pas autoriser",
                 confirmTitle: "Voulez-vous vraiment refuser ?",
-                confirmDesc: "Sans autorisation, le suivi peut s arreter en arriere-plan. Revenir a l autorisation ou refuser vraiment ?",
-                backToAllow: "Retour a l autorisation",
+                confirmDesc: "Sans autorisation, le suivi peut s'arrêter en arrière-plan. Revenir à l'autorisation ou refuser vraiment ?",
+                backToAllow: "Retour à l'autorisation",
                 confirmDeny: "Vraiment ne pas autoriser",
-                guide: "Activez Notifications (premiere ligne) et Affichage par-dessus d autres applis (avant-derniere ligne). Cliquez ici pour les reglages."
+                guide: "Activez Notifications (première ligne) et Affichage par-dessus d'autres applis (avant-dernière ligne). Cliquez ici pour les réglages.",
+                locWarn: "Veuillez activer la localisation dans les paramètres du téléphone pour que le suivi fonctionne."
               },
               es: {
                 choiceTitle: "Conexión en segundo plano",
@@ -128,18 +133,20 @@ jobs:
                 confirmDesc: "Si no lo permites, el seguimiento puede detenerse en segundo plano. ¿Volver a permitir o rechazar definitivamente?",
                 backToAllow: "Volver a permitir",
                 confirmDeny: "Seguro, no permitir",
-                guide: "Activa Notificaciones (primera fila) y Mostrar sobre otras apps (penúltima fila). Pulsa aquí para ir a ajustes."
+                guide: "Activa Notificaciones (primera fila) y Mostrar sobre otras apps (penúltima fila). Pulsa aquí para ir a ajustes.",
+                locWarn: "Activa la ubicación en los ajustes del teléfono para que funcione el seguimiento."
               },
               it: {
                 choiceTitle: "Connessione in background",
-                choiceDesc: "Consenti all app di restare sempre connessa in background? Senza consenso, il tracciamento puo fermarsi a schermo bloccato o in altre app.",
+                choiceDesc: "Consenti all'app di restare sempre connessa in background? Senza consenso, il tracciamento può fermarsi a schermo bloccato o in altre app.",
                 yes: "Consenti",
                 no: "Non consentire",
                 confirmTitle: "Sei sicuro di non consentire?",
-                confirmDesc: "Senza consenso, il tracciamento puo fermarsi in background. Tornare a consentire o non consentire davvero?",
+                confirmDesc: "Senza consenso, il tracciamento può fermarsi in background. Tornare a consentire o non consentire davvero?",
                 backToAllow: "Torna a consenti",
                 confirmDeny: "Sicuro, non consentire",
-                guide: "Attiva Notifiche (prima riga) e Mostra sopra altre app (penultima riga). Tocca qui per le impostazioni."
+                guide: "Attiva Notifiche (prima riga) e Mostra sopra altre app (penultima riga). Tocca qui per le impostazioni.",
+                locWarn: "Attiva la posizione nelle impostazioni del telefono affinché il tracciamento funzioni."
               },
               pt: {
                 choiceTitle: "Conexão em segundo plano",
@@ -150,7 +157,8 @@ jobs:
                 confirmDesc: "Sem permissão, o rastreamento pode parar em segundo plano. Voltar para permitir ou realmente não permitir?",
                 backToAllow: "Voltar para permitir",
                 confirmDeny: "Sim, não permitir",
-                guide: "Ative Notificações (primeira linha) e Sobrepor a outros apps (penúltima linha). Toque aqui para abrir as configurações."
+                guide: "Ative Notificações (primeira linha) e Sobrepor a outros apps (penúltima linha). Toque aqui para abrir as configurações.",
+                locWarn: "Ative a localização nas configurações do telefone para o rastreamento funcionar."
               },
               nl: {
                 choiceTitle: "Achtergrondverbinding",
@@ -161,7 +169,8 @@ jobs:
                 confirmDesc: "Zonder toestemming kan het volgen op de achtergrond stoppen. Terug naar toestaan of echt weigeren?",
                 backToAllow: "Terug naar toestaan",
                 confirmDeny: "Zeker, niet toestaan",
-                guide: "Schakel Meldingen (eerste regel) en Weergeven over andere apps (voorlaatste regel) in. Klik hier voor instellingen."
+                guide: "Schakel Meldingen (eerste regel) en Weergeven over andere apps (voorlaatste regel) in. Klik hier voor instellingen.",
+                locWarn: "Schakel locatie in de telefooninstellingen in zodat het volgen werkt."
               },
               pl: {
                 choiceTitle: "Połączenie w tle",
@@ -172,7 +181,8 @@ jobs:
                 confirmDesc: "Bez zgody śledzenie w tle może się zatrzymać. Wrócić do zezwolenia czy na pewno odmówić?",
                 backToAllow: "Wróć do zezwalania",
                 confirmDeny: "Na pewno nie zezwalam",
-                guide: "Włącz Powiadomienia (pierwszy wiersz) i Wyświetlanie na wierzchu innych aplikacji (przedostatni wiersz). Kliknij tu, aby otworzyć ustawienia."
+                guide: "Włącz Powiadomienia (pierwszy wiersz) i Wyświetlanie na wierzchu innych aplikacji (przedostatni wiersz). Kliknij tu, aby otworzyć ustawienia.",
+                locWarn: "Włącz lokalizację w ustawieniach telefonu, aby śledzenie działało."
               },
               ro: {
                 choiceTitle: "Conexiune în fundal",
@@ -183,7 +193,8 @@ jobs:
                 confirmDesc: "Dacă nu permiți, urmărirea în fundal se poate opri. Revii la permisiune sau chiar nu permiți?",
                 backToAllow: "Înapoi la permisiune",
                 confirmDeny: "Sigur, nu permit",
-                guide: "Activează Notificări (primul rând) și Afișare peste alte aplicații (penultimul rând). Apasă aici pentru setări."
+                guide: "Activează Notificări (primul rând) și Afișare peste alte aplicații (penultimul rând). Apasă aici pentru setări.",
+                locWarn: "Pornește localizarea în setările telefonului pentru ca urmărirea să funcționeze."
               },
               cs: {
                 choiceTitle: "Připojení na pozadí",
@@ -194,18 +205,20 @@ jobs:
                 confirmDesc: "Bez povolení se může sledování na pozadí zastavit. Vrátit se k povolení, nebo opravdu nepovolit?",
                 backToAllow: "Zpět na povolení",
                 confirmDeny: "Opravdu nepovolovat",
-                guide: "Zapněte Oznámení (první řádek) a Zobrazení přes jiné aplikace (předposlední řádek). Kliknutím sem otevřete nastavení."
+                guide: "Zapněte Oznámení (první řádek) a Zobrazení přes jiné aplikace (předposlední řádek). Kliknutím sem otevřete nastavení.",
+                locWarn: "Zapněte v nastavení telefonu polohu, aby sledování fungovalo."
               },
               sk: {
                 choiceTitle: "Pripojenie na pozadí",
-                choiceDesc: "Povoľujete, aby bola aplikácia stále pripojená na pozadí? Bez povolenia sa môže sledovanie zastaviť na zamknutej obrazovke alebo v inej aplikácii.",
+                choiceDesc: "Povoľujete, aby bola aplikácia stále pripojená na pozadí? Bez povolenia sa môže sledovanie zastaviť na zamknutej obrazovce alebo v inej aplikácii.",
                 yes: "Povoliť",
                 no: "Nepovoliť",
                 confirmTitle: "Naozaj nechcete povoliť?",
                 confirmDesc: "Bez povolenia sa môže sledovanie na pozadí zastaviť. Vrátiť sa k povoleniu, alebo naozaj nepovoliť?",
                 backToAllow: "Späť na povolenie",
                 confirmDeny: "Naozaj nepovoliť",
-                guide: "Zapnite Upozornenia (prvý riadok) a Zobrazovanie nad inými aplikáciami (predposledný riadok). Kliknutím sem otvoríte nastavenia."
+                guide: "Zapnite Upozornenia (prvý riadok) a Zobrazovanie nad inými aplikáciami (predposledný riadok). Kliknutím sem otvoríte nastavenia.",
+                locWarn: "Zapnite v nastaveniach telefónu polohu, aby sledovanie fungovalo."
               },
               hr: {
                 choiceTitle: "Veza u pozadini",
@@ -216,7 +229,8 @@ jobs:
                 confirmDesc: "Bez dopuštenja praćenje u pozadini može stati. Povratak na dopuštenje ili stvarno odbijanje?",
                 backToAllow: "Natrag na dopuštenje",
                 confirmDeny: "Sigurno ne dopuštam",
-                guide: "Omogućite Obavijesti (prvi redak) i Prikaz preko drugih aplikacija (predzadnji redak). Dodirnite ovdje za postavke."
+                guide: "Omogućite Obavijesti (prvi redak) i Prikaz preko drugih aplikacija (predzadnji redak). Dodirnite ovdje za postavke.",
+                locWarn: "Uključite lokaciju u postavkama telefona kako bi praćenje radilo."
               },
               sr: {
                 choiceTitle: "Veza u pozadini",
@@ -227,7 +241,8 @@ jobs:
                 confirmDesc: "Ako ne dozvolite, praćenje u pozadini može stati. Povratak na dozvolu ili zaista ne dozvoljavate?",
                 backToAllow: "Nazad na dozvolu",
                 confirmDeny: "Sigurno ne dozvoljavam",
-                guide: "Omogućite Obaveštenja (prvi red) i Prikaz preko drugih aplikacija (pretposlednji red). Kliknite ovde za podešavanja."
+                guide: "Omogućite Obaveštenja (prvi red) i Prikaz preko drugih aplikacija (pretposlednji red). Kliknite ovde za podešavanja.",
+                locWarn: "Uključite lokaciju u podešavanjima telefona da bi praćenje radilo."
               },
               uk: {
                 choiceTitle: "З'єднання у фоні",
@@ -238,7 +253,8 @@ jobs:
                 confirmDesc: "Без дозволу відстеження у фоні може зупинитися. Повернутися до дозволу чи справді заборонити?",
                 backToAllow: "Назад до дозволу",
                 confirmDeny: "Точно не дозволяю",
-                guide: "Увімкніть Сповіщення (перший рядок) і Показ поверх інших додатків (передостанній рядок). Натисніть тут для налаштувань."
+                guide: "Увімкніть Сповіщення (перший рядок) і Показ поверх інших додатків (передостанній рядок). Натисніть тут для налаштувань.",
+                locWarn: "Увімкніть геодані в налаштуваннях телефону, щоб відстеження працювало."
               },
               ru: {
                 choiceTitle: "Подключение в фоне",
@@ -249,7 +265,8 @@ jobs:
                 confirmDesc: "Без разрешения отслеживание в фоне может остановиться. Вернуться к разрешению или действительно запретить?",
                 backToAllow: "Назад к разрешению",
                 confirmDeny: "Точно не разрешаю",
-                guide: "Включите Уведомления (первая строка) и Наложение поверх других окон (предпоследняя строка). Нажмите здесь для настроек."
+                guide: "Включите Уведомления (первая строка) и Наложение поверх других окон (предпоследняя строка). Нажмите здесь для настроек.",
+                locWarn: "Включите геолокацию в настройках телефона, чтобы отслеживание работало."
               },
               tr: {
                 choiceTitle: "Arka plan bağlantısı",
@@ -260,7 +277,8 @@ jobs:
                 confirmDesc: "İzin verilmezse arka planda takip durabilir. İzin vermeye geri dön veya gerçekten reddet?",
                 backToAllow: "İzin vermeye dön",
                 confirmDeny: "Eminim, izin verme",
-                guide: "Bildirimler (ilk satır) ve Diğer uygulamaların üzerinde göster (sondan bir önceki satır) izinlerini açın. Ayarlar için buraya dokunun."
+                guide: "Bildirimler (ilk satır) ve Diğer uygulamaların üzerinde göster (sondan bir önceki satır) izinlerini açın. Ayarlar için buraya dokunun.",
+                locWarn: "Takibin çalışması için lütfen telefon ayarlarından konumu açın."
               },
               ar: {
                 choiceTitle: "الاتصال في الخلفية",
@@ -271,7 +289,8 @@ jobs:
                 confirmDesc: "إذا لم تسمح، قد يتوقف التتبع في الخلفية. العودة إلى السماح أم عدم السماح بالفعل؟",
                 backToAllow: "العودة إلى السماح",
                 confirmDeny: "متأكد، عدم السماح",
-                guide: "فعّل الإشعارات (السطر الأول) والظهور فوق التطبيقات الأخرى (السطر قبل الأخير). اضغط هنا للإعدادات."
+                guide: "فعّل الإشعارات (السطر الأول) والظهور فوق التطبيقات الأخرى (السطر قبل الأخير). اضغط هنا للإعدادات.",
+                locWarn: "يرجى تشغيل الموقع من إعدادات الهاتف حتى يعمل التتبع."
               },
               he: {
                 choiceTitle: "חיבור ברקע",
@@ -282,7 +301,8 @@ jobs:
                 confirmDesc: "ללא אישור, המעקב ברקע עלול לעצור. לחזור לאישור או באמת לא לאשר?",
                 backToAllow: "חזרה לאישור",
                 confirmDeny: "בטוח, אל תאשר",
-                guide: "הפעל התראות (שורה ראשונה) והצגה מעל אפליקציות אחרות (שורה לפני אחרונה). לחץ כאן להגדרות."
+                guide: "הפעל התראות (שורה ראשונה) והצגה מעל אפליקציות אחרות (שורה לפני אחרונה). לחץ כאן להגדרות.",
+                locWarn: "אנא הפעל מיקום בהגדרות הטלפון כדי שהמעקב יעבוד."
               },
               sv: {
                 choiceTitle: "Bakgrundsanslutning",
@@ -293,7 +313,8 @@ jobs:
                 confirmDesc: "Utan tillstånd kan spårningen i bakgrunden stanna. Gå tillbaka till tillåt eller neka på riktigt?",
                 backToAllow: "Tillbaka till tillåt",
                 confirmDeny: "Säkert, tillåt inte",
-                guide: "Aktivera Aviseringar (första raden) och Visa över andra appar (näst sista raden). Klicka här för inställningar."
+                guide: "Aktivera Aviseringar (första raden) och Visa över andra appar (näst sista raden). Klicka här för inställningar.",
+                locWarn: "Aktivera plats i telefonens inställningar så att spårningen fungerar."
               },
               el: {
                 choiceTitle: "Σύνδεση στο παρασκήνιο",
@@ -304,7 +325,8 @@ jobs:
                 confirmDesc: "Χωρίς άδεια, ο εντοπισμός στο παρασκήνιο μπορεί να σταματήσει. Επιστροφή στην άδεια ή οριστική άρνηση;",
                 backToAllow: "Επιστροφή στην άδεια",
                 confirmDeny: "Σίγουρα, να μην επιτραπεί",
-                guide: "Ενεργοποιήστε τις Ειδοποιήσεις (πρώτη γραμμή) και την Εμφάνιση πάνω από άλλες εφαρμογές (προτελευταία γραμμή). Πατήστε εδώ για ρυθμίσεις."
+                guide: "Ενεργοποιήστε τις Ειδοποιήσεις (πρώτη γραμμή) και την Εμφάνιση πάνω από άλλες εφαρμογές (προτελευταία γραμμή). Πατήστε εδώ για ρυθμίσεις.",
+                locWarn: "Ενεργοποιήστε την τοποθεσία στις ρυθμίσεις του τηλεφώνου για να λειτουργεί ο εντοπισμός."
               }
             };
 
@@ -373,6 +395,7 @@ jobs:
             var choiceYesBtn = document.getElementById("sw-addon-bg-choice-yes");
             var choiceNoBtn = document.getElementById("sw-addon-bg-choice-no");
 
+            var step1Btn = document.getElementById("sw-addon-step-1");
             var step3Btn = document.getElementById("sw-addon-step-3");
             var step3Mark = document.getElementById("sw-addon-step-3-mark");
             var step4Btn = document.getElementById("sw-addon-step-4");
@@ -447,6 +470,13 @@ jobs:
                   called = true;
                 }
               } catch (e) {}
+              if (!called) {
+                try {
+                  window.location.href =
+                    "stopway://" + encodeURIComponent(fnName) + "?data=" + encodeURIComponent(raw);
+                  called = true;
+                } catch (e) {}
+              }
               return called;
             }
 
@@ -521,20 +551,23 @@ jobs:
               }, 160);
             }
 
-            function showWarnGuide() {
+            function showWarnGuide(msgText) {
               var d = getDict();
               warnBox = document.getElementById("sw-addon-warn-box") || warnBox;
               styleWarnBox(warnBox);
               if (warnBox) {
                 warnBox.style.display = "block";
-                if (!warnBox.textContent || !warnBox.textContent.trim()) {
+                if (msgText) {
+                  warnBox.textContent = msgText;
+                } else if (!warnBox.textContent || !warnBox.textContent.trim()) {
                   warnBox.textContent = d.guide;
                 }
                 flashWarnBox(warnBox);
               }
             }
 
-            function openAppSettingsNow(ev) {
+            function openLocationSettingsNow(ev) {
+              var d = getDict();
               if (ev) {
                 ev.preventDefault();
                 ev.stopPropagation();
@@ -542,7 +575,23 @@ jobs:
                   ev.stopImmediatePropagation();
                 }
               }
-              showWarnGuide();
+              showWarnGuide(d.locWarn);
+              var ok = callNative("openLocationSettings", { step: 1, lang: detectLangCode() });
+              if (!ok) {
+                callNative("openAppDetailsSettings", { step: 1, lang: detectLangCode() });
+              }
+            }
+
+            function openAppSettingsNow(ev) {
+              var d = getDict();
+              if (ev) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                if (typeof ev.stopImmediatePropagation === "function") {
+                  ev.stopImmediatePropagation();
+                }
+              }
+              showWarnGuide(d.guide);
               callNative("openAppDetailsSettings", { step: 4, lang: detectLangCode() });
             }
 
@@ -555,11 +604,20 @@ jobs:
             }, true);
 
             document.addEventListener("click", function (ev) {
-              var box = ev && ev.target && ev.target.closest ? ev.target.closest("#sw-addon-warn-box, [id*='warn-box']") : null;
-              if (box) {
-                openAppSettingsNow(ev);
+              var t = ev && ev.target && ev.target.closest ? ev.target : null;
+              if (!t) return;
+              var step1 = t.closest("#sw-addon-step-1, [data-step='1']");
+              var box = t.closest("#sw-addon-warn-box, [id*='warn-box']");
+              if (step1 || box) {
+                openLocationSettingsNow(ev);
               }
             }, true);
+
+            if (step1Btn) {
+              step1Btn.addEventListener("click", function (ev) {
+                openLocationSettingsNow(ev);
+              }, true);
+            }
 
             if (step3Btn) {
               step3Btn.addEventListener("click", function (ev) {
@@ -1388,6 +1446,7 @@ jobs:
         run: |
           cd android
           ./gradlew assembleDebug
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
