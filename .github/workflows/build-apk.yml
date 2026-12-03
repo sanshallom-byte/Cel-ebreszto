@@ -65,6 +65,12 @@ jobs:
           (function () {
             var I18N = {
               hu: {
+                modalTitle: "Indítás előtti beállítások",
+                step1: "GPS bekapcsolása .1",
+                step2: "Helyadatokhoz való csatlakozás engedélyezése .2",
+                step3: "Mindig aktív háttérkapcsolat engedélyezése .3",
+                step4: "Üzenetek és riasztások küldésének engedélyezése .4",
+                startBtn: "Figyelés indítása",
                 choiceTitle: "Háttérben futó csatlakozás",
                 choiceDesc: "Engedélyezed, hogy a háttérben mindig csatlakozzon? Ha nem engedélyezed, zárolt képernyő vagy más alkalmazás közben leállhat a követés.",
                 yes: "Engedélyezem",
@@ -76,6 +82,12 @@ jobs:
                 guide: "Engedélyezd az Értesítések (első sor) és a Megjelenés legfelül (utolsó előtti sor) engedélyeket a riasztáshoz és a felugró ablakhoz. Beállításokhoz kattints ide."
               },
               en: {
+                modalTitle: "Pre-start settings",
+                step1: "Turn on GPS .1",
+                step2: "Allow connection to location data .2",
+                step3: "Allow always connecting in the background .3",
+                step4: "Allow sending messages and alerts .4",
+                startBtn: "Start watching",
                 choiceTitle: "Background connection",
                 choiceDesc: "Do you allow the app to always connect in the background? If not allowed, tracking may stop when locked or in another app.",
                 yes: "Allow",
@@ -87,6 +99,12 @@ jobs:
                 guide: "Enable Notifications (first row) and Display over other apps (second to last row) for alarms and pop-up windows. Click here for settings."
               },
               tl: {
+                modalTitle: "Mga setting bago magsimula",
+                step1: "I-on ang GPS .1",
+                step2: "Payagan ang koneksyon sa location data .2",
+                step3: "Payagan ang laging pagkonekta sa background .3",
+                step4: "Payagan ang pagpapadala ng mensahe at alerto .4",
+                startBtn: "Simulan ang pagsubaybay",
                 choiceTitle: "Koneksyon sa background",
                 choiceDesc: "Pinapayagan mo bang laging kumonekta ang app sa background? Kung hindi papayagan, maaaring huminto ang pagsubaybay kapag naka-lock o nasa ibang app.",
                 yes: "Payagan",
@@ -98,6 +116,12 @@ jobs:
                 guide: "I-on ang Notifications (unang row) at Display over other apps (pangalawa sa huli) para sa alarma at pop-up. I-tap dito para sa settings."
               },
               de: {
+                modalTitle: "Einstellungen vor dem Start",
+                step1: "GPS einschalten .1",
+                step2: "Verbindung zu Standortdaten erlauben .2",
+                step3: "Ständige Verbindung im Hintergrund erlauben .3",
+                step4: "Senden von Nachrichten und Warnungen erlauben .4",
+                startBtn: "Überwachung starten",
                 choiceTitle: "Hintergrundverbindung",
                 choiceDesc: "Erlauben Sie, dass die App im Hintergrund immer verbunden bleibt? Ohne Freigabe kann das Tracking im Sperrbildschirm oder in anderen Apps stoppen.",
                 yes: "Erlauben",
@@ -109,6 +133,12 @@ jobs:
                 guide: "Aktivieren Sie Benachrichtigungen (erste Zeile) und Über anderen Apps einblenden (vorletzte Zeile). Für Einstellungen hier klicken."
               },
               fr: {
+                modalTitle: "Paramètres avant démarrage",
+                step1: "Activer le GPS .1",
+                step2: "Autoriser la connexion aux données de localisation .2",
+                step3: "Autoriser la connexion permanente en arrière-plan .3",
+                step4: "Autoriser l'envoi de messages et alertes .4",
+                startBtn: "Démarrer la surveillance",
                 choiceTitle: "Connexion en arrière-plan",
                 choiceDesc: "Autorisez-vous l'application à rester connectée en arrière-plan ? Sinon, le suivi peut s'arrêter écran verrouillé ou dans une autre appli.",
                 yes: "Autoriser",
@@ -120,6 +150,12 @@ jobs:
                 guide: "Activez Notifications (première ligne) et Affichage par-dessus d'autres applis (avant-dernière ligne). Cliquez ici pour les réglages."
               },
               es: {
+                modalTitle: "Ajustes previos al inicio",
+                step1: "Activar el GPS .1",
+                step2: "Permitir conexión a datos de ubicación .2",
+                step3: "Permitir conexión continua en segundo plano .3",
+                step4: "Permitir envío de mensajes y alertas .4",
+                startBtn: "Iniciar vigilancia",
                 choiceTitle: "Conexión en segundo plano",
                 choiceDesc: "¿Permites que la aplicación se conecte siempre en segundo plano? Si no lo permites, el seguimiento puede detenerse con pantalla bloqueada o en otra app.",
                 yes: "Permitir",
@@ -131,6 +167,12 @@ jobs:
                 guide: "Activa Notificaciones (primera fila) y Mostrar sobre otras apps (penúltima fila). Pulsa aquí para ir a ajustes."
               },
               it: {
+                modalTitle: "Impostazioni prima dell'avvio",
+                step1: "Attiva il GPS .1",
+                step2: "Consenti connessione ai dati di posizione .2",
+                step3: "Consenti connessione continua in background .3",
+                step4: "Consenti invio di messaggi e avvisi .4",
+                startBtn: "Avvia monitoraggio",
                 choiceTitle: "Connessione in background",
                 choiceDesc: "Consenti all'app di restare sempre connessa in background? Senza consenso, il tracciamento può fermarsi a schermo bloccato o in altre app.",
                 yes: "Consenti",
@@ -142,6 +184,12 @@ jobs:
                 guide: "Attiva Notifiche (prima riga) e Mostra sopra altre app (penultima riga). Tocca qui per le impostazioni."
               },
               pt: {
+                modalTitle: "Configurações antes de iniciar",
+                step1: "Ativar o GPS .1",
+                step2: "Permitir conexão aos dados de localização .2",
+                step3: "Permitir conexão contínua em segundo plano .3",
+                step4: "Permitir envio de mensagens e alertas .4",
+                startBtn: "Iniciar monitoramento",
                 choiceTitle: "Conexão em segundo plano",
                 choiceDesc: "Você permite que o aplicativo fique sempre conectado em segundo plano? Sem permissão, o rastreamento pode parar com a tela bloqueada ou em outro app.",
                 yes: "Permitir",
@@ -153,6 +201,12 @@ jobs:
                 guide: "Ative Notificações (primeira linha) e Sobrepor a outros apps (penúltima linha). Toque aqui para abrir as configurações."
               },
               nl: {
+                modalTitle: "Instellingen vóór starten",
+                step1: "GPS inschakelen .1",
+                step2: "Verbinding met locatiegegevens toestaan .2",
+                step3: "Altijd verbinden op de achtergrond toestaan .3",
+                step4: "Berichten en meldingen versturen toestaan .4",
+                startBtn: "Starten met volgen",
                 choiceTitle: "Achtergrondverbinding",
                 choiceDesc: "Sta je toe dat de app altijd op de achtergrond verbonden blijft? Zonder toestemming kan het volgen stoppen bij vergrendeld scherm of in een andere app.",
                 yes: "Toestaan",
@@ -164,6 +218,12 @@ jobs:
                 guide: "Schakel Meldingen (eerste regel) en Weergeven over andere apps (voorlaatste regel) in. Klik hier voor instellingen."
               },
               pl: {
+                modalTitle: "Ustawienia przed rozpoczęciem",
+                step1: "Włącz GPS .1",
+                step2: "Zezwól na połączenie z danymi lokalizacji .2",
+                step3: "Zezwól na stałe połączenie w tle .3",
+                step4: "Zezwól na wysyłanie wiadomości i alertów .4",
+                startBtn: "Rozpocznij śledzenie",
                 choiceTitle: "Połączenie w tle",
                 choiceDesc: "Czy zezwalasz na stałe połączenie w tle? Bez zgody śledzenie może się zatrzymać na ekranie blokady lub w innej aplikacji.",
                 yes: "Zezwól",
@@ -175,6 +235,12 @@ jobs:
                 guide: "Włącz Powiadomienia (pierwszy wiersz) i Wyświetlanie na wierzchu innych aplikacji (przedostatni wiersz). Kliknij tu, aby otworzyć ustawienia."
               },
               ro: {
+                modalTitle: "Setări înainte de pornire",
+                step1: "Pornește GPS-ul .1",
+                step2: "Permite conexiunea la datele de localizare .2",
+                step3: "Permite conectarea permanentă în fundal .3",
+                step4: "Permite trimiterea mesajelor și alertelor .4",
+                startBtn: "Începe monitorizarea",
                 choiceTitle: "Conexiune în fundal",
                 choiceDesc: "Permiți aplicației să se conecteze mereu în fundal? Dacă nu permiți, urmărirea se poate opri pe ecran blocat sau în altă aplicație.",
                 yes: "Permite",
@@ -186,6 +252,12 @@ jobs:
                 guide: "Activează Notificări (primul rând) și Afișare peste alte aplicații (penultimul rând). Apasă aici pentru setări."
               },
               cs: {
+                modalTitle: "Nastavení před spuštěním",
+                step1: "Zapnout GPS .1",
+                step2: "Povolit připojení k údajům o poloze .2",
+                step3: "Povolit trvalé připojení na pozadí .3",
+                step4: "Povolit odesílání zpráv a upozornění .4",
+                startBtn: "Spustit sledování",
                 choiceTitle: "Připojení na pozadí",
                 choiceDesc: "Povolujete, aby byla aplikace stále připojena na pozadí? Bez povolení se může sledování zastavit na zamčené obrazovce nebo v jiné aplikaci.",
                 yes: "Povolit",
@@ -197,6 +269,12 @@ jobs:
                 guide: "Zapněte Oznámení (první řádek) a Zobrazení přes jiné aplikace (předposlední řádek). Kliknutím sem otevřete nastavení."
               },
               sk: {
+                modalTitle: "Nastavenia pred spustením",
+                step1: "Zapnúť GPS .1",
+                step2: "Povoliť pripojenie k údajom o polohe .2",
+                step3: "Povoliť trvalé pripojenie na pozadí .3",
+                step4: "Povoliť odosielanie správ a upozornení .4",
+                startBtn: "Spustiť sledovanie",
                 choiceTitle: "Pripojenie na pozadí",
                 choiceDesc: "Povoľujete, aby bola aplikácia stále pripojená na pozadí? Bez povolenia sa môže sledovanie zastaviť na zamknutej obrazovce alebo v inej aplikácii.",
                 yes: "Povoliť",
@@ -208,6 +286,12 @@ jobs:
                 guide: "Zapnite Upozornenia (prvý riadok) a Zobrazovanie nad inými aplikáciami (predposledný riadok). Kliknutím sem otvoríte nastavenia."
               },
               hr: {
+                modalTitle: "Postavke prije početka",
+                step1: "Uključi GPS .1",
+                step2: "Dopusti povezivanje s podacima o lokaciji .2",
+                step3: "Dopusti stalnu vezu u pozadini .3",
+                step4: "Dopusti slanje poruka i upozorenja .4",
+                startBtn: "Pokreni praćenje",
                 choiceTitle: "Veza u pozadini",
                 choiceDesc: "Dopuštate li da aplikacija uvijek bude povezana u pozadini? Bez dopuštenja praćenje može stati na zaključanom zaslonu ili u drugoj aplikaciji.",
                 yes: "Dopusti",
@@ -219,6 +303,12 @@ jobs:
                 guide: "Omogućite Obavijesti (prvi redak) i Prikaz preko drugih aplikacija (predzadnji redak). Dodirnite ovdje za postavke."
               },
               sr: {
+                modalTitle: "Podešavanja pre početka",
+                step1: "Uključi GPS .1",
+                step2: "Dozvoli povezivanje sa podacima o lokaciji .2",
+                step3: "Dozvoli stalnu vezu u pozadini .3",
+                step4: "Dozvoli slanje poruka i obaveštenja .4",
+                startBtn: "Pokreni praćenje",
                 choiceTitle: "Veza u pozadini",
                 choiceDesc: "Da li dozvoljavate da aplikacija uvek bude povezana u pozadini? Ako ne dozvolite, praćenje može stati na zaključanom ekranu ili u drugoj aplikaciji.",
                 yes: "Dozvoli",
@@ -230,6 +320,12 @@ jobs:
                 guide: "Omogućite Obaveštenja (prvi red) i Prikaz preko drugih aplikacija (pretposlednji red). Kliknite ovde za podešavanja."
               },
               uk: {
+                modalTitle: "Налаштування перед запуском",
+                step1: "Увімкнути GPS .1",
+                step2: "Дозволити з'єднання з даними про місцезнаходження .2",
+                step3: "Дозволити постійне з'єднання у фоні .3",
+                step4: "Дозволити надсилання повідомлень і сповіщень .4",
+                startBtn: "Почати відстеження",
                 choiceTitle: "З'єднання у фоні",
                 choiceDesc: "Дозволяєте додатку постійно з'єднуватися у фоні? Без дозволу відстеження може зупинитися на заблокованому екрані або в іншому додатку.",
                 yes: "Дозволити",
@@ -241,6 +337,12 @@ jobs:
                 guide: "Увімкніть Сповіщення (перший рядок) і Показ поверх інших додатків (передостанній рядок). Натисніть тут для налаштувань."
               },
               ru: {
+                modalTitle: "Настройки перед запуском",
+                step1: "Включить GPS .1",
+                step2: "Разрешить подключение к данным местоположения .2",
+                step3: "Разрешить постоянное подключение в фоне .3",
+                step4: "Разрешить отправку сообщений и оповещений .4",
+                startBtn: "Начать отслеживание",
                 choiceTitle: "Подключение в фоне",
                 choiceDesc: "Разрешаете приложению всегда оставаться на связи в фоне? Без разрешения отслеживание может остановиться при блокировке или в другом приложении.",
                 yes: "Разрешить",
@@ -252,6 +354,12 @@ jobs:
                 guide: "Включите Уведомления (первая строка) и Наложение поверх других окон (предпоследняя строка). Нажмите здесь для настроек."
               },
               tr: {
+                modalTitle: "Başlatma öncesi ayarlar",
+                step1: "GPS'i aç .1",
+                step2: "Konum verilerine bağlantıya izin ver .2",
+                step3: "Arka planda sürekli bağlantıya izin ver .3",
+                step4: "Mesaj ve uyarı gönderimine izin ver .4",
+                startBtn: "İzlemeyi başlat",
                 choiceTitle: "Arka plan bağlantısı",
                 choiceDesc: "Uygulamanın arka planda her zaman bağlanmasına izin veriyor musunuz? İzin verilmezse kilit ekranında veya başka uygulamada takip durabilir.",
                 yes: "İzin ver",
@@ -263,6 +371,12 @@ jobs:
                 guide: "Bildirimler (ilk satır) ve Diğer uygulamaların üzerinde göster (sondan bir önceki satır) izinlerini açın. Ayarlar için buraya dokunun."
               },
               ar: {
+                modalTitle: "إعدادات ما قبل البدء",
+                step1: "تشغيل GPS .1",
+                step2: "السماح بالاتصال ببيانات الموقع .2",
+                step3: "السماح بالاتصال الدائم في الخلفية .3",
+                step4: "السماح بإرسال الرسائل والتنبيهات .4",
+                startBtn: "بدء المراقبة",
                 choiceTitle: "الاتصال في الخلفية",
                 choiceDesc: "هل تسمح للتطبيق بالاتصال دائماً في الخلفية؟ إذا لم تسمح، قد يتوقف التتبع عند قفل الشاشة أو في تطبيق آخر.",
                 yes: "سماح",
@@ -274,6 +388,12 @@ jobs:
                 guide: "فعّل الإشعارات (السطر الأول) والظهور فوق التطبيقات الأخرى (السطر قبل الأخير). اضغط هنا للإعدادات."
               },
               he: {
+                modalTitle: "הגדרות לפני התחלה",
+                step1: "הפעל GPS .1",
+                step2: "אפשר חיבור לנתוני מיקום .2",
+                step3: "אפשר חיבור תמידי ברקע .3",
+                step4: "אפשר שליחת הודעות והתראות .4",
+                startBtn: "התחל מעקב",
                 choiceTitle: "חיבור ברקע",
                 choiceDesc: "האם לאפשר לאפליקציה להתחבר תמיד ברקע? ללא אישור, המעקב עלול לעצור במסך נעול או באפליקציה אחרת.",
                 yes: "אשר",
@@ -285,6 +405,12 @@ jobs:
                 guide: "הפעל התראות (שורה ראשונה) והצגה מעל אפליקציות אחרות (שורה לפני אחרונה). לחץ כאן להגדרות."
               },
               sv: {
+                modalTitle: "Inställningar före start",
+                step1: "Slå på GPS .1",
+                step2: "Tillåt anslutning till platsdata .2",
+                step3: "Tillåt alltid anslutning i bakgrunden .3",
+                step4: "Tillåt att skicka meddelanden och varningar .4",
+                startBtn: "Starta bevakning",
                 choiceTitle: "Bakgrundsanslutning",
                 choiceDesc: "Tillåter du att appen alltid ansluter i bakgrunden? Utan tillstånd kan spårningen stanna vid låst skärm eller i en annan app.",
                 yes: "Tillåt",
@@ -296,6 +422,12 @@ jobs:
                 guide: "Aktivera Aviseringar (första raden) och Visa över andra appar (näst sista raden). Klicka här för inställningar."
               },
               el: {
+                modalTitle: "Ρυθμίσεις πριν την έναρξη",
+                step1: "Ενεργοποίηση GPS .1",
+                step2: "Να επιτρέπεται η σύνδεση με δεδομένα τοποθεσίας .2",
+                step3: "Να επιτρέπεται η συνεχής σύνδεση στο παρασκήνιο .3",
+                step4: "Να επιτρέπεται η αποστολή μηνυμάτων και ειδοποιήσεων .4",
+                startBtn: "Έναρξη παρακολούθησης",
                 choiceTitle: "Σύνδεση στο παρασκήνιο",
                 choiceDesc: "Επιτρέπετε στην εφαρμογή να συνδέεται πάντα στο παρασκήνιο; Χωρίς άδεια, ο εντοπισμός μπορεί να σταματήσει σε κλειδωμένη οθόνη ή σε άλλη εφαρμογή.",
                 yes: "Να επιτραπεί",
@@ -344,6 +476,47 @@ jobs:
               return I18N[detectLangCode()] || I18N.hu;
             }
 
+            function setButtonTextKeepBadge(el, text) {
+              if (!el || !text) return;
+              var badge = el.querySelector("[id$='-mark'], .mark, .badge, .sw-mark");
+              if (badge) {
+                var badgeClone = badge.cloneNode(true);
+                el.textContent = "";
+                var span = document.createElement("span");
+                span.textContent = text;
+                el.appendChild(badgeClone);
+                el.appendChild(span);
+              } else {
+                el.textContent = text;
+              }
+            }
+
+            function syncPreStartModalTexts(d) {
+              var s1 = document.getElementById("sw-addon-step-1") || document.querySelector("[data-step='1']");
+              var s2 = document.getElementById("sw-addon-step-2") || document.querySelector("[data-step='2']");
+              var s3 = document.getElementById("sw-addon-step-3") || document.querySelector("[data-step='3']");
+              var s4 = document.getElementById("sw-addon-step-4") || document.querySelector("[data-step='4']");
+              if (s1 && s1.textContent !== d.step1) setButtonTextKeepBadge(s1, d.step1);
+              if (s2 && s2.textContent !== d.step2) setButtonTextKeepBadge(s2, d.step2);
+              if (s3 && s3.textContent !== d.step3) setButtonTextKeepBadge(s3, d.step3);
+              if (s4 && s4.textContent !== d.step4) setButtonTextKeepBadge(s4, d.step4);
+
+              var container = s1 ? s1.closest("[role='dialog'], .modal, .dialog, .card, .sheet, .popup") : null;
+              if (container) {
+                var heading = container.querySelector("h1, h2, h3, .title, .modal-title");
+                if (heading && d.modalTitle && heading.textContent !== d.modalTitle) {
+                  heading.textContent = d.modalTitle;
+                }
+                var startBtn = container.querySelector("#sw-addon-start-btn, [id*='start'], button.primary");
+                if (startBtn && d.startBtn && startBtn.textContent !== d.startBtn) {
+                  var idLow = (startBtn.id || "").toLowerCase();
+                  if (idLow.indexOf("step") === -1) {
+                    startBtn.textContent = d.startBtn;
+                  }
+                }
+              }
+            }
+
             var oldBtn = document.getElementById("sw-addon-open-settings-btn");
             if (oldBtn && oldBtn.parentNode) {
               oldBtn.parentNode.removeChild(oldBtn);
@@ -373,11 +546,12 @@ jobs:
             var choiceYesBtn = document.getElementById("sw-addon-bg-choice-yes");
             var choiceNoBtn = document.getElementById("sw-addon-bg-choice-no");
 
-            var step1Btn = document.getElementById("sw-addon-step-1");
-            var step3Btn = document.getElementById("sw-addon-step-3");
-            var step3Mark = document.getElementById("sw-addon-step-3-mark");
-            var step4Btn = document.getElementById("sw-addon-step-4");
-            var step4Mark = document.getElementById("sw-addon-step-4-mark");
+            var step1Btn = document.getElementById("sw-addon-step-1") || document.querySelector("[data-step='1']");
+            var step1Mark = document.getElementById("sw-addon-step-1-mark") || (step1Btn ? step1Btn.querySelector("[id$='-mark'], .mark, .badge, .sw-mark") : null);
+            var step3Btn = document.getElementById("sw-addon-step-3") || document.querySelector("[data-step='3']");
+            var step3Mark = document.getElementById("sw-addon-step-3-mark") || (step3Btn ? step3Btn.querySelector("[id$='-mark'], .mark, .badge, .sw-mark") : null);
+            var step4Btn = document.getElementById("sw-addon-step-4") || document.querySelector("[data-step='4']");
+            var step4Mark = document.getElementById("sw-addon-step-4-mark") || (step4Btn ? step4Btn.querySelector("[id$='-mark'], .mark, .badge, .sw-mark") : null);
             var bgBackdrop = document.getElementById("sw-addon-bg-backdrop");
             var bgTitle = bgBackdrop ? bgBackdrop.querySelector("h3, .sw-addon-title") : null;
             var bgDesc = bgBackdrop ? bgBackdrop.querySelector("p") : null;
@@ -424,13 +598,25 @@ jobs:
               if (bgDesc) bgDesc.textContent = d.confirmDesc;
               if (bgBackBtn) bgBackBtn.textContent = d.backToAllow;
               if (bgConfirmBtn) bgConfirmBtn.textContent = d.confirmDeny;
+              syncPreStartModalTexts(d);
             }
 
             function setStepVisual(btn, mark, active) {
-              if (!btn || !mark) return;
-              btn.classList.toggle("done", Boolean(active));
-              mark.textContent = active ? "✓" : "○";
-              mark.classList.toggle("ok", Boolean(active));
+              if (btn) {
+                btn.classList.toggle("done", Boolean(active));
+                btn.setAttribute("aria-checked", active ? "true" : "false");
+              }
+              if (mark) {
+                mark.textContent = active ? "✓" : "○";
+                mark.classList.toggle("ok", Boolean(active));
+              }
+            }
+
+            function applyStep1RealState() {
+              step1Btn = step1Btn || document.getElementById("sw-addon-step-1") || document.querySelector("[data-step='1']");
+              step1Mark = step1Mark || document.getElementById("sw-addon-step-1-mark") || (step1Btn ? step1Btn.querySelector("[id$='-mark'], .mark, .badge, .sw-mark") : null);
+              var locOk = Boolean(latestNativeState.locationEnabled || latestNativeState.locationPermission);
+              setStepVisual(step1Btn, step1Mark, locOk);
             }
 
             function callNative(fnName, payload) {
@@ -641,6 +827,7 @@ jobs:
                 evaluateInBackgroundIfNeeded(data);
               } else if (data.type === "STOPWAY_PERM_STATE") {
                 latestNativeState = Object.assign({}, latestNativeState, data);
+                applyStep1RealState();
                 var realBgActive = Boolean(data.serviceRunning || data.backgroundEnabled);
                 if (realBgActive) {
                   writePersistedStep3(true);
@@ -669,11 +856,13 @@ jobs:
 
             syncTexts();
             setTimeout(function () {
+              syncTexts();
               if (readPersistedStep3()) {
                 setStepVisual(step3Btn, step3Mark, true);
                 keepBackgroundGpsAlive();
               }
               callNative("checkLocationService", {});
+              applyStep1RealState();
               applyStep4RealState();
             }, 100);
           })();
@@ -1335,14 +1524,14 @@ jobs:
                     public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                       String u = request != null && request.getUrl() != null ? request.getUrl().toString() : "";
                       if (handleStopWayUrl(u)) return true;
-                      return super.shouldOverrideUrlLoading(view, request);
+                      return false;
                     }
 
                     @Override
                     @SuppressWarnings("deprecation")
                     public boolean shouldOverrideUrlLoading(WebView view, String url) {
                       if (handleStopWayUrl(url)) return true;
-                      return super.shouldOverrideUrlLoading(view, url);
+                      return false;
                     }
                   });
                 }
