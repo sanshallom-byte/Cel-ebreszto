@@ -114,14 +114,14 @@ if marker not in raw:
     },
     fr: {
       choiceTitle: "Connexion en arrière-plan",
-      choiceDesc: "Autorisez-vous l'application à rester connectée en arrière-plan ? Sinon, le suivi peut s'arrêter écran verrouillé ou dans une autre appli.",
+      choiceDesc: "Autorisez-vous l’application à rester connectée en arrière-plan ? Sinon, le suivi peut s’arrêter écran verrouillé ou dans une autre appli.",
       yes: "Autoriser",
       no: "Ne pas autoriser",
       confirmTitle: "Voulez-vous vraiment refuser ?",
-      confirmDesc: "Sans autorisation, le suivi peut s'arrêter en arrière-plan. Revenir à l'autorisation ou refuser vraiment ?",
-      backToAllow: "Retour à l'autorisation",
+      confirmDesc: "Sans autorisation, le suivi peut s’arrêter en arrière-plan. Revenir à l’autorisation ou refuser vraiment ?",
+      backToAllow: "Retour à l’autorisation",
       confirmDeny: "Vraiment ne pas autoriser",
-      guide: "Activez Notifications (première ligne) et Affichage par-dessus d'autres applis (avant-dernière ligne). Cliquez ici pour les réglages.",
+      guide: "Activez Notifications (première ligne) et Affichage par-dessus d’autres applis (avant-dernière ligne). Cliquez ici pour les réglages.",
       locWarn: "Veuillez activer la localisation dans les paramètres du téléphone pour que le suivi fonctionne."
     },
     es: {
@@ -138,7 +138,7 @@ if marker not in raw:
     },
     it: {
       choiceTitle: "Connessione in background",
-      choiceDesc: "Consenti all'app di restare sempre connessa in background? Senza consenso, il tracciamento può fermarsi a schermo bloccato o in altre app.",
+      choiceDesc: "Consenti all’app di restare sempre connessa in background? Senza consenso, il tracciamento può fermarsi a schermo bloccato o in altre app.",
       yes: "Consenti",
       no: "Non consentire",
       confirmTitle: "Sei sicuro di non consentire?",
@@ -210,7 +210,7 @@ if marker not in raw:
     },
     sk: {
       choiceTitle: "Pripojenie na pozadí",
-      choiceDesc: "Povoľujete, aby bola aplikácia stále pripojená na pozadí? Bez povolenia sa môže sledovanie zastaviť na zamknutej obrazovce alebo v inej aplikácii.",
+      choiceDesc: "Povoľujete, aby bola aplikácia stále pripojená na pozadí? Bez povolenia sa môže sledovanie zastaviť na zamknutej obrazovke alebo v inej aplikácii.",
       yes: "Povoliť",
       no: "Nepovoliť",
       confirmTitle: "Naozaj nechcete povoliť?",
@@ -245,8 +245,8 @@ if marker not in raw:
       locWarn: "Uključite lokaciju u podešavanjima telefona da bi praćenje radilo."
     },
     uk: {
-      choiceTitle: "З'єднання у фоні",
-      choiceDesc: "Дозволяєте додатку постійно з'єднуватися у фоні? Без дозволу відстеження може зупинитися на заблокованому екрані або в іншому додатку.",
+      choiceTitle: "З’єднання у фоні",
+      choiceDesc: "Дозволяєте додатку постійно з’єднуватися у фоні? Без дозволу відстеження може зупинитися на заблокованому екрані або в іншому додатку.",
       yes: "Дозволити",
       no: "Не дозволяти",
       confirmTitle: "Ви впевнені, що не дозволяєте?",
