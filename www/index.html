@@ -5135,22 +5135,22 @@ TYPE html>
       );
     })();
   </script>
-  <script>
-/* STOPWAY_STEP1_STEP4_TAIL_PATCH */
+<script>
+/* STOPWAY_STEP1_STEP4_CLEAN_END */
 (function () {
-  var step1Btn = document.getElementById("sw-addon-step-1") || document.querySelector("[data-step='1']");
+  var step1 = document.getElementById("sw-addon-step-1");
   var step1Mark = document.getElementById("sw-addon-step-1-mark");
-  var step4Btn = document.getElementById("sw-addon-step-4") || document.querySelector("[data-step='4']");
+  var step4 = document.getElementById("sw-addon-step-4");
   var step4Mark = document.getElementById("sw-addon-step-4-mark");
 
-  var state = {
+  var perm = {
     locationEnabled: false,
     locationPermission: false,
     notificationPermission: false,
     overlayEnabled: false
   };
 
-  function setVisual(btn, mark, active) {
+  function paintButton(btn, mark, active) {
     if (!btn) return;
     btn.classList.toggle("done", Boolean(active));
     if (mark) {
@@ -5159,90 +5159,66 @@ TYPE html>
     }
   }
 
-  function callNative(fnName, payload) {
-    var raw = JSON.stringify(payload || {});
-    var called = false;
+  function invokeNative(method, dataObj) {
+    var payload = JSON.stringify(dataObj || {});
+    var ok = false;
     try {
-      if (window.StopWayNative && typeof window.StopWayNative[fnName] === "function") {
-        window.StopWayNative[fnName](raw);
-        called = true;
+      if (window.StopWayNative && typeof window.StopWayNative[method] === "function") {
+        window.StopWayNative[method](payload);
+        ok = true;
       }
     } catch (e) {}
     try {
-      if (window.Android && typeof window.Android[fnName] === "function") {
-        window.Android[fnName](raw);
-        called = true;
+      if (window.Android && typeof window.Android[method] === "function") {
+        window.Android[method](payload);
+        ok = true;
       }
     } catch (e) {}
-    if (!called) {
+    if (!ok) {
       try {
-        window.location.href = "stopway://" + encodeURIComponent(fnName) + "?data=" + encodeURIComponent(raw);
+        window.location.href = "stopway://" + encodeURIComponent(method) + "?data=" + encodeURIComponent(payload);
       } catch (e) {}
     }
   }
 
-  function applyStep1State() {
-    var active = Boolean(state.locationEnabled && state.locationPermission);
-    setVisual(step1Btn, step1Mark, active);
+  function refreshStep1AndStep4() {
+    paintButton(step1, step1Mark, Boolean(perm.locationEnabled && perm.locationPermission));
+    paintButton(step4, step4Mark, Boolean(perm.notificationPermission && perm.overlayEnabled));
   }
 
-  function applyStep4State() {
-    var active = Boolean(state.notificationPermission && state.overlayEnabled);
-    setVisual(step4Btn, step4Mark, active);
-  }
-
-  function handleStep1Click(ev) {
-    if (ev) {
+  if (step1) {
+    step1.addEventListener("click", function (ev) {
       ev.preventDefault();
-      ev.stopPropagation();
-      if (typeof ev.stopImmediatePropagation === "function") {
-        ev.stopImmediatePropagation();
-      }
-    }
-    callNative("openLocationSettings", { step: 1 });
+      invokeNative("openLocationSettings", { step: 1 });
+    });
   }
 
-  function handleStep4Click(ev) {
-    if (ev) {
+  if (step4) {
+    step4.addEventListener("click", function (ev) {
       ev.preventDefault();
-      ev.stopPropagation();
-      if (typeof ev.stopImmediatePropagation === "function") {
-        ev.stopImmediatePropagation();
-      }
-    }
-    callNative("openAppDetailsSettings", { step: 4 });
-  }
-
-  if (step1Btn) {
-    step1Btn.addEventListener("click", handleStep1Click, true);
-  }
-  if (step4Btn) {
-    step4Btn.addEventListener("click", handleStep4Click, true);
+      invokeNative("openAppDetailsSettings", { step: 4 });
+    });
   }
 
   window.addEventListener("message", function (ev) {
-    var data = ev && ev.data;
-    if (!data || typeof data !== "object") return;
-    if (data.type === "STOPWAY_PERM_STATE") {
-      if (typeof data.locationEnabled === "boolean") state.locationEnabled = data.locationEnabled;
-      if (typeof data.locationPermission === "boolean") state.locationPermission = data.locationPermission;
-      if (typeof data.notificationPermission === "boolean") state.notificationPermission = data.notificationPermission;
-      if (typeof data.overlayEnabled === "boolean") state.overlayEnabled = data.overlayEnabled;
-      applyStep1State();
-      applyStep4State();
-    }
+    var msg = ev && ev.data;
+    if (!msg || typeof msg !== "object" || msg.type !== "STOPWAY_PERM_STATE") return;
+    if (typeof msg.locationEnabled === "boolean") perm.locationEnabled = msg.locationEnabled;
+    if (typeof msg.locationPermission === "boolean") perm.locationPermission = msg.locationPermission;
+    if (typeof msg.notificationPermission === "boolean") perm.notificationPermission = msg.notificationPermission;
+    if (typeof msg.overlayEnabled === "boolean") perm.overlayEnabled = msg.overlayEnabled;
+    refreshStep1AndStep4();
   });
 
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) {
-      callNative("checkLocationService", {});
+      invokeNative("checkLocationService", {});
     }
   });
 
-  applyStep1State();
-  applyStep4State();
+  refreshStep1AndStep4();
   setTimeout(function () {
-    callNative("checkLocationService", {});
+    invokeNative("checkLocationService", {});
   }, 150);
 })();
 </script>
