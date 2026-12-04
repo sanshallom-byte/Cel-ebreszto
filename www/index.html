@@ -5135,5 +5135,117 @@
       );
     })();
   </script>
+  <script>
+/* STOPWAY_STEP1_STEP4_TAIL_PATCH */
+(function () {
+  var step1Btn = document.getElementById("sw-addon-step-1") || document.querySelector("[data-step='1']");
+  var step1Mark = document.getElementById("sw-addon-step-1-mark");
+  var step4Btn = document.getElementById("sw-addon-step-4") || document.querySelector("[data-step='4']");
+  var step4Mark = document.getElementById("sw-addon-step-4-mark");
+
+  var state = {
+    locationEnabled: false,
+    locationPermission: false,
+    notificationPermission: false,
+    overlayEnabled: false
+  };
+
+  function setVisual(btn, mark, active) {
+    if (!btn) return;
+    btn.classList.toggle("done", Boolean(active));
+    if (mark) {
+      mark.textContent = active ? "✓" : "○";
+      mark.classList.toggle("ok", Boolean(active));
+    }
+  }
+
+  function callNative(fnName, payload) {
+    var raw = JSON.stringify(payload || {});
+    var called = false;
+    try {
+      if (window.StopWayNative && typeof window.StopWayNative[fnName] === "function") {
+        window.StopWayNative[fnName](raw);
+        called = true;
+      }
+    } catch (e) {}
+    try {
+      if (window.Android && typeof window.Android[fnName] === "function") {
+        window.Android[fnName](raw);
+        called = true;
+      }
+    } catch (e) {}
+    if (!called) {
+      try {
+        window.location.href = "stopway://" + encodeURIComponent(fnName) + "?data=" + encodeURIComponent(raw);
+      } catch (e) {}
+    }
+  }
+
+  function applyStep1State() {
+    var active = Boolean(state.locationEnabled && state.locationPermission);
+    setVisual(step1Btn, step1Mark, active);
+  }
+
+  function applyStep4State() {
+    var active = Boolean(state.notificationPermission && state.overlayEnabled);
+    setVisual(step4Btn, step4Mark, active);
+  }
+
+  function handleStep1Click(ev) {
+    if (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (typeof ev.stopImmediatePropagation === "function") {
+        ev.stopImmediatePropagation();
+      }
+    }
+    callNative("openLocationSettings", { step: 1 });
+  }
+
+  function handleStep4Click(ev) {
+    if (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (typeof ev.stopImmediatePropagation === "function") {
+        ev.stopImmediatePropagation();
+      }
+    }
+    callNative("openAppDetailsSettings", { step: 4 });
+  }
+
+  if (step1Btn) {
+    step1Btn.addEventListener("click", handleStep1Click, true);
+  }
+  if (step4Btn) {
+    step4Btn.addEventListener("click", handleStep4Click, true);
+  }
+
+  window.addEventListener("message", function (ev) {
+    var data = ev && ev.data;
+    if (!data || typeof data !== "object") return;
+    if (data.type === "STOPWAY_PERM_STATE") {
+      if (typeof data.locationEnabled === "boolean") state.locationEnabled = data.locationEnabled;
+      if (typeof data.locationPermission === "boolean") state.locationPermission = data.locationPermission;
+      if (typeof data.notificationPermission === "boolean") state.notificationPermission = data.notificationPermission;
+      if (typeof data.overlayEnabled === "boolean") state.overlayEnabled = data.overlayEnabled;
+      applyStep1State();
+      applyStep4State();
+    }
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) {
+      callNative("checkLocationService", {});
+    }
+  });
+
+  applyStep1State();
+  applyStep4State();
+  setTimeout(function () {
+    callNative("checkLocationService", {});
+  }, 150);
+})();
+</script>
+
 </body>
 </html>
