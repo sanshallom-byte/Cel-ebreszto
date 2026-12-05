@@ -31,7 +31,6 @@ jobs:
         run: |
           python3 - << 'PYEOF'
           from pathlib import Path
-          import glob
           new_text = "Kérlek a beállításoknál a felső gombbal engedélyezd az üzeneteket, és az utolsó előtti gombbal pedig, hogy felszínre ugorhassak riasztáskor. Beállításokhoz katt ide."
           old_text = "Engedélyezd az Értesítések (első sor) és a Megjelenés legfelül (utolsó előtti sor) engedélyeket. Kattints ide a beállításokhoz."
           candidates = []
@@ -111,13 +110,12 @@ jobs:
                   showStep3First();
                 }, true);
               }
-              window.StopWayReceive = window.StopWayReceive || function(msg){
-                if(msg && msg.type==="STOPWAY_PERM_STATE" && msg.notificationPermission && msg.overlayEnabled){
-                  if(step4){ step4.classList.add("done"); }
-                  var mark=findEl(["sw-addon-step-4-mark"]); if(mark) mark.textContent="✓";
-                  if(warn){ warn.style.display="none"; }
-                }
-              };
+              if(step4 && warn && window.MutationObserver){
+                new MutationObserver(function(){
+                  var cls = step4.className || "";
+                  if(cls.indexOf("done")>=0 || cls.indexOf("checked")>=0 || cls.indexOf("ok")>=0){ warn.style.display="none"; }
+                }).observe(step4, {attributes:true, attributeFilter:["class"]});
+              }
             }
             if(document.readyState==="loading"){ document.addEventListener("DOMContentLoaded", setup); } else { setup(); }
           })();
@@ -594,11 +592,6 @@ jobs:
                   handleIntentAlert(getIntent());
               }}
               @Override
-              protected void onResume() {{
-                  super.onResume();
-                  pushCurrentStatusToWebView(true);
-              }}
-              @Override
               protected void onNewIntent(Intent intent) {{
                   super.onNewIntent(intent);
                   setIntent(intent);
@@ -813,9 +806,7 @@ jobs:
                   final boolean locEnabled = isLocationProviderOn();
                   final boolean locPerm = hasLocationPermission();
                   final boolean bgActive = locEnabled && locPerm && StopWayLocationService.isServiceRunning;
-                  final boolean notifPerm = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
-                  final boolean overlayPerm = Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this);
-                  final String key = locEnabled + ":" + locPerm + ":" + bgActive + ":" + notifPerm + ":" + overlayPerm;
+                  final String key = locEnabled + ":" + locPerm + ":" + bgActive;
                   final long now = System.currentTimeMillis();
                   if (key.equals(lastStatusKey)) {{
                       if ((now - lastStatusPushMs) < 5000L) {{
@@ -832,8 +823,7 @@ jobs:
                       if (getBridge() == null || getBridge().getWebView() == null) return;
                       String js = "javascript:(function(){{" +
                           "var msg={{type:'STOPWAY_PERM_STATE',locationEnabled:" + locEnabled +
-                          ",locationPermission:" + locPerm + ",backgroundEnabled:" + bgActive +
-                          ",notificationPermission:" + notifPerm + ",overlayEnabled:" + overlayPerm + "}};" +
+                          ",locationPermission:" + locPerm + ",backgroundEnabled:" + bgActive + "}};" +
                           "if(window.StopWayReceive){{window.StopWayReceive(msg);}}" +
                           "}})();";
                       getBridge().getWebView().evaluateJavascript(js, null);
