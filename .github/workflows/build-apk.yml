@@ -27,7 +27,7 @@ jobs:
       - name: Függőségek telepítése
         run: npm install
 
-      - name: 22 nyelv + panel fordítás + gomb szín egységesítés
+      - name: 22 nyelv + panel fordítás V9 + filippínó lista + gomb szín
         run: |
           python3 - << 'PYEOF'
           from pathlib import Path
@@ -37,18 +37,26 @@ jobs:
                   candidates.append(Path(p))
           for path in candidates:
               raw = path.read_text(encoding="utf-8", errors="ignore")
-              marker = "STOPWAY_STEP3_STEP4_22LANG_V8"
+              marker = "STOPWAY_STEP3_STEP4_22LANG_V9"
               if marker not in raw:
                   patch = """
           <script>
-          /* STOPWAY_STEP3_STEP4_22LANG_V8 */
+          /* STOPWAY_STEP3_STEP4_22LANG_V9 */
           (function(){
             function getAppLang(){
               var cands = [];
-              try{ cands.push(localStorage.getItem("stopway_lang")); cands.push(localStorage.getItem("stopwayLang")); cands.push(localStorage.getItem("lang")); cands.push(localStorage.getItem("language")); }catch(e){}
+              try{ cands.push(localStorage.getItem("stopway_lang")); cands.push(localStorage.getItem("stopwayLang")); cands.push(localStorage.getItem("lang")); cands.push(localStorage.getItem("language")); cands.push(localStorage.getItem("stopway_language")); cands.push(localStorage.getItem("app_lang")); cands.push(localStorage.getItem("locale")); }catch(e){}
               try{ cands.push(document.documentElement.lang); }catch(e){}
+              try{ cands.push(document.body ? document.body.getAttribute("data-lang") : null); }catch(e){}
               try{ cands.push(navigator.language); cands.push(navigator.userLanguage); }catch(e){}
-              try{ var sel=document.querySelector("select[id*='lang'], select[id*='Lang'], select[name*='lang']"); if(sel && sel.value) cands.push(sel.value); }catch(e){}
+              try{ var sels=document.querySelectorAll("select"); for(var si=0; si<sels.length; si++){ if(sels[si].value) cands.push(sels[si].value); } }catch(e){}
+              // Nyelv kitalálása a már lefordított főoldalról: ha a főoldal ukrán, a panel is ukrán legyen
+              try{
+                var bodyTxt=(document.body ? document.body.innerText||"" : "");
+                if(bodyTxt.indexOf("Куди їдемо")>=0) cands.unshift("uk");
+                if(bodyTxt.indexOf("התחל מעקב")>=0) cands.unshift("he");
+                if(bodyTxt.indexOf("Bắt đầu theo dõi")>=0) cands.unshift("vi");
+              }catch(e){}
               for(var i=0;i<cands.length;i++){
                 var v=(cands[i]||"").toString().toLowerCase().replace("_","-").split("-")[0];
                 if(v && D[v]) return v;
@@ -89,8 +97,10 @@ jobs:
             function markStepDone(el){ if(!el) return; el.style.background="#1F4D3A"; el.style.backgroundColor="#1F4D3A"; el.style.borderColor="#22c55e"; el.style.color="#ffffff"; el.setAttribute("data-stopway-done","1"); el.classList.add("done"); try{ var all=el.querySelectorAll("*"); for(var i=0;i<all.length;i++){ var txt=(all[i].textContent||"").trim(); if(txt==="○"||txt==="o"||txt==="O") all[i].style.display="none"; } var checks=0; for(var j=0;j<all.length;j++){ if((all[j].textContent||"").trim()==="✓"){ checks++; if(checks>1) all[j].style.display="none"; } } }catch(e){} }
             function markStep3Done(){ var s3=findStep3(); if(s3) markStepDone(s3); }
             function markStep4Done(){ var s4=findStep4(); if(s4) markStepDone(s4); var g=document.getElementById("stopway-step4-guide"); if(g) g.style.display="none"; }
+            // V9: szöveg-csomópontonként fordít, szám + pipa mellett is
             function translatePanel(){
-              var map=[
+              var lang=getAppLang(); if(lang==="en") return;
+              var pairs=[
                 ["Pre-start settings", T("panel")],
                 ["Turn on location on your phone", T("s1")],
                 ["Allow connection to location data", T("s2")],
@@ -98,12 +108,22 @@ jobs:
                 ["Allow sending messages and alerts", T("s4")],
                 ["Start watching", T("start")]
               ];
-              var all=document.querySelectorAll("div, button, span, h1, h2, h3, li");
-              for(var i=0;i<all.length;i++){
-                var el=all[i]; if(el.children.length>0) continue;
-                var txt=(el.textContent||"").trim();
-                for(var j=0;j<map.length;j++){ if(txt===map[j][0]){ el.textContent=map[j][1]; } }
-              }
+              try{
+                var walker=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+                var nodes=[]; var n; while(n=walker.nextNode()){ nodes.push(n); }
+                for(var i=0;i<nodes.length;i++){
+                  var tn=nodes[i]; if(!tn.nodeValue) continue;
+                  // Ne nyúlj a sárga gombhoz, azt külön kezeljük
+                  var parent=tn.parentNode; if(parent && parent.id==="stopway-step4-guide") continue;
+                  var v=tn.nodeValue;
+                  for(var j=0;j<pairs.length;j++){
+                    if(v.indexOf(pairs[j][0])>=0 && v.indexOf(pairs[j][1])<0){
+                      tn.nodeValue=v.split(pairs[j][0]).join(pairs[j][1]);
+                      v=tn.nodeValue;
+                    }
+                  }
+                }
+              }catch(e){}
             }
             function makeModal(){ var bg=document.createElement("div"); bg.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;"; var box=document.createElement("div"); box.style.cssText="background:#ffffff;border-radius:16px;padding:22px;max-width:360px;width:100%;text-align:center;color:#111827;"; bg.appendChild(box); return {bg:bg, box:box}; }
             function showStep3First(){ var m=makeModal(); var t=document.createElement("div"); t.style.cssText="font-weight:800;font-size:18px;margin-bottom:10px;color:#111827;"; t.textContent=T("q1"); var d=document.createElement("div"); d.style.cssText="font-size:14px;line-height:1.4;margin-bottom:18px;color:#111827;"; d.textContent=T("q1d"); var yes=document.createElement("button"); yes.textContent=T("allow"); yes.style.cssText="width:100%;padding:13px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-weight:700;margin-bottom:10px;"; var no=document.createElement("button"); no.textContent=T("deny"); no.style.cssText="width:100%;padding:13px;border:0;border-radius:10px;background:#e5e7eb;color:#111827;font-weight:700;"; m.box.appendChild(t); m.box.appendChild(d); m.box.appendChild(yes); m.box.appendChild(no); document.body.appendChild(m.bg); yes.onclick=function(){ document.body.removeChild(m.bg); step3Allowed=true; callNative("enableBackgroundAndNonstopGps"); callNative("requestLocationPermission"); setTimeout(function(){ callNative("pollLocation"); }, 800); setTimeout(function(){ if(step3Allowed) markStep3Done(); }, 1500); }; no.onclick=function(){ document.body.removeChild(m.bg); showStep3Confirm(); }; }
@@ -114,16 +134,38 @@ jobs:
             var origReceive=window.StopWayReceive; window.StopWayReceive=function(msg){ try{ if(origReceive) origReceive(msg); }catch(e){} try{ if(msg && msg.type==="STOPWAY_PERM_STATE"){ if(msg.backgroundEnabled){ step3Allowed=true; markStep3Done(); } if(msg.locationEnabled && msg.locationPermission && step3Allowed){ markStep3Done(); } if(msg.notificationsEnabled===true && msg.overlayEnabled===true){ markStep4Done(); } } if(msg && msg.type==="STOPWAY_GPS_POSITION" && step3Allowed){ markStep3Done(); } }catch(e){} };
             function addFilipinoOption(){
               try{
+                // 1) sima select
                 var sels=document.querySelectorAll("select");
                 for(var i=0;i<sels.length;i++){
                   var sel=sels[i]; var hasTl=false; for(var j=0;j<sel.options.length;j++){ var v=(sel.options[j].value||"").toLowerCase(); var tx=(sel.options[j].text||"").toLowerCase(); if(v==="tl"||v==="fil"||tx.indexOf("filip")>=0||tx.indexOf("tagalog")>=0) hasTl=true; }
-                  if(!hasTl && sel.options.length>5){ var o=document.createElement("option"); o.value="tl"; o.textContent="Filipino"; sel.appendChild(o); }
+                  if(!hasTl && sel.options.length>3){ var o=document.createElement("option"); o.value="tl"; o.textContent="Filipino"; sel.appendChild(o); }
+                }
+                // 2) egyedi nyelv-lista (gombok / div-ek): keressük azt a konténert, ahol sok nyelvnév van
+                var all=document.querySelectorAll("div, ul, section");
+                for(var k=0;k<all.length;k++){
+                  var c=all[k]; var txt=(c.innerText||"");
+                  if(txt.indexOf("Magyar")>=0 && txt.indexOf("English")>=0 && txt.indexOf("Filipino")<0 && c.querySelectorAll("button, li, div").length>5){
+                    var sample=null; var btns=c.querySelectorAll("button, li, [data-lang], [data-locale]");
+                    if(btns.length>0) sample=btns[btns.length-1];
+                    if(sample){
+                      var clone=sample.cloneNode(true);
+                      clone.textContent="Filipino";
+                      clone.setAttribute("data-lang","tl"); clone.setAttribute("data-locale","tl"); clone.setAttribute("data-value","tl");
+                      clone.addEventListener("click", function(){
+                        try{ localStorage.setItem("stopway_lang","tl"); localStorage.setItem("lang","tl"); localStorage.setItem("language","tl"); }catch(e){}
+                        try{ document.documentElement.lang="tl"; }catch(e){}
+                        setTimeout(function(){ location.reload(); }, 150);
+                      });
+                      sample.parentNode.appendChild(clone);
+                    }
+                    break;
+                  }
                 }
               }catch(e){}
             }
             function setup(){
               addFilipinoOption(); translatePanel();
-              setInterval(translatePanel, 1500);
+              setInterval(function(){ addFilipinoOption(); translatePanel(); }, 800);
               var step3=findById(["sw-addon-step-3"]); if(step3){ step3.addEventListener("click", function(e){ if(e){ e.preventDefault(); e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation(); } showStep3First(); }, true); }
               document.addEventListener("click", function(e){ var node=e.target; while(node && node!==document.body){ if(isStep4El(node) && node.textContent.length<260){ if(e){ e.preventDefault(); e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation(); } showStep4Guide(); return false; } node=node.parentNode; } }, true);
               document.addEventListener("visibilitychange", function(){ if(!document.hidden){ onReturnFromSettings(); onReturnStep3(); } });
