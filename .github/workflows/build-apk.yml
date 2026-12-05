@@ -27,7 +27,7 @@ jobs:
       - name: Függőségek telepítése
         run: npm install
 
-      - name: 3-as kétlépcsős + 4-es nyelv és zöld javítása együtt
+      - name: 4-es kipipálás javítása, 3-as kétlépcsős változatlanul
         run: |
           python3 - << 'PYEOF'
           from pathlib import Path
@@ -37,15 +37,16 @@ jobs:
                   candidates.append(Path(p))
           for path in candidates:
               raw = path.read_text(encoding="utf-8", errors="ignore")
-              marker = "STOPWAY_STEP3_STEP4_COMBINED_FIX_V4"
+              marker = "STOPWAY_STEP3_STEP4_COMBINED_FIX_V6"
               if marker not in raw:
                   patch = """
           <script>
-          /* STOPWAY_STEP3_STEP4_COMBINED_FIX_V4 */
+          /* STOPWAY_STEP3_STEP4_COMBINED_FIX_V6 */
           (function(){
             var isHu = ((document.documentElement.lang||"") + " " + (navigator.language||"") + " " + (navigator.userLanguage||"")).toLowerCase().indexOf("hu")>=0;
             var NEW_TEXT = isHu ? "Kérlek a beállításoknál a felső gombbal engedélyezd az üzeneteket, és az utolsó előtti gombbal pedig, hogy felszínre ugorhassak riasztáskor. Beállításokhoz katt ide." : "Please in settings enable messages with the top button, and with the second-to-last button allow me to pop to the surface on alarm. Click here for settings.";
             var wentToSettings = false;
+            var step3Allowed = false;
             function callNative(fn){
               try{ if(window.StopWayNative && window.StopWayNative[fn]){ window.StopWayNative[fn]("{}"); return; } }catch(e){}
               try{ if(window.Android && window.Android[fn]){ window.Android[fn]("{}"); return; } }catch(e){}
@@ -78,6 +79,44 @@ jobs:
               }
               return best;
             }
+            function findStep3(){
+              var byId = findById(["sw-addon-step-3"]);
+              if(byId) return byId;
+              var all = document.querySelectorAll("button, div, li, a");
+              for(var i=0;i<all.length;i++){
+                var t=(all[i].textContent||"").toLowerCase();
+                if(t.indexOf("háttér")>=0 && t.indexOf("megszakítás")>=0 && all[i].textContent.length<260) return all[i];
+                if(t.indexOf("background")>=0 && t.indexOf("nonstop")>=0 && all[i].textContent.length<260) return all[i];
+              }
+              return null;
+            }
+            function markStepDone(el){
+              if(!el) return;
+              el.style.background="#22c55e"; el.style.borderColor="#22c55e";
+              if(el.textContent.indexOf("✓")<0){
+                var chk=document.createElement("span"); chk.textContent=" ✓"; chk.style.color="#fff"; chk.style.fontWeight="800";
+                el.appendChild(chk);
+              }
+              el.setAttribute("data-stopway-done","1");
+              el.classList.add("done");
+              try{
+                var starts=document.querySelectorAll("button");
+                for(var i=0;i<starts.length;i++){
+                  var b=starts[i];
+                  var bt=(b.textContent||"").toLowerCase();
+                  if(bt.indexOf("figyelés indítása")>=0 || bt.indexOf("start monitoring")>=0){
+                    b.disabled=false; b.removeAttribute("disabled"); b.style.opacity="1"; b.style.pointerEvents="auto";
+                  }
+                }
+              }catch(e){}
+            }
+            function markStep3Done(){ var s3=findStep3(); if(s3) markStepDone(s3); }
+            function markStep4Done(){
+              var s4=findStep4();
+              if(s4) markStepDone(s4);
+              var g=document.getElementById("stopway-step4-guide");
+              if(g) g.style.display="none";
+            }
             function makeModal(){
               var bg=document.createElement("div");
               bg.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;";
@@ -94,7 +133,7 @@ jobs:
               var no=document.createElement("button"); no.textContent = isHu ? "Nem engedélyezem" : "Do not allow"; no.style.cssText="width:100%;padding:13px;border:0;border-radius:10px;background:#e5e7eb;color:#111827;font-weight:700;";
               m.box.appendChild(t); m.box.appendChild(d); m.box.appendChild(yes); m.box.appendChild(no);
               document.body.appendChild(m.bg);
-              yes.onclick=function(){ document.body.removeChild(m.bg); callNative("enableBackgroundAndNonstopGps"); };
+              yes.onclick=function(){ document.body.removeChild(m.bg); step3Allowed=true; callNative("enableBackgroundAndNonstopGps"); callNative("requestLocationPermission"); setTimeout(function(){ callNative("pollLocation"); }, 800); setTimeout(function(){ if(step3Allowed) markStep3Done(); }, 1500); };
               no.onclick=function(){ document.body.removeChild(m.bg); showStep3Confirm(); };
             }
             function showStep3Confirm(){
@@ -106,19 +145,7 @@ jobs:
               m.box.appendChild(t); m.box.appendChild(d); m.box.appendChild(back); m.box.appendChild(deny);
               document.body.appendChild(m.bg);
               back.onclick=function(){ document.body.removeChild(m.bg); showStep3First(); };
-              deny.onclick=function(){ document.body.removeChild(m.bg); callNative("disableBackgroundLocation"); };
-            }
-            function markStep4Done(){
-              var s4=findStep4();
-              if(s4){
-                s4.style.background="#22c55e"; s4.style.borderColor="#22c55e";
-                if(s4.textContent.indexOf("✓")<0){
-                  var chk=document.createElement("span"); chk.textContent=" ✓"; chk.style.color="#fff"; chk.style.fontWeight="800";
-                  s4.appendChild(chk);
-                }
-              }
-              var g=document.getElementById("stopway-step4-guide");
-              if(g) g.style.display="none";
+              deny.onclick=function(){ document.body.removeChild(m.bg); step3Allowed=false; callNative("disableBackgroundLocation"); };
             }
             function showStep4Guide(){
               var old=document.getElementById("stopway-step4-guide");
@@ -136,11 +163,35 @@ jobs:
             function onReturnFromSettings(){
               if(!wentToSettings) return;
               wentToSettings=false;
-              var perm = "";
-              try{ perm = (window.Notification && window.Notification.permission) || ""; }catch(e){}
-              if(perm==="granted"){ setTimeout(markStep4Done, 300); }
-              else { setTimeout(showStep4Guide, 300); }
+              // Natívtól kérjük le a valódi állapotot, ne a böngészőét
+              callNative("pollLocation");
+              setTimeout(function(){ callNative("pollLocation"); }, 800);
+              setTimeout(function(){
+                // Ha a natív nem jelentett vissza, marad a barnás gomb - nem pipáljuk ki tévesen
+              }, 1200);
             }
+            function onReturnStep3(){
+              if(!step3Allowed) return;
+              callNative("pollLocation");
+              setTimeout(function(){ if(step3Allowed) markStep3Done(); }, 600);
+            }
+            var origReceive = window.StopWayReceive;
+            window.StopWayReceive = function(msg){
+              try{ if(origReceive) origReceive(msg); }catch(e){}
+              try{
+                if(msg && msg.type==="STOPWAY_PERM_STATE"){
+                  if(msg.backgroundEnabled){ step3Allowed=true; markStep3Done(); }
+                  if(msg.locationEnabled && msg.locationPermission && step3Allowed){ markStep3Done(); }
+                  // 4-es: csak akkor pipáljuk, ha a NATÍV szerint mindkettő be van kapcsolva
+                  if(msg.notificationsEnabled === true && msg.overlayEnabled === true){
+                    markStep4Done();
+                  } else if(msg.notificationsEnabled === true && typeof msg.overlayEnabled === "undefined"){
+                    // Régebbi natív: ha csak értesítés jön, ne pipáljuk tévesen
+                  }
+                }
+                if(msg && msg.type==="STOPWAY_GPS_POSITION" && step3Allowed){ markStep3Done(); }
+              }catch(e){}
+            };
             function setup(){
               var step3=findById(["sw-addon-step-3"]);
               if(step3){
@@ -160,8 +211,8 @@ jobs:
                   node=node.parentNode;
                 }
               }, true);
-              document.addEventListener("visibilitychange", function(){ if(!document.hidden) onReturnFromSettings(); });
-              window.addEventListener("focus", onReturnFromSettings);
+              document.addEventListener("visibilitychange", function(){ if(!document.hidden){ onReturnFromSettings(); onReturnStep3(); } });
+              window.addEventListener("focus", function(){ onReturnFromSettings(); onReturnStep3(); });
             }
             if(document.readyState==="loading"){ document.addEventListener("DOMContentLoaded", setup); } else { setup(); }
           })();
@@ -598,6 +649,7 @@ jobs:
           main_code = f"""package {pkg_name};
           import android.Manifest;
           import android.app.KeyguardManager;
+          import android.app.NotificationManager;
           import android.content.Context;
           import android.content.Intent;
           import android.content.pm.PackageManager;
@@ -611,6 +663,7 @@ jobs:
           import android.webkit.JavascriptInterface;
           import android.webkit.WebView;
           import androidx.core.app.ActivityCompat;
+          import androidx.core.app.NotificationManagerCompat;
           import androidx.core.content.ContextCompat;
           import com.getcapacitor.BridgeActivity;
           import java.util.ArrayList;
@@ -658,7 +711,6 @@ jobs:
                       );
                   }}
               }}
-              // Kizárólag a riasztási sávot (STREAM_ALARM) húzza fel maximumra; a média/zene (STREAM_MUSIC) érintetlen marad.
               public void forceMaxAlarmVolumeOnly() {{
                   try {{
                       AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
@@ -796,6 +848,15 @@ jobs:
                   boolean coarse = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
                   return fine || coarse;
               }}
+              public boolean isNotificationEnabledNative() {{
+                  try {{ return NotificationManagerCompat.from(this).areNotificationsEnabled(); }} catch (Exception e) {{ return false; }}
+              }}
+              public boolean isOverlayEnabledNative() {{
+                  try {{
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {{ return Settings.canDrawOverlays(this); }}
+                      return true;
+                  }} catch (Exception e) {{ return false; }}
+              }}
               public void requestNeededPermissions() {{
                   List<String> req = new ArrayList<>();
                   if (!hasLocationPermission()) {{
@@ -805,6 +866,11 @@ jobs:
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {{
                       if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {{
                           req.add(Manifest.permission.POST_NOTIFICATIONS);
+                      }}
+                  }}
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {{
+                      if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION) != PackageManager.PERMISSION_GRANTED) {{
+                          req.add(Manifest.permission.ACCESS_BACKGROUND_LOCATION);
                       }}
                   }}
                   if (!req.isEmpty()) {{
@@ -852,10 +918,12 @@ jobs:
                   final boolean locEnabled = isLocationProviderOn();
                   final boolean locPerm = hasLocationPermission();
                   final boolean bgActive = locEnabled && locPerm && StopWayLocationService.isServiceRunning;
-                  final String key = locEnabled + ":" + locPerm + ":" + bgActive;
+                  final boolean notifOn = isNotificationEnabledNative();
+                  final boolean overlayOn = isOverlayEnabledNative();
+                  final String key = locEnabled + ":" + locPerm + ":" + bgActive + ":" + notifOn + ":" + overlayOn;
                   final long now = System.currentTimeMillis();
                   if (key.equals(lastStatusKey)) {{
-                      if ((now - lastStatusPushMs) < 5000L) {{
+                      if ((now - lastStatusPushMs) < 5000L && !force) {{
                           return;
                       }}
                   }} else {{
@@ -869,7 +937,8 @@ jobs:
                       if (getBridge() == null || getBridge().getWebView() == null) return;
                       String js = "javascript:(function(){{" +
                           "var msg={{type:'STOPWAY_PERM_STATE',locationEnabled:" + locEnabled +
-                          ",locationPermission:" + locPerm + ",backgroundEnabled:" + bgActive + "}};" +
+                          ",locationPermission:" + locPerm + ",backgroundEnabled:" + bgActive +
+                          ",notificationsEnabled:" + notifOn + ",overlayEnabled:" + overlayOn + "}};" +
                           "if(window.StopWayReceive){{window.StopWayReceive(msg);}}" +
                           "}})();";
                       getBridge().getWebView().evaluateJavascript(js, null);
@@ -903,9 +972,9 @@ jobs:
                   @JavascriptInterface
                   public void reconnectLocation(String json) {{ activity.startServiceTracking(); }}
                   @JavascriptInterface
-                  public void pollLocation(String json) {{ activity.pushCurrentStatusToWebView(false); }}
+                  public void pollLocation(String json) {{ activity.pushCurrentStatusToWebView(true); }}
                   @JavascriptInterface
-                  public void checkLocationService(String json) {{ activity.pushCurrentStatusToWebView(false); }}
+                  public void checkLocationService(String json) {{ activity.pushCurrentStatusToWebView(true); }}
                   @JavascriptInterface
                   public void enableLocationService(String json) {{
                       activity.runOnUiThread(() -> {{
