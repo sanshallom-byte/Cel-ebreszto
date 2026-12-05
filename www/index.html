@@ -1,4 +1,4 @@
-TYPE html>
+<!DOCTYPE html>
 <html lang="hu" dir="ltr">
 <head>
   <meta charset="UTF-8" />
@@ -587,26 +587,10 @@ TYPE html>
       border-radius: 10px;
       background: rgba(245, 158, 11, 0.16);
       border: 1.5px solid #f59e0b;
-      color: var(--text, #f8fafc);
-      font-size: 0.85rem;
+      color: #fde68a;
+      font-size: 0.84rem;
       font-weight: 700;
       line-height: 1.4;
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .sw-warn-box.visible { display: flex; }
-    .sw-click-here-btn {
-      align-self: flex-start;
-      padding: 8px 14px;
-      border-radius: 10px;
-      border: 2px solid #78350f;
-      background: #facc15;
-      color: #451a03;
-      font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 900;
-      cursor: pointer;
     }
     .sw-addon-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
     .sw-addon-btn {
@@ -824,7 +808,7 @@ TYPE html>
         <span id="sw-addon-step-4-text"></span>
         <span id="sw-addon-step-4-mark" class="sw-step-mark">○</span>
       </button>
-      <div id="sw-addon-warn-box" class="sw-warn-box"></div>
+      <div id="sw-addon-warn-box" class="sw-warn-box" style="display:none;"></div>
       <div class="sw-addon-actions">
         <button id="sw-addon-go-btn" class="sw-addon-btn primary" type="button"></button>
       </div>
@@ -870,7 +854,6 @@ TYPE html>
       const LANGUAGES = [
         { code: "hu", speech: "hu-HU", dir: "ltr", label: "Magyar" },
         { code: "en", speech: "en-US", dir: "ltr", label: "English" },
-        { code: "tl", speech: "fil-PH", dir: "ltr", label: "Filipino" },
         { code: "he", speech: "he-IL", dir: "rtl", label: "עברית" },
         { code: "ar", speech: "ar-SA", dir: "rtl", label: "العربية" },
         { code: "ru", speech: "ru-RU", dir: "ltr", label: "Русский" },
@@ -1015,61 +998,6 @@ TYPE html>
             train_whistle: "Train whistle", sonar_ping: "Sonar ping", fire_alarm: "Emergency alarm",
             bronze_gong: "Bronze gong", bugle_call: "Bugle call", church_bell: "Church bell",
             morse_sos: "Morse signal", digital_pulse: "Digital pulse"
-          }
-        },
-        tl: {
-          brandTitle: "StopWay",
-          promptTitle: "Saan ka pupunta?",
-          langMenuTitle: "Pumili ng wika",
-          startWatch: "Simulan ang pagsubaybay",
-          stopWatch: "Ihinto ang pagsubaybay",
-          previewSound: "Subukan ang tunog",
-          loudMode: "Lakasan ang tunog (may tugtog)",
-          pickAudio: "Mag-load ng sariling tunog",
-          noCustomAudio: "Walang custom na tunog (aktibo ang built-in na tunog).",
-          customAudioLoaded: "Custom na tunog: ",
-          choosePlace: "Pumili ng isa sa 10 destinasyon.",
-          tapToWatch: "I-tap ang lugar upang subaybayan o pindutin ang ✏️ upang i-edit.",
-          editModeOn: "Aktibo ang edit mode.",
-          noCoordsYet: "Wala pang nakatakdang lokasyon. I-tap upang pumili sa mapa o maghanap.",
-          watchingActive: "Aktibo ang pagsubaybay sa GPS.",
-          coordsReady: "Nakatakda ang destinasyon. Pindutin ang 'Simulan ang pagsubaybay'.",
-          beforeSuffix: "bago dumating",
-          fixedPlace: "Nakapirmi",
-          freePlace: "Pasadya",
-          setPlaceHint: "Itakda ang lokasyon",
-          coordsSet: "Nakatakda ang lokasyon",
-          themeDrawerTitle: "Hitsura",
-          pickWallpaper: "Mag-load ng wallpaper",
-          flipGlass: "Maliwanag / Madilim",
-          simPrefix: "Distansya sa pagsubok:",
-          triggerSim: "Subukan ang alarma",
-          adBanner: "Espasyo para sa ad",
-          editModalTitle: "I-edit ang destinasyon",
-          editNameLabel: "Pangalan ng lugar",
-          addressSearchLabel: "Maghanap ng address o lugar",
-          addressSearchPlaceholder: "Ilagay ang address...",
-          searchBtn: "Hanapin",
-          useCurrentGps: "Kasalukuyang GPS",
-          savePlace: "I-save / OK",
-          cancelEdit: "Kanselahin",
-          alarmPrefix: "ALARMA:",
-          dismissForever: "Patayin nang tuluyan",
-          snoozeMain: "SNOOZE (20 SEG)",
-          snoozeTap: "I-mute nang 20 seg",
-          snoozeLeft: "seg",
-          alarmFooter: "20 seg snooze • Tuluyang patayin sa itaas na sulok.",
-          voiceListening: "Nakikinig...",
-          voiceSelected: "Napili:",
-          voiceNotFound: "Hindi nakilala:",
-          voiceUnavailable: "Hindi available ang voice recognition.",
-          defaultPlaces: ["Bahay", "Trabaho", "Lugar 3", "Lugar 4", "Lugar 5", "Lugar 6", "Lugar 7", "Lugar 8", "Lugar 9", "Lugar 10"],
-          themes: { classic: "Klasiko", glass: "Salamin", cartoon: "Kartun", gothic: "Gotiko", renaissance: "Renaissance", punk: "Punk" },
-          sounds: {
-            roman_horn: "Tambuling pandigma ng Roma", clock_bell: "Kampana ng alarm clock", ship_horn: "Buzina ng barko",
-            train_whistle: "Sipol ng tren", sonar_ping: "Sonar", fire_alarm: "Alarma sa emerhensiya",
-            bronze_gong: "Gong na tanso", bugle_call: "Hudyat ng tambuli", church_bell: "Kampana ng simbahan",
-            morse_sos: "Senyas na Morse", digital_pulse: "Digital na pulso"
           }
         },
         he: {
@@ -3066,13 +2994,11 @@ TYPE html>
           ],
           checkTitle: "Indítás előtti beállítások",
           step1: "1. Kapcsold be a telefonon a helymeghatározást",
-          step1Waiting: "1. Kapcsold be a telefonon a helymeghatározást",
-          step1Warn: "A telefon helymeghatározása még nincs bekapcsolva. A beállításokban kapcsold be, majd térj vissza ide.",
+          step1Waiting: "1. Kapcsold be a telefonon a helymeghatározást (beállításoknál...)",
+          step1Warn: "Kérlek, kapcsold be a telefonodon a beállításoknál a helymeghatározást, hogy a követés működjön.",
           step2: "2. Engedélyezd a csatlakozást a helyadatokhoz",
           step3: "3. Engedélyezd, hogy a háttérben mindig csatlakozzon",
-          step4: "4. Engedélyezd, hogy üzeneteket és riasztásokat küldjön (és felülre ugorjon)",
-          step4Prompt: "Engedélyezzük az üzenetküldést, a riasztásokat és a felülre ugrást az engedélyeztető panelen.",
-          clickHereBtn: "Kattints ide",
+          step4: "4. Engedélyezd, hogy üzeneteket és riasztásokat küldjön",
           goBtn: "Figyelés indítása",
           bgTitle: "Biztos, hogy nem engedélyezed?",
           bgDesc: "Ha nem engedélyezed, hogy a háttérben mindig csatlakozzon a szolgáltatás, zárolt képernyő vagy más alkalmazás közben megszakadhat a követés.",
@@ -3100,13 +3026,11 @@ TYPE html>
           ],
           checkTitle: "Pre-start settings",
           step1: "1. Turn on location on your phone",
-          step1Waiting: "1. Turn on location on your phone",
-          step1Warn: "Location on your phone is not turned on yet. Enable it in settings, then return here.",
+          step1Waiting: "1. Turn on location on your phone (in settings...)",
+          step1Warn: "Please turn on location in your phone settings so tracking can work.",
           step2: "2. Allow connection to location data",
           step3: "3. Allow always connecting in the background",
-          step4: "4. Allow sending messages and alerts (and appearing on top)",
-          step4Prompt: "Allow sending messages, alerts, and appearing on top in the permission panel.",
-          clickHereBtn: "Click here",
+          step4: "4. Allow sending messages and alerts",
           goBtn: "Start watching",
           bgTitle: "Are you sure you don't allow it?",
           bgDesc: "If you do not allow the service to always connect in the background, tracking may stop when locked or using another app.",
@@ -3120,686 +3044,6 @@ TYPE html>
           goodbyeDesc: "If you no longer need location services, don't forget to turn them off.",
           reconnectingMsg: "Searching for GPS signal (90s reconnect active)...",
           nonstopActiveMsg: "Nonstop background location active."
-        },
-        tl: {
-          helpTitle: "Praktikal na Gabay",
-          helpDate: "Petsa: " + ADDON_DATE_EN,
-          helpItems: [
-            "📍 Mga destinasyon at lock: Itakda ang destinasyon sa pamamagitan ng eksaktong address o pag-tap sa mapa (may bahay at trabaho na agad, at puwedeng magdagdag), pagkatapos ay i-save. Ang mga nakatakdang address sa button ay mababago lamang sa pamamagitan ng pagpindot sa ✏️ icon sa mga setting; kung hindi, hindi ito mapapalitan.",
-            "🌐 Pagpili ng wika: Gamitin ang 🌐 icon anumang oras upang pumili ng gustong wika at i-save ito.",
-            "🎨 Mga estilo ng hitsura: Gamitin ang 🎨 icon upang pumili ng visual na tema.",
-            "🎤 Mga tunog ng alarma at custom audio: Itakda ang angkop na tunog ng alarma o mag-upload ng sariling audio file.",
-            "📏 Distansya ng alarma: Gamitin ang selector sa itaas upang itakda ang distansya: 300 m, 500 m, o hanggang 1 km sa lungsod, at 5 km sa tren, mahabang biyahe, o bus.",
-            "✅ Apat-na-linyang start panel: I-on ang lokasyon ng telepono kapag sinabi, habang ang ibang pahintulot ay hinihingi sa loob ng app."
-          ],
-          checkTitle: "Mga setting bago magsimula",
-          step1: "1. I-on ang lokasyon sa iyong telepono",
-          step1Waiting: "1. I-on ang lokasyon sa iyong telepono",
-          step1Warn: "Hindi pa naka-on ang lokasyon ng telepono. I-on ito sa mga setting at bumalik dito.",
-          step2: "2. Payagan ang koneksyon sa data ng lokasyon",
-          step3: "3. Payagan ang laging pagkonekta sa background",
-          step4: "4. Payagan ang pagpapadala ng mga mensahe at alarma (at paglitaw sa ibabaw)",
-          step4Prompt: "Payagan ang pagpapadala ng mensahe, alarma, at paglitaw sa ibabaw sa permission panel.",
-          clickHereBtn: "Mag-click dito",
-          goBtn: "Simulan ang pagsubaybay",
-          bgTitle: "Sigurado ka bang hindi mo papayagan?",
-          bgDesc: "Kung hindi mo papayagan na laging kumonekta sa background ang serbisyo, maaaring maputol ang pagsubaybay kapag naka-lock o gumagamit ng ibang app.",
-          bgBack: "Bumalik sa pahintulot",
-          bgConfirm: "Oo, sigurado ako",
-          idleTitle: "Walang galaw na 100 m sa loob ng 1 oras",
-          idleDesc: "Walang natukoy na galaw na hindi bababa sa 100 metro sa loob ng isang oras. Itutuloy ba ang biyahe o ihihinto?",
-          idleContinue: "Ituloy ang biyahe",
-          idleStop: "Ihinto ang biyahe",
-          goodbyeTitle: "Salamat sa pagsama sa amin sa biyahe",
-          goodbyeDesc: "Kung hindi na kailangan ang mga serbisyo ng lokasyon, huwag kalimutang i-off ang mga ito.",
-          reconnectingMsg: "Naghahanap ng GPS signal (aktibo ang 90 seg na muling pagkonekta)...",
-          nonstopActiveMsg: "Aktibo ang nonstop na lokasyon sa background."
-        },
-        he: {
-          helpTitle: "מדריך מעשי",
-          helpDate: "תאריך: " + ADDON_DATE_EN,
-          helpItems: [
-            "📍 יעדים והגנה: הגדר את היעד לפי כתובת מדויקת או בלחיצה על המפה (בית ועבודה זמינים כברירת מחדל ואפשר להוסיף עוד), ואז שמור. כתובות שכבר הוגדרו על הכפתורים ניתנות לשינוי רק דרך אייקון ✏️ בהגדרות.",
-            "🌐 בחירת שפה: השתמש באייקון 🌐 בכל עת לבחירת השפה ושמירתה.",
-            "🎨 סגנונות תצוגה: השתמש באייקון 🎨 לבחירת העיצוב הרצוי.",
-            "🎤 צלילי התראה ושמע מותאם: הגדר צליל התראה מתאים או העלה קובץ שמע משלך.",
-            "📏 מרחק התראה: השתמש בבורר העליון להגדרת מרחק ההתראה: 300 מ', 500 מ' או עד 1 ק\"מ בעיר, ו-5 ק\"מ מומלץ ברכבת, בנסיעה ארוכה או באוטובוס בין-עירוני.",
-            "✅ לוח הפעלה בן 4 שורות: הפעל את מיקום המכשיר לפי ההנחיה, בעוד שאר ההרשאות מתבצעות מתוך האפליקציה."
-          ],
-          checkTitle: "הגדרות לפני התחלה",
-          step1: "1. הפעל מיקום בטלפון",
-          step1Waiting: "1. הפעל מיקום בטלפון",
-          step1Warn: "המיקום בטלפון עדיין כבוי. הפעל אותו בהגדרות וחזור לכאן.",
-          step2: "2. אשר חיבור לנתוני מיקום",
-          step3: "3. אשר חיבור תמידי ברקע",
-          step4: "4. אשר שליחת הודעות והתראות (והצגה מעל אפליקציות)",
-          step4Prompt: "אשר שליחת הודעות, התראות והצגה מעל מסכים בחלונית ההרשאות.",
-          clickHereBtn: "לחץ כאן",
-          goBtn: "התחל מעקב",
-          bgTitle: "בטוח שאינך מאשר?",
-          bgDesc: "אם לא תאשר חיבור תמידי ברקע, המעקב עלול להיפסק במסך נעול או בעת שימוש באפליקציה אחרת.",
-          bgBack: "חזרה לאישור",
-          bgConfirm: "כן, בטוח",
-          idleTitle: "אין תזוזה של 100 מ' במשך שעה",
-          idleDesc: "לא זוהתה תזוזה של לפחות 100 מטרים במשך שעה. להמשיך את הנסיעה או לעצור?",
-          idleContinue: "המשך נסיעה",
-          idleStop: "עצור נסיעה",
-          goodbyeTitle: "תודה שנסעת איתנו",
-          goodbyeDesc: "אם אינך זקוק עוד לשירותי מיקום, אל תשכח לכבות אותם.",
-          reconnectingMsg: "מחפש אות GPS (חיבור מחדש כל 90 שנ׳ פעיל)...",
-          nonstopActiveMsg: "מיקום רציף ברקע פעיל."
-        },
-        ar: {
-          helpTitle: "دليل عملي",
-          helpDate: "التاريخ: " + ADDON_DATE_EN,
-          helpItems: [
-            "📍 الوجهات والحماية: حدد وجهتك بالعنوان الدقيق أو بالنقر على الخريطة (المنزل والعمل متاحان افتراضياً ويمكن إضافة المزيد)، ثم احفظها. العناوين المثبتة على الأزرار لا يمكن تعديلها إلا عبر أيقونة ✏️ في الإعدادات.",
-            "🌐 اختيار اللغة: استخدم أيقونة 🌐 في أي وقت لاختيار اللغة وحفظها.",
-            "🎨 أنماط المظهر: استخدم أيقونة 🎨 لاختيار النمط المرئي المناسب.",
-            "🎤 أصوات التنبيه وصوت مخصص: اضبط صوت التنبيه المناسب أو ارفع ملف صوت خاص بك.",
-            "📏 مسافة التنبيه: استخدم المحدد العلوي لضبط مسافة التنبيه: 300 م أو 500 م أو حتى 1 كم داخل المدينة، و5 كم للقطار أو الرحلات الطويلة أو الحافلات.",
-            "✅ لوحة بدء من 4 أسطر: شغّل موقع الهاتف عند الطلب، بينما تُمنح بقية الأذونات داخل التطبيق."
-          ],
-          checkTitle: "إعدادات ما قبل البدء",
-          step1: "1. شغّل الموقع على هاتفك",
-          step1Waiting: "1. شغّل الموقع على هاتفك",
-          step1Warn: "الموقع على هاتفك غير مشغّل بعد. فعّله من الإعدادات ثم عد إلى هنا.",
-          step2: "2. السماح بالاتصال ببيانات الموقع",
-          step3: "3. السماح بالاتصال الدائم في الخلفية",
-          step4: "4. السماح بإرسال الرسائل والتنبيهات (والظهور فوق التطبيقات)",
-          step4Prompt: "اسمح بإرسال الرسائل والتنبيهات والظهور فوق التطبيقات في لوحة الأذونات.",
-          clickHereBtn: "اضغط هنا",
-          goBtn: "بدء المتابعة",
-          bgTitle: "هل أنت متأكد من عدم السماح؟",
-          bgDesc: "إذا لم تسمح بالاتصال الدائم في الخلفية، قد يتوقف التتبع عند قفل الشاشة أو استخدام تطبيق آخر.",
-          bgBack: "العودة إلى السماح",
-          bgConfirm: "نعم، متأكد",
-          idleTitle: "لا توجد حركة 100 م لمدة ساعة",
-          idleDesc: "لم يتم رصد حركة لا تقل عن 100 متر لمدة ساعة. هل تريد متابعة الرحلة أم إيقافها؟",
-          idleContinue: "متابعة الرحلة",
-          idleStop: "إيقاف الرحلة",
-          goodbyeTitle: "شكراً لسفرك معنا",
-          goodbyeDesc: "إذا لم تعد بحاجة إلى خدمات الموقع، فلا تنسَ إيقاف تشغيلها.",
-          reconnectingMsg: "جارٍ البحث عن إشارة GPS (إعادة الاتصال كل 90 ث نشطة)...",
-          nonstopActiveMsg: "تتبع الموقع المستمر في الخلفية نشط."
-        },
-        ru: {
-          helpTitle: "Практическое руководство",
-          helpDate: "Дата: " + ADDON_DATE_EN,
-          helpItems: [
-            "📍 Пункты назначения и защита: укажите пункт по точному адресу или нажатием на карту (дом и работа доступны по умолчанию, можно добавить ещё) и сохраните. Закреплённые адреса можно менять только через ✏️ в настройках.",
-            "🌐 Выбор языка: используйте значок 🌐 в любое время для выбора и сохранения языка.",
-            "🎨 Стили оформления: используйте значок 🎨 для выбора темы.",
-            "🎤 Звуки будильника и свой звук: выберите подходящий сигнал или загрузите свой аудиофайл.",
-            "📏 Дистанция оповещения: выберите дистанцию вверху: 300 м, 500 м или до 1 км в городе, и 5 км на поезде, в длительной поездке или междугороднем автобусе.",
-            "✅ Панель запуска из 4 строк: включите геолокацию на телефоне по запросу, а остальные разрешения выдаются в приложении."
-          ],
-          checkTitle: "Настройки перед запуском",
-          step1: "1. Включите геолокацию на телефоне",
-          step1Waiting: "1. Включите геолокацию на телефоне",
-          step1Warn: "Геолокация на телефоне ещё не включена. Включите её в настройках и вернитесь сюда.",
-          step2: "2. Разрешить подключение к данным местоположения",
-          step3: "3. Разрешить постоянное подключение в фоне",
-          step4: "4. Разрешить отправку сообщений и сигналов (и показ поверх других окон)",
-          step4Prompt: "Разрешите отправку сообщений, уведомлений и показ поверх окон на панели разрешений.",
-          clickHereBtn: "Нажмите здесь",
-          goBtn: "Начать слежение",
-          bgTitle: "Вы уверены, что не разрешаете?",
-          bgDesc: "Если не разрешить постоянное подключение в фоне, слежение может прерываться при блокировке экрана или в другом приложении.",
-          bgBack: "Вернуться к разрешению",
-          bgConfirm: "Да, уверен",
-          idleTitle: "Нет движения на 100 м в течение 1 часа",
-          idleDesc: "За час не зафиксировано перемещения хотя бы на 100 метров. Продолжить поездку или остановить?",
-          idleContinue: "Продолжить поездку",
-          idleStop: "Остановить поездку",
-          goodbyeTitle: "Спасибо, что путешествовали с нами",
-          goodbyeDesc: "Если службы геолокации больше не нужны, не забудьте их выключить.",
-          reconnectingMsg: "Поиск сигнала GPS (повторное подключение каждые 90 с активно)...",
-          nonstopActiveMsg: "Непрерывное фоновое определение местоположения активно."
-        },
-        am: {
-          helpTitle: "ተግባራዊ መመሪያ",
-          helpDate: "ቀን: " + ADDON_DATE_EN,
-          helpItems: [
-            "📍 መድረሻዎች እና ጥበቃ: መድረሻዎን በትክክለኛ አድራሻ ወይም በካርታ ላይ በመንካት ያስገቡ (ቤት እና ሥራ በነባሪ አሉ፣ ተጨማሪም ማከል ይቻላል) እና ያስቀምጡ። በአዝራሮች ላይ የተቀመጡ አድራሻዎች በቅንብሮች ውስጥ ✏️ በመንካት ብቻ ይቀየራሉ።",
-            "🌐 የቋንቋ ምርጫ: ቋንቋ ለመምረጥ እና ለማስቀመጥ የ🌐 አዶን ይጠቀሙ።",
-            "🎨 የገጽታ ቅጦች: የሚስማማዎትን ገጽታ ለመምረጥ የ🎨 አዶን ይጠቀሙ።",
-            "🎤 የማንቂያ ድምፆች እና የራስ ድምፅ: ተስማሚ የማንቂያ ድምፅ ይምረጡ ወይም የራስዎን ድምፅ ይጫኑ።",
-            "📏 የማንቂያ ርቀት: በላይኛው መምረጫ ርቀቱን ያስተካክሉ: በከተማ 300 ሜ፣ 500 ሜ ወይም እስከ 1 ኪ.ሜ፣ በባቡር፣ በረጅም ጉዞ ወይም በአውቶቡስ 5 ኪ.ሜ ይመከራል።",
-            "✅ የ4-መስመር መጀመሪያ ፓነል: ሲጠየቁ የስልኩን ቦታ ያብሩ፣ ሌሎች ፈቃዶች በመተግበሪያው ውስጥ ይሰጣሉ።"
-          ],
-          checkTitle: "ከመጀመሩ በፊት ያሉ ቅንብሮች",
-          step1: "1. በስልክዎ ላይ ቦታን (Location) ያብሩ",
-          step1Waiting: "1. በስልክዎ ላይ ቦታን ያብሩ",
-          step1Warn: "በስልክዎ ላይ ቦታ ገና አልበራም። በቅንብሮች ያብሩ እና ወደዚህ ይመለሱ።",
-          step2: "2. ከቦታ መረጃ ጋር መገናኘትን ይፍቀዱ",
-          step3: "3. ከበስተጀርባ ሁልጊዜ መገናኘትን ይፍቀዱ",
-          step4: "4. መልዕክቶችን እና ማንቂያዎችን መላክ (እና ከላይ መውጣት) ይፍቀዱ",
-          step4Prompt: "መልዕክት መላክን፣ ማንቂያን እና ከላይ መውጣትን በፈቃድ ፓነሉ ይፍቀዱ።",
-          clickHereBtn: "እዚህ ይጫኑ",
-          goBtn: "ክትትል ጀምር",
-          bgTitle: "እርግጠኛ ነዎት አይፈቅዱም?",
-          bgDesc: "ከበስተጀርባ ሁልጊዜ መገናኘትን ካልፈቀዱ፣ ስክሪን ሲቆለፍ ወይም ሌላ መተግበሪያ ሲጠቀሙ ክትትል ሊቋረጥ ይችላል።",
-          bgBack: "ወደ ፈቃድ ይመለሱ",
-          bgConfirm: "አዎ፣ እርግጠኛ ነኝ",
-          idleTitle: "ለ1 ሰዓት የ100 ሜትር እንቅስቃሴ የለም",
-          idleDesc: "ለአንድ ሰዓት ቢያንስ 100 ሜትር እንቅስቃሴ አልተገኘም። ጉዞውን ይቀጥላሉ ወይም ያቁሙ?",
-          idleContinue: "ጉዞ ይቀጥሉ",
-          idleStop: "ጉዞ ያቁሙ",
-          goodbyeTitle: "ከእኛ ጋር ስለተጓዙ እናመሰግናለን",
-          goodbyeDesc: "የቦታ አገልግሎቶች ከአሁን በኋላ የማያስፈልጉ ከሆነ ማጥፋትዎን አይርሱ።",
-          reconnectingMsg: "የGPS ምልክት በመፈለግ ላይ (የ90 ሰከንድ ዳግም ግንኙነት ንቁ ነው)...",
-          nonstopActiveMsg: "የማያቋርጥ የጀርባ ቦታ ክትትል ንቁ ነው።"
-        },
-        ti: {
-          helpTitle: "ግብራዊ መምርሒ",
-          helpDate: "ዕለት: " + ADDON_DATE_EN,
-          helpItems: [
-            "📍 መዓርፎታትን ሓለዋን: መዓርፎኹም ብልክዕ ኣድራሻ ወይ ኣብ ካርታ ብምጥዋቕ ኣእትዉ (ገዛን ስራሕን ብቀጥታ ኣለዉ፣ ተወሰኽቲ እውን ይውሰኹ)፣ ደሓር ዓቅቡ። ኣብ ኣዝራር ዝተቐመጡ ኣድራሻታት ብ ✏️ ኣብ ቅጥዕታት ጥራይ ይቕየሩ።",
-            "🌐 ምርጫ ቋንቋ: ቋንቋ ንምምራጽን ንምዕቃብን 🌐 ኣይኮን ተጠቐሙ።",
-            "🎨 ቅርጽታት ትርኢት: ዝደለኹሞ ትርኢት ንምምራጽ 🎨 ኣይኮን ተጠቐሙ።",
-            "🎤 ድምጽታት መጠንቀቒን ናይ ባዕልኻ ድምጽን: ዝሰማማዕ ድምጺ መጠንቀቒ ምረጹ ወይ ናይ ባዕልኹም ድምጺ ጽዓኑ።",
-            "📏 ርሕቀት መጠንቀቒ: ኣብ ላዕለዋይ መምረጺ ርሕቀት መጠንቀቒ ኣቐምጡ: ኣብ ከተማ 300 ሜ፣ 500 ሜ ወይ ክሳብ 1 ኪ.ሜ፣ ኣብ ባቡር፣ ነዊሕ ጉዕዞ ወይ ኣውቶቡስ 5 ኪ.ሜ ይምከር።",
-            "✅ ናይ 4-መስመር መጀመሪ ፓነል: ክትሕተቱ ከለኹም ቦታ ተሌፎን ኣብርሁ፣ ካልኦት ፍቓዳት ኣብ ውሽጢ ኣፕ ይውሃቡ።"
-          ],
-          checkTitle: "ቅድሚ ምጅማር ዝግበሩ ቅጥዕታት",
-          step1: "1. ኣብ ተሌፎንኩም ቦታ (Location) ኣብርሁ",
-          step1Waiting: "1. ኣብ ተሌፎንኩም ቦታ ኣብርሁ",
-          step1Warn: "ኣብ ተሌፎንኩም ቦታ ገና ኣይተወልዐን። ኣብ ቅጥዕታት ኣብርሁ እሞ ናብዚ ተመለሱ።",
-          step2: "2. ምስ ሓበሬታ ቦታ ምትእስሳር ፍቐድ",
-          step3: "3. ካብ ድሕሪት ወትሩ ምትእስሳር ፍቐድ",
-          step4: "4. መልእኽትታትን መጠንቀቕታታትን ምስዳድ (ንላዕሊ ምውጻእን) ፍቐድ",
-          step4Prompt: "መልእኽቲ ምስዳድ፣ መጠንቀቕታን ንላዕሊ ምውጻእን ኣብ ፓነል ፍቓድ ፍቐዱ።",
-          clickHereBtn: "ኣብዚ ጠውቕ",
-          goBtn: "ክትትል ጀምር",
-          bgTitle: "ርግጸኛ ዲኹም ኣይትፈቕዱን?",
-          bgDesc: "ካብ ድሕሪት ወትሩ ምትእስሳር እንተ ዘይፈቒድኩም፣ ስክሪን ክዕጾ ወይ ካልእ ኣፕ ክጥቀሙ ከለኹም ክትትል ክቋረጽ ይኽእል እዩ።",
-          bgBack: "ናብ ፍቓድ ተመለስ",
-          bgConfirm: "እወ፣ ርግጸኛ እየ",
-          idleTitle: "ን1 ሰዓት ናይ 100 ሜትሮ ምንቅስቓስ የለን",
-          idleDesc: "ንሓደ ሰዓት እንተ ወሓደ 100 ሜትሮ ምንቅስቓስ ኣይተረኽበን። ጉዕዞ ክቕጽል ድዩ ወይ ደው ክብል?",
-          idleContinue: "ጉዕዞ ቀጽል",
-          idleStop: "ጉዕዞ ደው ኣብል",
-          goodbyeTitle: "ምሳና ስለዝተጓዓዝኩም ነመስግን",
-          goodbyeDesc: "ኣገልግሎታት ቦታ ድሕሪ ሕጂ እንተ ዘየድልዩኹም፣ ምጥፋኦም ኣይትረስዑ።",
-          reconnectingMsg: "ምልክት GPS ይደሊ ኣሎ (ናይ 90 ካልኢት ዳግመ-ምትእስሳር ንጡፍ እዩ)...",
-          nonstopActiveMsg: "ዘየቋርጽ ድሕረ-ባይታ ክትትል ቦታ ንጡፍ እዩ።"
-        },
-        vi: {
-          helpTitle: "Hướng dẫn thực tế",
-          helpDate: "Ngày: " + ADDON_DATE_EN,
-          helpItems: [
-            "📍 Điểm đến & bảo vệ: Đặt điểm đến theo địa chỉ chính xác hoặc chạm trên bản đồ (nhà và nơi làm việc có sẵn, có thể thêm mới) rồi lưu. Địa chỉ đã cố định trên nút chỉ sửa được qua ✏️ trong cài đặt.",
-            "🌐 Chọn ngôn ngữ: Dùng biểu tượng 🌐 bất kỳ lúc nào để chọn và lưu ngôn ngữ.",
-            "🎨 Giao diện: Dùng biểu tượng 🎨 để chọn chủ đề phù hợp.",
-            "🎤 Âm báo & âm thanh riêng: Chọn chuông báo phù hợp hoặc tải tệp âm thanh của bạn.",
-            "📏 Khoảng cách báo: Chọn khoảng cách ở trên cùng: 300 m, 500 m hoặc đến 1 km trong thành phố, và 5 km khi đi tàu, đường dài hoặc xe khách.",
-            "✅ Bảng khởi động 4 dòng: Bật vị trí trên điện thoại khi được nhắc, các quyền khác cấp ngay trong ứng dụng."
-          ],
-          checkTitle: "Cài đặt trước khi bắt đầu",
-          step1: "1. Bật vị trí trên điện thoại",
-          step1Waiting: "1. Bật vị trí trên điện thoại",
-          step1Warn: "Vị trí trên điện thoại chưa được bật. Hãy bật trong cài đặt rồi quay lại đây.",
-          step2: "2. Cho phép kết nối với dữ liệu vị trí",
-          step3: "3. Cho phép luôn kết nối trong nền",
-          step4: "4. Cho phép gửi tin nhắn và cảnh báo (và nổi lên trên)",
-          step4Prompt: "Cho phép gửi tin nhắn, cảnh báo và nổi lên trên trong bảng cấp quyền.",
-          clickHereBtn: "Nhấp vào đây",
-          goBtn: "Bắt đầu theo dõi",
-          bgTitle: "Bạn có chắc không cho phép?",
-          bgDesc: "Nếu không cho phép luôn kết nối trong nền, việc theo dõi có thể dừng khi khóa màn hình hoặc dùng ứng dụng khác.",
-          bgBack: "Quay lại cấp quyền",
-          bgConfirm: "Vâng, tôi chắc chắn",
-          idleTitle: "Không di chuyển 100 m trong 1 giờ",
-          idleDesc: "Không phát hiện di chuyển ít nhất 100 mét trong một giờ. Tiếp tục chuyến đi hay dừng lại?",
-          idleContinue: "Tiếp tục chuyến đi",
-          idleStop: "Dừng chuyến đi",
-          goodbyeTitle: "Cảm ơn bạn đã đồng hành cùng chúng tôi",
-          goodbyeDesc: "Nếu không còn cần dịch vụ vị trí, hãy nhớ tắt đi nhé.",
-          reconnectingMsg: "Đang tìm tín hiệu GPS (kết nối lại mỗi 90 giây đang bật)...",
-          nonstopActiveMsg: "Định vị nền liên tục đang hoạt động."
-        },
-        fr: {
-          helpTitle: "Guide pratique",
-          helpDate: "Date : " + ADDON_DATE_EN,
-          helpItems: [
-            "📍 Destinations & protection : Définissez la destination par adresse exacte ou sur la carte (maison et travail inclus, d'autres possibles) et enregistrez. Les adresses fixées ne se modifient que via ✏️ dans les paramètres.",
-            "🌐 Choix de la langue : Utilisez l'icône 🌐 à tout moment pour choisir et enregistrer la langue.",
-            "🎨 Styles visuels : Utilisez l'icône 🎨 pour choisir le thème souhaité.",
-            "🎤 Sons d'alarme & audio perso : Choisissez une sonnerie ou chargez votre propre fichier audio.",
-            "📏 Distance d'alerte : Réglez la distance en haut : 300 m, 500 m ou jusqu'à 1 km en ville, et 5 km conseillé en train, long trajet ou car.",
-            "✅ Panneau de démarrage à 4 lignes : Activez la localisation du téléphone si demandé, les autres autorisations se font dans l'application."
-          ],
-          checkTitle: "Paramètres avant démarrage",
-          step1: "1. Activez la localisation sur votre téléphone",
-          step1Waiting: "1. Activez la localisation sur votre téléphone",
-          step1Warn: "La localisation du téléphone n'est pas encore activée. Activez-la dans les paramètres puis revenez ici.",
-          step2: "2. Autoriser la connexion aux données de localisation",
-          step3: "3. Autoriser la connexion permanente en arrière-plan",
-          step4: "4. Autoriser l'envoi de messages et d'alertes (et l'affichage au premier plan)",
-          step4Prompt: "Autorisez l'envoi de messages, d'alertes et l'affichage au premier plan dans le panneau d'autorisation.",
-          clickHereBtn: "Cliquez ici",
-          goBtn: "Démarrer le suivi",
-          bgTitle: "Voulez-vous vraiment refuser ?",
-          bgDesc: "Sans connexion permanente en arrière-plan, le suivi peut s'interrompre écran verrouillé ou dans une autre application.",
-          bgBack: "Retour à l'autorisation",
-          bgConfirm: "Oui, certain",
-          idleTitle: "Aucun déplacement de 100 m pendant 1 heure",
-          idleDesc: "Aucun déplacement d'au moins 100 mètres détecté depuis une heure. Continuer ou arrêter le trajet ?",
-          idleContinue: "Continuer le trajet",
-          idleStop: "Arrêter le trajet",
-          goodbyeTitle: "Merci d'avoir voyagé avec nous",
-          goodbyeDesc: "Si vous n'avez plus besoin des services de localisation, n'oubliez pas de les désactiver.",
-          reconnectingMsg: "Recherche du signal GPS (reconnexion toutes les 90 s active)...",
-          nonstopActiveMsg: "Localisation continue en arrière-plan active."
-        },
-        es: {
-          helpTitle: "Guía práctica",
-          helpDate: "Fecha: " + ADDON_DATE_EN,
-          helpItems: [
-            "📍 Destinos y protección: Define el destino por dirección exacta o en el mapa (casa y trabajo disponibles, y puedes añadir más) y guárdalo. Las direcciones fijadas solo se cambian con ✏️ en ajustes.",
-            "🌐 Selección de idioma: Usa el ícono 🌐 en cualquier momento para elegir y guardar el idioma.",
-            "🎨 Estilos visuales: Usa el ícono 🎨 para elegir el tema visual.",
-            "🎤 Sonidos de alarma y audio propio: Elige un tono o sube tu propio archivo de audio.",
-            "📏 Distancia de alerta: Ajusta la distancia arriba: 300 m, 500 m o hasta 1 km en ciudad, y 5 km recomendado en tren, viaje largo o autobús.",
-            "✅ Panel de inicio de 4 líneas: Activa la ubicación del teléfono cuando se pida; los demás permisos se gestionan en la app."
-          ],
-          checkTitle: "Ajustes previos al inicio",
-          step1: "1. Activa la ubicación en tu teléfono",
-          step1Waiting: "1. Activa la ubicación en tu teléfono",
-          step1Warn: "La ubicación del teléfono aún no está activada. Actívala en ajustes y vuelve aquí.",
-          step2: "2. Permitir conexión a datos de ubicación",
-          step3: "3. Permitir conectarse siempre en segundo plano",
-          step4: "4. Permitir enviar mensajes y alertas (y mostrarse encima)",
-          step4Prompt: "Permite enviar mensajes, alertas y mostrarse encima en el panel de permisos.",
-          clickHereBtn: "Haz clic aquí",
-          goBtn: "Iniciar seguimiento",
-          bgTitle: "¿Seguro que no lo permites?",
-          bgDesc: "Si no permites conectarse siempre en segundo plano, el seguimiento puede detenerse con pantalla bloqueada o en otra app.",
-          bgBack: "Volver al permiso",
-          bgConfirm: "Sí, seguro",
-          idleTitle: "Sin movimiento de 100 m durante 1 hora",
-          idleDesc: "No se ha detectado un movimiento de al menos 100 metros durante una hora. ¿Continuar o detener el viaje?",
-          idleContinue: "Continuar viaje",
-          idleStop: "Detener viaje",
-          goodbyeTitle: "Gracias por viajar con nosotros",
-          goodbyeDesc: "Si ya no necesitas los servicios de ubicación, no olvides apagarlos.",
-          reconnectingMsg: "Buscando señal GPS (reconexión cada 90 s activa)...",
-          nonstopActiveMsg: "Ubicación continua en segundo plano activa."
-        },
-        de: {
-          helpTitle: "Praktische Hilfe",
-          helpDate: "Datum: " + ADDON_DATE_EN,
-          helpItems: [
-            "📍 Ziele & Schutz: Ziel per Adresse oder Kartenklick festlegen (Zuhause und Arbeit sind vorinstalliert, weitere möglich) und speichern. Festgelegte Ziele lassen sich nur über ✏️ in den Einstellungen ändern.",
-            "🌐 Sprachauswahl: Über 🌐 jederzeit Sprache wählen und speichern.",
-            "🎨 Designstile: Über 🎨 das passende Erscheinungsbild wählen.",
-            "🎤 Alarmtöne & eigener Ton: Weckton wählen oder eigene Audiodatei laden.",
-            "📏 Alarmdistanz: Oben Distanz einstellen: 300 m, 500 m oder bis 1 km in der Stadt, 5 km empfohlen bei Zug, längerer Fahrt oder Fernbus.",
-            "✅ 4-Zeilen-Startpanel: Standort am Gerät bei Aufforderung einschalten, weitere Berechtigungen erfolgen in der App."
-          ],
-          checkTitle: "Einstellungen vor dem Start",
-          step1: "1. Standort auf dem Telefon einschalten",
-          step1Waiting: "1. Standort auf dem Telefon einschalten",
-          step1Warn: "Der Standort am Telefon ist noch nicht eingeschaltet. In den Einstellungen aktivieren und zurückkehren.",
-          step2: "2. Verbindung zu Standortdaten erlauben",
-          step3: "3. Immer im Hintergrund verbinden erlauben",
-          step4: "4. Senden von Nachrichten und Warnungen erlauben (und oben einblenden)",
-          step4Prompt: "Erlaube das Senden von Nachrichten, Warnungen und das Einblenden oben im Berechtigungsfeld.",
-          clickHereBtn: "Hier klicken",
-          goBtn: "Überwachung starten",
-          bgTitle: "Wirklich nicht erlauben?",
-          bgDesc: "Ohne dauerhafte Verbindung im Hintergrund kann die Verfolgung bei Sperrbildschirm oder in anderen Apps abbrechen.",
-          bgBack: "Zurück zur Freigabe",
-          bgConfirm: "Ja, sicher",
-          idleTitle: "1 Stunde keine 100 m Bewegung",
-          idleDesc: "Seit einer Stunde wurde keine Bewegung von mindestens 100 Metern erkannt. Fahrt fortsetzen oder beenden?",
-          idleContinue: "Fahrt fortsetzen",
-          idleStop: "Fahrt beenden",
-          goodbyeTitle: "Vielen Dank für Ihre Reise mit uns",
-          goodbyeDesc: "Wenn Standortdienste nicht mehr benötigt werden, bitte nicht vergessen, sie auszuschalten.",
-          reconnectingMsg: "Suche GPS-Signal (Neuverbindung alle 90 s aktiv)...",
-          nonstopActiveMsg: "Dauerhafte Hintergrundortung aktiv."
-        },
-        zh: {
-          helpTitle: "实用指南",
-          helpDate: "日期：" + ADDON_DATE_EN,
-          helpItems: [
-            "📍 目的地与保护：通过精确地址或点击地图设置目的地（默认提供家和公司，可添加更多）并保存。已固定在按钮上的地址仅可通过设置中的 ✏️ 修改。",
-            "🌐 语言选择：随时使用 🌐 图标选择并保存语言。",
-            "🎨 外观主题：使用 🎨 图标选择喜欢的主题。",
-            "🎤 闹钟铃声与自定义音频：选择闹钟铃声或上传自己的音频文件。",
-            "📏 提醒距离：在顶部选择提醒距离：市内 300 m、500 m 或最多 1 km；火车、长途或长途巴士建议 5 km。",
-            "✅ 四行启动面板：按提示开启手机定位，其余权限在应用内完成。"
-          ],
-          checkTitle: "启动前设置",
-          step1: "1. 开启手机上的定位服务",
-          step1Waiting: "1. 开启手机上的定位服务",
-          step1Warn: "手机定位尚未开启。请在设置中开启后再返回此处。",
-          step2: "2. 允许连接位置数据",
-          step3: "3. 允许在后台始终连接",
-          step4: "4. 允许发送消息和提醒（并悬浮显示）",
-          step4Prompt: "请在权限面板中允许发送消息、提醒以及悬浮显示。",
-          clickHereBtn: "点击这里",
-          goBtn: "开始监控",
-          bgTitle: "确定不允许吗？",
-          bgDesc: "如果不允许在后台始终连接，锁屏或使用其他应用时监控可能会中断。",
-          bgBack: "返回授权",
-          bgConfirm: "是的，确定",
-          idleTitle: "1 小时内移动不足 100 米",
-          idleDesc: "一小时内未检测到至少 100 米的移动。继续行程还是结束？",
-          idleContinue: "继续行程",
-          idleStop: "结束行程",
-          goodbyeTitle: "感谢与我们同行",
-          goodbyeDesc: "如果不再需要定位服务，请别忘了将其关闭。",
-          reconnectingMsg: "正在搜索 GPS 信号（每 90 秒重连已开启）...",
-          nonstopActiveMsg: "持续后台定位已开启。"
-        },
-        ja: {
-          helpTitle: "実践ガイド",
-          helpDate: "日付：" + ADDON_DATE_EN,
-          helpItems: [
-            "📍 目的地と保護：正確な住所またはマップタップで目的地を設定（自宅・職場は初期搭載、追加も可能）して保存します。ボタンに固定された住所は設定の ✏️ からのみ変更できます。",
-            "🌐 言語選択：🌐 アイコンからいつでも言語を選択して保存できます。",
-            "🎨 テーマ：🎨 アイコンから好みのデザインを選べます。",
-            "🎤 アラーム音とカスタム音声：アラーム音の設定や音声ファイルの読み込みができます。",
-            "📏 通知距離：上部で距離を設定します。市内は 300 m、500 m、最大 1 km、電車・長距離・高速バスは 5 km がおすすめです。",
-            "✅ 4行の開始パネル：案内に従って端末の位置情報をオンにし、その他の許可はアプリ内で行います。"
-          ],
-          checkTitle: "開始前の設定",
-          step1: "1. 端末の位置情報をオンにする",
-          step1Waiting: "1. 端末の位置情報をオンにする",
-          step1Warn: "端末の位置情報がまだオンになっていません。設定でオンにして戻ってください。",
-          step2: "2. 位置情報データへの接続を許可する",
-          step3: "3. バックグラウンドでの常時接続を許可する",
-          step4: "4. メッセージとアラームの送信（および前面表示）を許可する",
-          step4Prompt: "許可パネルでメッセージ送信、アラーム、前面表示を許可してください。",
-          clickHereBtn: "ここをクリック",
-          goBtn: "監視を開始",
-          bgTitle: "本当に許可しませんか？",
-          bgDesc: "バックグラウンドでの常時接続を許可しない場合、画面ロック中や他アプリ使用中に追跡が途切れることがあります。",
-          bgBack: "許可に戻る",
-          bgConfirm: "はい、停止します",
-          idleTitle: "1時間 100 m 以上の移動なし",
-          idleDesc: "1時間、100メートル以上の移動が検出されていません。移動を続けますか、終了しますか？",
-          idleContinue: "移動を続ける",
-          idleStop: "移動を終了する",
-          goodbyeTitle: "ご利用ありがとうございました",
-          goodbyeDesc: "位置情報サービスが不要になったら、オフにするのをお忘れなく。",
-          reconnectingMsg: "GPS信号を検索中（90秒ごとの再接続が有効）...",
-          nonstopActiveMsg: "バックグラウンド連続測位が有効です。"
-        },
-        ko: {
-          helpTitle: "실용 가이드",
-          helpDate: "날짜: " + ADDON_DATE_EN,
-          helpItems: [
-            "📍 목적지 및 보호: 정확한 주소나 지도 탭으로 목적지를 설정하고 저장하세요(집·직장 기본 제공, 추가 가능). 고정된 주소는 설정의 ✏️를 통해서만 수정할 수 있습니다.",
-            "🌐 언어 선택: 🌐 아이콘으로 언제든 언어를 선택하고 저장할 수 있습니다.",
-            "🎨 테마: 🎨 아이콘으로 원하는 화면 스타일을 선택하세요.",
-            "🎤 알람 소리 및 사용자 오디오: 알람 소리를 선택하거나 오디오 파일을 불러올 수 있습니다.",
-            "📏 알림 거리: 상단에서 거리를 설정하세요. 도심은 300 m, 500 m 또는 최대 1 km, 기차·장거리·시외버스는 5 km를 권장합니다.",
-            "✅ 4줄 시작 패널: 안내에 따라 기기 위치를 켜고, 나머지 권한은 앱 내에서 진행합니다."
-          ],
-          checkTitle: "시작 전 설정",
-          step1: "1. 휴대폰에서 위치 켜기",
-          step1Waiting: "1. 휴대폰에서 위치 켜기",
-          step1Warn: "휴대폰 위치가 아직 켜지지 않았습니다. 설정에서 켠 뒤 돌아오세요.",
-          step2: "2. 위치 데이터 연결 허용",
-          step3: "3. 백그라운드에서 항상 연결 허용",
-          step4: "4. 메시지 및 알림 전송 허용(및 다른 앱 위 표시)",
-          step4Prompt: "권한 패널에서 메시지 전송, 알림 및 다른 앱 위 표시를 허용하세요.",
-          clickHereBtn: "여기를 클릭하세요",
-          goBtn: "감시 시작",
-          bgTitle: "정말 허용하지 않으시겠습니까?",
-          bgDesc: "백그라운드 상시 연결을 허용하지 않으면 화면 잠금이나 다른 앱 사용 중 감시가 중단될 수 있습니다.",
-          bgBack: "허용으로 돌아가기",
-          bgConfirm: "네, 확실합니다",
-          idleTitle: "1시간 동안 100 m 이동 없음",
-          idleDesc: "한 시간 동안 100미터 이상 이동이 감지되지 않았습니다. 이동을 계속하시겠습니까, 중단하시겠습니까?",
-          idleContinue: "이동 계속",
-          idleStop: "이동 중단",
-          goodbyeTitle: "함께해 주셔서 감사합니다",
-          goodbyeDesc: "위치 서비스가 더 이상 필요하지 않다면 끄는 것을 잊지 마세요.",
-          reconnectingMsg: "GPS 신호 검색 중 (90초 재연결 활성)...",
-          nonstopActiveMsg: "백그라운드 연속 위치 감시 활성."
-        },
-        it: {
-          helpTitle: "Guida pratica",
-          helpDate: "Data: " + ADDON_DATE_EN,
-          helpItems: [
-            "📍 Destinazioni e protezione: imposta la destinazione tramite indirizzo o mappa (casa e lavoro inclusi, altri aggiungibili) e salva. Gli indirizzi fissati si modificano solo con ✏️ nelle impostazioni.",
-            "🌐 Scelta lingua: usa l'icona 🌐 in qualsiasi momento per scegliere e salvare la lingua.",
-            "🎨 Stili visivi: usa l'icona 🎨 per scegliere il tema.",
-            "🎤 Suoni sveglia e audio personalizzato: scegli una sveglia o carica il tuo file audio.",
-            "📏 Distanza avviso: imposta la distanza in alto: 300 m, 500 m o fino a 1 km in città, 5 km consigliati in treno, viaggi lunghi o pullman.",
-            "✅ Pannello avvio a 4 righe: attiva la posizione del telefono quando richiesto, gli altri permessi si danno nell'app."
-          ],
-          checkTitle: "Impostazioni prima dell'avvio",
-          step1: "1. Attiva la posizione sul telefono",
-          step1Waiting: "1. Attiva la posizione sul telefono",
-          step1Warn: "La posizione sul telefono non è ancora attiva. Attivala nelle impostazioni e torna qui.",
-          step2: "2. Consenti connessione ai dati di posizione",
-          step3: "3. Consenti connessione sempre in background",
-          step4: "4. Consenti invio di messaggi e avvisi (e visualizzazione in primo piano)",
-          step4Prompt: "Consenti l'invio di messaggi, avvisi e la visualizzazione sopra altre app nel pannello permessi.",
-          clickHereBtn: "Clicca qui",
-          goBtn: "Avvia controllo",
-          bgTitle: "Sei sicuro di non consentire?",
-          bgDesc: "Senza connessione sempre attiva in background, il controllo può interrompersi a schermo bloccato o in altre app.",
-          bgBack: "Torna al consenso",
-          bgConfirm: "Sì, sicuro",
-          idleTitle: "Nessuno spostamento di 100 m per 1 ora",
-          idleDesc: "Nessuno spostamento di almeno 100 metri rilevato per un'ora. Continuare o fermare il viaggio?",
-          idleContinue: "Continua viaggio",
-          idleStop: "Ferma viaggio",
-          goodbyeTitle: "Grazie per aver viaggiato con noi",
-          goodbyeDesc: "Se non ti servono più i servizi di posizione, ricorda di disattivarli.",
-          reconnectingMsg: "Ricerca segnale GPS (riconnessione ogni 90 s attiva)...",
-          nonstopActiveMsg: "Posizione continua in background attiva."
-        },
-        pt: {
-          helpTitle: "Guia prático",
-          helpDate: "Data: " + ADDON_DATE_EN,
-          helpItems: [
-            "📍 Destinos e proteção: defina o destino por endereço ou no mapa (casa e trabalho disponíveis, pode adicionar mais) e guarde. Endereços fixos só se alteram com ✏️ nas definições.",
-            "🌐 Seleção de idioma: use o ícone 🌐 a qualquer momento para escolher e guardar o idioma.",
-            "🎨 Estilos visuais: use o ícone 🎨 para escolher o tema.",
-            "🎤 Sons de alarme e áudio próprio: escolha um som ou carregue o seu ficheiro de áudio.",
-            "📏 Distância de alerta: ajuste em cima: 300 m, 500 m ou até 1 km na cidade, e 5 km recomendado em comboio, viagem longa ou autocarro.",
-            "✅ Painel inicial de 4 linhas: ative a localização do telemóvel quando pedido; as restantes permissões são feitas na app."
-          ],
-          checkTitle: "Definições antes de iniciar",
-          step1: "1. Ative a localização no telemóvel",
-          step1Waiting: "1. Ative a localização no telemóvel",
-          step1Warn: "A localização do telemóvel ainda não está ativa. Ative nas definições e volte aqui.",
-          step2: "2. Permitir ligação aos dados de localização",
-          step3: "3. Permitir ligação sempre em segundo plano",
-          step4: "4. Permitir enviar mensagens e alertas (e sobrepor a outras apps)",
-          step4Prompt: "Permita enviar mensagens, alertas e sobrepor a outras apps no painel de permissões.",
-          clickHereBtn: "Clique aqui",
-          goBtn: "Iniciar vigilância",
-          bgTitle: "Tem a certeza de que não permite?",
-          bgDesc: "Sem ligação sempre ativa em segundo plano, a vigilância pode parar com o ecrã bloqueado ou noutra app.",
-          bgBack: "Voltar à permissão",
-          bgConfirm: "Sim, tenho certeza",
-          idleTitle: "Sem movimento de 100 m durante 1 hora",
-          idleDesc: "Não foi detetado movimento de pelo menos 100 metros durante uma hora. Continuar ou parar a viagem?",
-          idleContinue: "Continuar viagem",
-          idleStop: "Parar viagem",
-          goodbyeTitle: "Obrigado por viajar connosco",
-          goodbyeDesc: "Se já não precisar dos serviços de localização, não se esqueça de os desligar.",
-          reconnectingMsg: "A procurar sinal GPS (ligação novamente a cada 90 s ativa)...",
-          nonstopActiveMsg: "Localização contínua em segundo plano ativa."
-        },
-        uk: {
-          helpTitle: "Практичний посібник",
-          helpDate: "Дата: " + ADDON_DATE_EN,
-          helpItems: [
-            "📍 Пункти призначення та захист: вкажіть місце за точною адресою або натисканням на карту (дім і робота доступні, можна додати ще) та збережіть. Закріплені адреси змінюються лише через ✏️ у налаштуваннях.",
-            "🌐 Вибір мови: використовуйте значок 🌐 будь-коли для вибору та збереження мови.",
-            "🎨 Стилі оформлення: використовуйте значок 🎨 для вибору теми.",
-            "🎤 Звуки будильника та свій звук: виберіть сигнал або завантажте свій аудіофайл.",
-            "📏 Дистанція сповіщення: оберіть вгорі: 300 м, 500 м або до 1 км у місті, і 5 км рекомендовано в поїзді, далекій поїздці чи автобусі.",
-            "✅ Панель запуску з 4 рядків: увімкніть геолокацію на телефоні за запитом, інші дозволи надаються в додатку."
-          ],
-          checkTitle: "Налаштування перед запуском",
-          step1: "1. Увімкніть геолокацію на телефоні",
-          step1Waiting: "1. Увімкніть геолокацію на телефоні",
-          step1Warn: "Геолокацію на телефоні ще не увімкнено. Увімкніть у налаштуваннях і поверніться сюди.",
-          step2: "2. Дозволити підключення до даних місцезнаходження",
-          step3: "3. Дозволити постійне підключення у фоні",
-          step4: "4. Дозволити надсилання повідомлень і сигналів (та показ поверх вікон)",
-          step4Prompt: "Дозвольте надсилання повідомлень, сигналів і показ поверх вікон на панелі дозволів.",
-          clickHereBtn: "Натисніть тут",
-          goBtn: "Почати стеження",
-          bgTitle: "Ви впевнені, що не дозволяєте?",
-          bgDesc: "Якщо не дозволити постійне підключення у фоні, стеження може перерватися на заблокованому екрані або в іншому додатку.",
-          bgBack: "Повернутися до дозволу",
-          bgConfirm: "Так, впевнений",
-          idleTitle: "Немає руху на 100 м протягом 1 години",
-          idleDesc: "Протягом години не зафіксовано переміщення хоча б на 100 метрів. Продовжити поїздку чи зупинити?",
-          idleContinue: "Продовжити поїздку",
-          idleStop: "Зупинити поїздку",
-          goodbyeTitle: "Дякуємо, що подорожували з нами",
-          goodbyeDesc: "Якщо служби геолокації більше не потрібні, не забудьте їх вимкнути.",
-          reconnectingMsg: "Пошук сигналу GPS (повторне підключення кожні 90 с активне)...",
-          nonstopActiveMsg: "Безперервне фонове визначення місцезнаходження активне."
-        },
-        pl: {
-          helpTitle: "Praktyczny poradnik",
-          helpDate: "Data: " + ADDON_DATE_EN,
-          helpItems: [
-            "📍 Cele i ochrona: ustaw cel po dokładnym adresie lub na mapie (dom i praca dostępne, można dodać kolejne) i zapisz. Utrwalone adresy zmienisz tylko przez ✏️ w ustawieniach.",
-            "🌐 Wybór języka: użyj ikony 🌐 w dowolnym momencie, aby wybrać i zapisać język.",
-            "🎨 Style wyglądu: użyj ikony 🎨, aby wybrać motyw.",
-            "🎤 Dźwięki alarmu i własny dźwięk: wybierz dźwięk lub wczytaj własny plik audio.",
-            "📏 Dystans alarmu: ustaw u góry: 300 m, 500 m lub do 1 km w mieście, a 5 km zalecane w pociągu, dłuższej podróży lub autobusie.",
-            "✅ Panel startowy z 4 wierszy: włącz lokalizację w telefonie zgodnie ze wskazówką, pozostałe uprawnienia nadajesz w aplikacji."
-          ],
-          checkTitle: "Ustawienia przed startem",
-          step1: "1. Włącz lokalizację w telefonie",
-          step1Waiting: "1. Włącz lokalizację w telefonie",
-          step1Warn: "Lokalizacja w telefonie nie jest jeszcze włączona. Włącz ją w ustawieniach i wróć tutaj.",
-          step2: "2. Zezwól na połączenie z danymi lokalizacji",
-          step3: "3. Zezwól na stałe łączenie w tle",
-          step4: "4. Zezwól na wysyłanie wiadomości i alertów (oraz wyświetlanie na wierzchu)",
-          step4Prompt: "Zezwól na wysyłanie wiadomości, alertów i wyświetlanie na wierzchu w panelu uprawnień.",
-          clickHereBtn: "Kliknij tutaj",
-          goBtn: "Rozpocznij śledzenie",
-          bgTitle: "Na pewno nie zezwalasz?",
-          bgDesc: "Bez stałego łączenia w tle śledzenie może zostać przerwane na ekranie blokady lub w innej aplikacji.",
-          bgBack: "Wróć do zezwolenia",
-          bgConfirm: "Tak, na pewno",
-          idleTitle: "Brak ruchu 100 m przez 1 godzinę",
-          idleDesc: "Przez godzinę nie wykryto ruchu o co najmniej 100 metrów. Kontynuować podróż czy zatrzymać?",
-          idleContinue: "Kontynuuj podróż",
-          idleStop: "Zatrzymaj podróż",
-          goodbyeTitle: "Dziękujemy za podróż z nami",
-          goodbyeDesc: "Jeśli usługi lokalizacji nie są już potrzebne, nie zapomnij ich wyłączyć.",
-          reconnectingMsg: "Wyszukiwanie sygnału GPS (ponowne łączenie co 90 s aktywne)...",
-          nonstopActiveMsg: "Ciągłe śledzenie lokalizacji w tle aktywne."
-        },
-        tr: {
-          helpTitle: "Pratik Rehber",
-          helpDate: "Tarih: " + ADDON_DATE_EN,
-          helpItems: [
-            "📍 Hedefler ve koruma: Hedefi tam adresle veya haritadan seçin (ev ve iş varsayılan olarak vardır, yenileri eklenebilir) ve kaydedin. Sabitlenen adresler yalnızca ayarlardaki ✏️ ile değiştirilir.",
-            "🌐 Dil seçimi: Dili seçmek ve kaydetmek için istediğiniz zaman 🌐 simgesini kullanın.",
-            "🎨 Görünüm stilleri: Temayı seçmek için 🎨 simgesini kullanın.",
-            "🎤 Alarm sesleri ve özel ses: Uygun alarm sesini seçin veya kendi ses dosyanızı yükleyin.",
-            "📏 Uyarı mesafesi: Üstten ayarlayın: şehir içinde 300 m, 500 m veya en fazla 1 km; tren, uzun yolculuk veya otobüs için 5 km önerilir.",
-            "✅ 4 satırlı başlangıç paneli: İstendiğinde telefondan konumu açın, diğer izinler uygulama içinde verilir."
-          ],
-          checkTitle: "Başlangıç öncesi ayarlar",
-          step1: "1. Telefonunuzda konumu açın",
-          step1Waiting: "1. Telefonunuzda konumu açın",
-          step1Warn: "Telefonunuzda konum henüz açık değil. Ayarlardan açın ve buraya dönün.",
-          step2: "2. Konum verilerine bağlantıya izin ver",
-          step3: "3. Arka planda her zaman bağlanmaya izin ver",
-          step4: "4. Mesaj ve uyarı göndermeye izin ver (ve üstte göster)",
-          step4Prompt: "İzin panelinde mesaj gönderme, uyarı ve üstte gösterme iznini verin.",
-          clickHereBtn: "Buraya tıklayın",
-          goBtn: "Takibi başlat",
-          bgTitle: "İzin vermediğinizden emin misiniz?",
-          bgDesc: "Arka planda her zaman bağlanmaya izin vermezseniz, kilit ekranında veya başka uygulamada takip durabilir.",
-          bgBack: "İzne geri dön",
-          bgConfirm: "Evet, eminim",
-          idleTitle: "1 saattir 100 m hareket yok",
-          idleDesc: "Bir saattir en az 100 metrelik hareket algılanmadı. Yolculuğa devam edilsin mi yoksa durdurulsun mu?",
-          idleContinue: "Yolculuğa devam et",
-          idleStop: "Yolculuğu durdur",
-          goodbyeTitle: "Bizimle yolculuk ettiğiniz için teşekkürler",
-          goodbyeDesc: "Konum servislerine artık ihtiyacınız yoksa kapatmayı unutmayın.",
-          reconnectingMsg: "GPS sinyali aranıyor (90 sn'de bir yeniden bağlanma aktif)...",
-          nonstopActiveMsg: "Kesintisiz arka plan konum takibi aktif."
-        },
-        hi: {
-          helpTitle: "व्यावहारिक मार्गदर्शिका",
-          helpDate: "दिनांक: " + ADDON_DATE_EN,
-          helpItems: [
-            "📍 गंतव्य और सुरक्षा: सटीक पते या नक्शे पर टैप करके गंतव्य सेट करें और सहेजें (घर और काम उपलब्ध हैं, और जोड़े जा सकते हैं)। तय पते केवल सेटिंग्स में ✏️ दबाकर बदले जा सकते हैं।",
-            "🌐 भाषा चयन: भाषा चुनने और सहेजने के लिए कभी भी 🌐 आइकन का उपयोग करें।",
-            "🎨 रूप-रंग शैली: पसंद की थीम चुनने के लिए 🎨 आइकन का उपयोग करें।",
-            "🎤 अलार्म ध्वनियाँ और कस्टम ऑडियो: अलार्म ध्वनि चुनें या अपनी ऑडियो फ़ाइल लोड करें।",
-            "📏 चेतावनी दूरी: ऊपर से दूरी सेट करें: शहर में 300 m, 500 m या 1 km तक; ट्रेन, लंबी यात्रा या बस के लिए 5 km अनुशंसित है।",
-            "✅ 4-पंक्ति स्टार्ट पैनल: कहने पर फ़ोन की लोकेशन चालू करें, अन्य अनुमतियाँ ऐप के भीतर दी जाती हैं।"
-          ],
-          checkTitle: "शुरू करने से पहले की सेटिंग्स",
-          step1: "1. अपने फ़ोन पर लोकेशन चालू करें",
-          step1Waiting: "1. अपने फ़ोन पर लोकेशन चालू करें",
-          step1Warn: "फ़ोन पर लोकेशन अभी चालू नहीं है। सेटिंग्स में चालू करें और यहाँ वापस आएं।",
-          step2: "2. लोकेशन डेटा से कनेक्शन की अनुमति दें",
-          step3: "3. बैकग्राउंड में हमेशा कनेक्ट रहने की अनुमति दें",
-          step4: "4. संदेश और अलार्म भेजने की अनुमति दें (और ऊपर दिखें)",
-          step4Prompt: "अनुमति पैनल में संदेश भेजने, अलार्म और ऊपर दिखने की अनुमति दें।",
-          clickHereBtn: "यहाँ क्लिक करें",
-          goBtn: "निगरानी शुरू करें",
-          bgTitle: "क्या आप वाकई अनुमति नहीं देते?",
-          bgDesc: "यदि आप बैकग्राउंड में हमेशा कनेक्ट रहने की अनुमति नहीं देते, तो लॉक स्क्रीन या अन्य ऐप में ट्रैकिंग रुक सकती है।",
-          bgBack: "अनुमति पर वापस जाएं",
-          bgConfirm: "हाँ, पक्का",
-          idleTitle: "1 घंटे से 100 m कोई हलचल नहीं",
-          idleDesc: "एक घंटे से कम से कम 100 मीटर की हलचल नहीं मिली है। यात्रा जारी रखें या रोकें?",
-          idleContinue: "यात्रा जारी रखें",
-          idleStop: "यात्रा रोकें",
-          goodbyeTitle: "हमारे साथ यात्रा करने के लिए धन्यवाद",
-          goodbyeDesc: "यदि अब लोकेशन सेवाओं की आवश्यकता नहीं है, तो उन्हें बंद करना न भूलें।",
-          reconnectingMsg: "GPS सिग्नल खोजा जा रहा है (हर 90 सेकंड में पुनः कनेक्ट सक्रिय)...",
-          nonstopActiveMsg: "निरंतर बैकग्राउंड लोकेशन सक्रिय है।"
-        },
-        sw: {
-          helpTitle: "Mwongozo wa vitendo",
-          helpDate: "Tarehe: " + ADDON_DATE_EN,
-          helpItems: [
-            "📍 Maeneo na ulinzi: Weka lengo kwa anwani kamili au kugusa ramani (nyumbani na kazini zipo, unaweza kuongeza zaidi) kisha uhifadhi. Anwani zilizowekwa hubadilishwa tu kupitia ✏️ kwenye mipangilio.",
-            "🌐 Uchaguzi wa lugha: Tumia aikoni ya 🌐 wakati wowote kuchagua na kuhifadhi lugha.",
-            "🎨 Mitindo ya muonekano: Tumia aikoni ya 🎨 kuchagua mandhari.",
-            "🎤 Sauti za kengele na sauti yako: Chagua sauti ya kengele au pakia faili yako ya sauti.",
-            "📏 Umbali wa tahadhari: Weka juu: 300 m, 500 m au hadi 1 km mjini, na 5 km inapendekezwa kwenye treni, safari ndefu au basi.",
-            "✅ Paneli ya kuanza ya mistari 4: Washa eneo kwenye simu unapoombwa, ruhusa nyingine hufanyika ndani ya programu."
-          ],
-          checkTitle: "Mipangilio kabla ya kuanza",
-          step1: "1. Washa eneo (Location) kwenye simu yako",
-          step1Waiting: "1. Washa eneo kwenye simu yako",
-          step1Warn: "Eneo kwenye simu bado halijawashwa. Washa kwenye mipangilio kisha rudi hapa.",
-          step2: "2. Ruhusu kuunganisha kwenye data ya eneo",
-          step3: "3. Ruhusu kuunganisha kila wakati chinichini",
-          step4: "4. Ruhusu kutuma ujumbe na arifa (na kuonekana juu)",
-          step4Prompt: "Ruhusu kutuma ujumbe, arifa na kuonekana juu kwenye paneli ya ruhusa.",
-          clickHereBtn: "Bofya hapa",
-          goBtn: "Anza kufuatilia",
-          bgTitle: "Una uhakika huruhusu?",
-          bgDesc: "Usiporuhusu kuunganisha kila wakati chinichini, ufuatiliaji unaweza kusimama skrini ikifungwa au ukiwa kwenye programu nyingine.",
-          bgBack: "Rudi kwenye ruhusa",
-          bgConfirm: "Ndiyo, nina uhakika",
-          idleTitle: "Hakuna mwendo wa mita 100 kwa saa 1",
-          idleDesc: "Hakuna mwendo wa angalau mita 100 uliogunduliwa kwa saa moja. Endelea na safari au usimamishe?",
-          idleContinue: "Endelea na safari",
-          idleStop: "Simamisha safari",
-          goodbyeTitle: "Asante kwa kusafiri nasi",
-          goodbyeDesc: "Ikiwa huhitaji tena huduma za eneo, usisahau kuzizima.",
-          reconnectingMsg: "Inatafuta mawimbi ya GPS (kuunganisha tena kila sekunde 90 kunafanya kazi)...",
-          nonstopActiveMsg: "Ufuatiliaji endelevu wa eneo chinichini unafanya kazi."
         }
       };
 
@@ -3807,7 +3051,6 @@ TYPE html>
       let step1WaitingForUser = false;
       let step1PollTimer = null;
       let step1WarnShown = false;
-      let step4PanelOpen = false;
       let bypassStartOnce = false;
       let explicitStopPending = false;
       let reconnectInterval = null;
@@ -3856,8 +3099,7 @@ TYPE html>
       const statusDetailEl = document.getElementById("statusDetail");
 
       function getAddonLang() {
-        const lang = document.documentElement.lang || "hu";
-        return ADDON_TEXT[lang] || ADDON_TEXT.en || ADDON_TEXT.hu;
+        return document.documentElement.lang === "hu" ? ADDON_TEXT.hu : ADDON_TEXT.en;
       }
 
       function allPermsReady() {
@@ -3915,74 +3157,6 @@ TYPE html>
         window.dispatchEvent(new CustomEvent("stopway:bridge-command", { detail: message }));
       }
 
-      function openDeviceLocationSettings() {
-        sendNativeBridgeCommand("openLocationSettings");
-        sendNativeBridgeCommand("enableLocationService");
-        const bridge = window.StopWayNative || window.Android || null;
-        if (bridge) {
-          ["openLocationSettings", "openGpsSettings", "enableLocationService", "showLocationSettings"].forEach(fn => {
-            try {
-              if (typeof bridge[fn] === "function") bridge[fn]();
-            } catch (e) {}
-          });
-        }
-        try {
-          if (/android/i.test(navigator.userAgent || "") && !bridge) {
-            window.location.href = "intent://settings/location#Intent;scheme=android-app;end";
-          }
-        } catch (e) {}
-      }
-
-      function openMessagesAndOverlayPermissionPanel() {
-        sendNativeBridgeCommand("openMessagesAndOverlayPermission");
-        sendNativeBridgeCommand("requestOverlayPermission");
-        sendNativeBridgeCommand("requestNotificationPermission");
-        const bridge = window.StopWayNative || window.Android || null;
-        if (bridge) {
-          ["openMessagesAndOverlayPermission", "openNotificationAndOverlaySettings", "requestOverlayPermission", "requestNotificationPermission"].forEach(fn => {
-            try {
-              if (typeof bridge[fn] === "function") bridge[fn]();
-            } catch (e) {}
-          });
-        }
-        if ("Notification" in window && typeof Notification.requestPermission === "function") {
-          Notification.requestPermission().then(res => {
-            if (res === "granted") {
-              perms.alerts = true;
-              refreshAddonUI();
-            }
-          }).catch(() => {});
-        }
-      }
-
-      function renderWarnBox(txt) {
-        if (!warnBoxEl) return;
-        warnBoxEl.innerHTML = "";
-        if (step4PanelOpen) {
-          const msg = document.createElement("div");
-          msg.textContent = txt.step4Prompt;
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "sw-click-here-btn";
-          btn.textContent = txt.clickHereBtn;
-          btn.addEventListener("click", ev => {
-            ev.preventDefault();
-            ev.stopPropagation();
-            openMessagesAndOverlayPermissionPanel();
-          });
-          warnBoxEl.appendChild(msg);
-          warnBoxEl.appendChild(btn);
-          warnBoxEl.classList.add("visible");
-          return;
-        }
-        if (!perms.gps && step1WarnShown) {
-          warnBoxEl.textContent = txt.step1Warn;
-          warnBoxEl.classList.add("visible");
-          return;
-        }
-        warnBoxEl.classList.remove("visible");
-      }
-
       function refreshAddonUI() {
         const txt = getAddonLang();
         helpTitleEl.textContent = txt.helpTitle;
@@ -4003,7 +3177,15 @@ TYPE html>
         document.getElementById("sw-addon-step-4-text").textContent = txt.step4;
         goBtn.textContent = txt.goBtn;
 
-        renderWarnBox(txt);
+        if (warnBoxEl) {
+          if (!perms.gps && (step1WarnShown || step1WaitingForUser)) {
+            warnBoxEl.textContent = txt.step1Warn;
+            warnBoxEl.style.display = "block";
+          } else {
+            warnBoxEl.textContent = "";
+            warnBoxEl.style.display = "none";
+          }
+        }
 
         const states = [
           [step1Btn, document.getElementById("sw-addon-step-1-mark"), perms.gps],
@@ -4094,10 +3276,10 @@ TYPE html>
 
       window.__swOpenStagnationPrompt = triggerStagnationPrompt;
 
-      function verifyLocationServiceActive(onConfirmed, onNotActive) {
+      function verifyLocationServiceActive(onConfirmed) {
         sendNativeBridgeCommand("checkLocationService");
         if (!navigator.geolocation) {
-          if (typeof onNotActive === "function") onNotActive();
+          setGpsState(false);
           return;
         }
         navigator.geolocation.getCurrentPosition(
@@ -4105,15 +3287,10 @@ TYPE html>
             if (pos && pos.coords) {
               setGpsState(true);
               if (typeof onConfirmed === "function") onConfirmed(pos.coords);
-            } else if (typeof onNotActive === "function") {
-              onNotActive();
             }
           },
-          err => {
-            if (err && err.code === 2) {
-              setGpsState(false);
-            }
-            if (typeof onNotActive === "function") onNotActive(err);
+          () => {
+            setGpsState(false);
           },
           { enableHighAccuracy: true, timeout: 6000, maximumAge: 0 }
         );
@@ -4121,7 +3298,6 @@ TYPE html>
 
       function openCheckPanelWithLiveProbe() {
         step1WarnShown = false;
-        step4PanelOpen = false;
         refreshAddonUI();
         checkBackdrop.classList.add("open");
         verifyLocationServiceActive();
@@ -4165,6 +3341,7 @@ TYPE html>
                 }
               },
               () => {
+                setGpsState(false);
                 if (watchSessionActive && !reconnectInterval) {
                   startReconnectLoop();
                 }
@@ -4228,7 +3405,6 @@ TYPE html>
       function triggerRealStart() {
         if (!watchStartBtn) return;
         stopStep1Polling();
-        step4PanelOpen = false;
         checkBackdrop.classList.remove("open");
         bgBackdrop.classList.remove("open");
         bypassStartOnce = true;
@@ -4266,25 +3442,17 @@ TYPE html>
           stopStep1Polling();
           step1WaitingForUser = false;
           step1WarnShown = false;
-          step4PanelOpen = false;
           checkBackdrop.classList.remove("open");
           refreshAddonUI();
         });
       }
 
       if (step1Btn) {
-        step1Btn.addEventListener("click", ev => {
-          ev.preventDefault();
-          ev.stopPropagation();
-          step4PanelOpen = false;
-          if (perms.gps) {
-            refreshAddonUI();
-            return;
-          }
+        step1Btn.addEventListener("click", () => {
           step1WaitingForUser = true;
-          step1WarnShown = false;
+          step1WarnShown = true;
           refreshAddonUI();
-          openDeviceLocationSettings();
+          sendNativeBridgeCommand("enableLocationService");
           verifyLocationServiceActive();
           stopStep1Polling();
           step1PollTimer = setInterval(() => {
@@ -4299,7 +3467,6 @@ TYPE html>
 
       if (step2Btn) {
         step2Btn.addEventListener("click", () => {
-          step4PanelOpen = false;
           sendNativeBridgeCommand("requestLocationPermission");
           if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
@@ -4312,12 +3479,14 @@ TYPE html>
                 }
               },
               () => {
+                setGpsState(false);
                 perms.overlay = true;
                 refreshAddonUI();
               },
               { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
             );
           } else {
+            setGpsState(false);
             perms.overlay = true;
             refreshAddonUI();
           }
@@ -4342,7 +3511,6 @@ TYPE html>
 
       if (step3Btn) {
         step3Btn.addEventListener("click", () => {
-          step4PanelOpen = false;
           if (!perms.background) {
             bgBackdrop.classList.add("open");
           } else {
@@ -4353,9 +3521,19 @@ TYPE html>
 
       if (step4Btn) {
         step4Btn.addEventListener("click", () => {
-          step4PanelOpen = true;
-          perms.alerts = true;
-          refreshAddonUI();
+          sendNativeBridgeCommand("requestNotificationPermission");
+          if ("Notification" in window && typeof Notification.requestPermission === "function") {
+            Notification.requestPermission().then(res => {
+              perms.alerts = (res === "granted") || perms.alerts;
+              refreshAddonUI();
+            }).catch(() => {
+              perms.alerts = true;
+              refreshAddonUI();
+            });
+          } else {
+            perms.alerts = true;
+            refreshAddonUI();
+          }
         });
       }
 
@@ -4375,15 +3553,15 @@ TYPE html>
       if (goBtn) {
         goBtn.addEventListener("click", () => {
           if (!perms.gps) {
-            step1WaitingForUser = true;
             step1WarnShown = true;
+            step1WaitingForUser = true;
             refreshAddonUI();
             verifyLocationServiceActive(() => {
               if (perms.overlay && perms.background && perms.alerts) {
                 triggerRealStart();
               }
             });
-            openDeviceLocationSettings();
+            sendNativeBridgeCommand("enableLocationService");
             return;
           }
           if (!perms.overlay) perms.overlay = true;
@@ -4448,6 +3626,7 @@ TYPE html>
       });
 
       window.addEventListener("stopway:gps-error", () => {
+        setGpsState(false);
         if (watchSessionActive && !reconnectInterval) {
           startReconnectLoop();
         }
@@ -4501,9 +3680,8 @@ TYPE html>
         const data = ev && ev.data;
         if (!data || typeof data !== "object") return;
         if (data.type === "STOPWAY_PERM_STATE") {
-          const gpsFlag = [data.locationEnabled, data.gpsEnabled, data.gps, data.enabled].find(v => typeof v === "boolean");
-          if (typeof gpsFlag === "boolean") {
-            setGpsState(gpsFlag);
+          if (typeof data.locationEnabled === "boolean") {
+            setGpsState(data.locationEnabled);
           }
           if (typeof data.locationPermission === "boolean") {
             perms.overlay = data.locationPermission;
@@ -4602,624 +3780,691 @@ TYPE html>
           lostSub: "No GPS signal right now. Retrying every 90 seconds.",
           restoredTitle: "GPS signal restored — reconnected",
           restoredSub: "Location signal is back. This window stays open until you close it with ✕."
-        },
-        tl: {
-          lostTitle: "Nawala ang GPS signal",
-          lostSub: "Walang GPS signal ngayon. Muling sumusubok bawat 90 segundo.",
-          restoredTitle: "Bumalik ang GPS signal — muling nakakonekta",
-          restoredSub: "May signal na ulit ng lokasyon. Mananatili itong bukas hanggang isara mo sa ✕."
-        },
-        he: {
-          lostTitle: "אות GPS אבד",
-          lostSub: "אין כעת אות GPS. ננסה שוב כל 90 שניות.",
-          restoredTitle: "אות GPS חזר — התחברנו מחדש",
-          restoredSub: "אות המיקום חזר. חלון זה יישאר פתוח עד שתסגור אותו ב-✕."
-        },
-        ar: {
-          lostTitle: "فُقدت إشارة GPS",
-          lostSub: "لا توجد إشارة GPS حالياً. سنعيد المحاولة كل 90 ثانية.",
-          restoredTitle: "عادت إشارة GPS — تم إعادة الاتصال",
-          restoredSub: "عادت إشارة الموقع. ستبقى هذه النافذة مفتوحة حتى تغلقها بالضغط على ✕."
-        },
-        ru: {
-          lostTitle: "Сигнал GPS потерян",
-          lostSub: "Сейчас нет сигнала GPS. Повтор каждые 90 секунд.",
-          restoredTitle: "Сигнал GPS восстановлен — подключение возобновлено",
-          restoredSub: "Сигнал местоположения снова есть. Окно останется открытым, пока не закроете его на ✕."
-        },
-        am: {
-          lostTitle: "የGPS ምልክት ጠፍቷል",
-          lostSub: "አሁን የGPS ምልክት የለም። በየ90 ሰከንዱ እንደገና ይሞከራል።",
-          restoredTitle: "የGPS ምልክት ተመልሷል — እንደገና ተገናኝቷል",
-          restoredSub: "የቦታ ምልክት ተመልሷል። በ✕ እስኪዘጉት ድረስ ይህ መስኮት ክፍት ይቆያል።"
-        },
-        ti: {
-          lostTitle: "ምልክት GPS ጠፊኡ",
-          lostSub: "ሕጂ ምልክት GPS የለን። ኣብ ነፍሲ ወከፍ 90 ካልኢት ዳግማይ ይፍተን።",
-          restoredTitle: "ምልክት GPS ተመሊሱ — ዳግማይ ተኣሳሲሩ",
-          restoredSub: "ምልክት ቦታ ተመሊሱ ኣሎ። ብ ✕ ክሳብ እትዓጽውዎ እዚ መስኮት ክፉት ይጸንሕ።"
-        },
-        vi: {
-          lostTitle: "Mất tín hiệu GPS",
-          lostSub: "Hiện không có tín hiệu GPS. Đang thử lại mỗi 90 giây.",
-          restoredTitle: "Đã có lại tín hiệu GPS — đã kết nối lại",
-          restoredSub: "Tín hiệu vị trí đã trở lại. Cửa sổ này giữ mở cho đến khi bạn bấm ✕ để đóng."
-        },
-        fr: {
-          lostTitle: "Signal GPS perdu",
-          lostSub: "Aucun signal GPS pour l'instant. Nouvelle tentative toutes les 90 secondes.",
-          restoredTitle: "Signal GPS rétabli — reconnecté",
-          restoredSub: "Le signal de position est de retour. Cette fenêtre reste ouverte jusqu'à fermeture par ✕."
-        },
-        es: {
-          lostTitle: "Señal GPS perdida",
-          lostSub: "Sin señal GPS ahora mismo. Reintentando cada 90 segundos.",
-          restoredTitle: "Señal GPS recuperada — reconectado",
-          restoredSub: "La señal de ubicación ha vuelto. Esta ventana queda abierta hasta cerrarla con ✕."
-        },
-        de: {
-          lostTitle: "GPS-Signal verloren",
-          lostSub: "Derzeit kein GPS-Signal. Erneuter Versuch alle 90 Sekunden.",
-          restoredTitle: "GPS-Signal wieder da — neu verbunden",
-          restoredSub: "Standortsignal ist wieder vorhanden. Dieses Fenster bleibt offen, bis Sie es mit ✕ schließen."
-        },
-        zh: {
-          lostTitle: "GPS 信号丢失",
-          lostSub: "当前无 GPS 信号。每 90 秒重试一次。",
-          restoredTitle: "GPS 信号已恢复 — 已重新连接",
-          restoredSub: "定位信号已恢复。点击 ✕ 关闭前窗口将保持显示。"
-        },
-        ja: {
-          lostTitle: "GPS信号が途切れました",
-          lostSub: "現在GPS信号がありません。90秒ごとに再試行します。",
-          restoredTitle: "GPS信号が復帰しました — 再接続完了",
-          restoredSub: "位置情報信号が戻りました。✕ で閉じるまで表示されたままになります。"
-        },
-        ko: {
-          lostTitle: "GPS 신호 끊김",
-          lostSub: "현재 GPS 신호가 없습니다. 90초마다 다시 시도합니다.",
-          restoredTitle: "GPS 신호 복구됨 — 재연결됨",
-          restoredSub: "위치 신호가 다시 연결되었습니다. ✕로 닫을 때까지 창이 유지됩니다."
-        },
-        it: {
-          lostTitle: "Segnale GPS assente",
-          lostSub: "Nessun segnale GPS al momento. Nuovo tentativo ogni 90 secondi.",
-          restoredTitle: "Segnale GPS ripristinato — riconnesso",
-          restoredSub: "Il segnale di posizione è tornato. La finestra resta aperta finché non la chiudi con ✕."
-        },
-        pt: {
-          lostTitle: "Sinal GPS perdido",
-          lostSub: "Sem sinal GPS no momento. A tentar novamente a cada 90 segundos.",
-          restoredTitle: "Sinal GPS restaurado — religado",
-          restoredSub: "O sinal de localização voltou. Esta janela mantém-se aberta até fechar no ✕."
-        },
-        uk: {
-          lostTitle: "Сигнал GPS втрачено",
-          lostSub: "Наразі немає сигналу GPS. Повтор кожні 90 секунд.",
-          restoredTitle: "Сигнал GPS відновлено — підключено знову",
-          restoredSub: "Сигнал місцезнаходження знову є. Вікно залишатиметься відкритим, доки не закриєте на ✕."
-        },
-        pl: {
-          lostTitle: "Utracono sygnał GPS",
-          lostSub: "Brak sygnału GPS. Ponawianie co 90 sekund.",
-          restoredTitle: "Przywrócono sygnał GPS — połączono ponownie",
-          restoredSub: "Sygnał lokalizacji wrócił. Okno pozostanie otwarte, dopóki nie zamkniesz go przyciskiem ✕."
-        },
-        tr: {
-          lostTitle: "GPS sinyali kayboldu",
-          lostSub: "Şu anda GPS sinyali yok. 90 saniyede bir yeniden deneniyor.",
-          restoredTitle: "GPS sinyali geri geldi — yeniden bağlandı",
-          restoredSub: "Konum sinyali tekrar aktif. Pencere ✕ ile kapatana kadar açık kalır."
-        },
-        hi: {
-          lostTitle: "GPS सिग्नल खो गया",
-          lostSub: "अभी कोई GPS सिग्नल नहीं है। हर 90 सेकंड में पुनः प्रयास किया जा रहा है।",
-          restoredTitle: "GPS सिग्नल वापस आया — पुनः कनेक्ट हुआ",
-          restoredSub: "लोकेशन सिग्नल फिर से मिल गया है। ✕ से बंद करने तक यह विंडो खुली रहेगी।"
-        },
-        sw: {
-          lostTitle: "Mawimbi ya GPS yamepotea",
-          lostSub: "Hakuna mawimbi ya GPS sasa. Tunajaribu tena kila sekunde 90.",
-          restoredTitle: "Mawimbi ya GPS yamerejea — yameunganishwa tena",
-          restoredSub: "Mawimbi ya eneo yamerudi. Dirisha hili litabaki wazi hadi ulifunge kwa ✕."
         }
       };
 
-      const signalModal = document.getElementById("stopwayGpsSignalModal");
-      const signalTitleEl = document.getElementById("stopwayGpsTitle");
-      const signalDescEl = document.getElementById("stopwayGpsDesc");
-      const signalCloseBtn = document.getElementById("stopwayGpsCloseBtn");
-
-      let isWatching = false;
-      let lastFixAt = 0;
-      let signalLost = false;
-      let retryTimer = null;
+      let sessionActive = false;
+      let lastPosReceivedAt = 0;
+      let reconnectTimer = null;
       let watchdogTimer = null;
-      let audioCtx90 = null;
+      let isSignalLost = false;
+      let gpsModalVisible = false;
+      let gpsDismissedWhileLost = false;
+      let gpsLastState = null;
 
-      function getSignalStrings() {
-        const code = (document.documentElement.lang || "hu").toLowerCase();
-        return SIGNAL_TEXT[code] || SIGNAL_TEXT.en || SIGNAL_TEXT.hu;
+      function getTexts() {
+        return document.documentElement.lang === "hu" ? SIGNAL_TEXT.hu : SIGNAL_TEXT.en;
       }
 
-      function playSoftBeep() {
+      // Egyetlen rövid, halk/kíméletes bip — nem ébreszt fel alvás közben
+      function playGentleSignalBeep() {
         try {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (!AudioContextClass) return;
-          if (!audioCtx90) audioCtx90 = new AudioContextClass();
-          if (audioCtx90.state === "suspended") audioCtx90.resume().catch(() => {});
-          const now = audioCtx90.currentTime;
-          const osc = audioCtx90.createOscillator();
-          const gain = audioCtx90.createGain();
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!window.__swSignalBeepCtx) {
+            window.__swSignalBeepCtx = new Ctx();
+          }
+          const ctx = window.__swSignalBeepCtx;
+          if (ctx.state === "suspended") {
+            ctx.resume().catch(() => {});
+          }
+          const start = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
           osc.type = "sine";
-          osc.frequency.setValueAtTime(740, now);
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(0.05, now + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+          osc.frequency.setValueAtTime(880, start);
+          gain.gain.setValueAtTime(0.0005, start);
+          gain.gain.linearRampToValueAtTime(0.035, start + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.13);
           osc.connect(gain);
-          gain.connect(audioCtx90.destination);
-          osc.start(now);
-          osc.stop(now + 0.18);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.14);
         } catch (e) {}
       }
 
-      function showSignalModal(stateKind) {
-        if (!signalModal || !signalTitleEl || !signalDescEl) return;
-        const strings = getSignalStrings();
-        if (stateKind === "restored") {
-          signalModal.classList.add("restored");
-          signalTitleEl.textContent = strings.restoredTitle;
-          signalDescEl.textContent = strings.restoredSub;
+      function renderGpsModal(restored) {
+        const modal = document.getElementById("stopwayGpsSignalModal");
+        const titleEl = document.getElementById("stopwayGpsTitle");
+        const descEl = document.getElementById("stopwayGpsDesc");
+        if (!modal || !titleEl || !descEl) return;
+        const txt = getTexts();
+
+        if (!restored) {
+          modal.classList.remove("restored");
+          titleEl.textContent = txt.lostTitle;
+          descEl.textContent = txt.lostSub;
         } else {
-          signalModal.classList.remove("restored");
-          signalTitleEl.textContent = strings.lostTitle;
-          signalDescEl.textContent = strings.lostSub;
+          modal.classList.add("restored");
+          titleEl.textContent = txt.restoredTitle;
+          descEl.textContent = txt.restoredSub;
         }
-        signalModal.style.display = "block";
-        playSoftBeep();
+        modal.style.display = "block";
+        gpsModalVisible = true;
       }
 
-      function requestFreshPositionNow() {
-        if (!isWatching) return;
+      function applyGpsWindowState(restored) {
+        if (!restored) {
+          gpsLastState = "LOST";
+          gpsDismissedWhileLost = false;
+          renderGpsModal(false);
+          playGentleSignalBeep();
+          return;
+        }
+
+        if (gpsModalVisible) {
+          gpsLastState = "RESTORED";
+          renderGpsModal(true);
+          playGentleSignalBeep();
+          return;
+        }
+
+        if (gpsLastState === "LOST" || gpsDismissedWhileLost || !gpsModalVisible) {
+          gpsLastState = "RESTORED";
+          gpsDismissedWhileLost = false;
+          renderGpsModal(true);
+          playGentleSignalBeep();
+        }
+      }
+
+      window.__swHandleGpsSignal = function (restored) {
+        const isRestored = Boolean(restored);
+        isSignalLost = !isRestored;
+        if (isRestored) {
+          lastPosReceivedAt = Date.now();
+        }
+        applyGpsWindowState(isRestored);
+      };
+
+      const closeBtn = document.getElementById("stopwayGpsCloseBtn");
+      if (closeBtn) {
+        closeBtn.addEventListener("click", () => {
+          const modal = document.getElementById("stopwayGpsSignalModal");
+          if (modal) modal.style.display = "none";
+          gpsModalVisible = false;
+          if (gpsLastState === "LOST") {
+            gpsDismissedWhileLost = true;
+          }
+        });
+      }
+
+      function markSignalLost() {
+        if (!sessionActive) return;
+        const alreadyLost = isSignalLost;
+        isSignalLost = true;
+        if (!alreadyLost) {
+          applyGpsWindowState(false);
+        } else if (gpsModalVisible) {
+          renderGpsModal(false);
+        }
+      }
+
+      function markSignalRestored() {
+        if (!sessionActive) return;
+        lastPosReceivedAt = Date.now();
+        if (!isSignalLost) return;
+        isSignalLost = false;
+        applyGpsWindowState(true);
+      }
+
+      function dispatchBridge(action, extra = {}) {
+        const msg = Object.assign({ source: "stopway_v6", action, intervalMs: RECONNECT_INTERVAL_MS }, extra);
         try {
-          if (window.StopWayNative && typeof window.StopWayNative.requestFreshGps === "function") {
-            window.StopWayNative.requestFreshGps();
+          if (window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === "function") {
+            window.ReactNativeWebView.postMessage(JSON.stringify(msg));
           }
         } catch (e) {}
-        if (!navigator.geolocation || typeof navigator.geolocation.getCurrentPosition !== "function") return;
         try {
+          if (window.StopWayNative && typeof window.StopWayNative[action] === "function") {
+            window.StopWayNative[action](JSON.stringify(msg));
+          }
+        } catch (e) {}
+        try {
+          if (window.Android && typeof window.Android[action] === "function") {
+            window.Android[action](JSON.stringify(msg));
+          }
+        } catch (e) {}
+        try {
+          if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.stopway) {
+            window.webkit.messageHandlers.stopway.postMessage(msg);
+          }
+        } catch (e) {}
+        try {
+          window.parent.postMessage(msg, "*");
+        } catch (e) {}
+        window.dispatchEvent(new CustomEvent("stopway:bridge-command", { detail: msg }));
+      }
+
+      function requestLocationNow() {
+        if (!sessionActive) return;
+        dispatchBridge("reconnectLocation", { reason: "90s_retry" });
+        dispatchBridge("pollLocation", { reason: "90s_retry" });
+
+        if (navigator.geolocation) {
           navigator.geolocation.getCurrentPosition(
             pos => {
-              if (!isWatching || !pos || !pos.coords) return;
-              onPositionReceived(pos.coords);
+              if (!sessionActive || !pos || !pos.coords) return;
+              markSignalRestored();
+              window.dispatchEvent(new CustomEvent("stopway:gps-position", { detail: { coords: pos.coords } }));
               if (typeof window.__stopwayEvaluateCoords === "function") {
                 window.__stopwayEvaluateCoords(pos.coords);
               }
             },
             () => {
-              if (isWatching && !signalLost) {
-                markSignalLost();
-              }
+              markSignalLost();
             },
-            { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 }
+            { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
           );
-        } catch (e) {}
+        } else {
+          markSignalLost();
+        }
       }
 
-      function startRetryLoop() {
-        if (retryTimer) return;
-        retryTimer = setInterval(() => {
-          if (!isWatching || !signalLost) return;
-          requestFreshPositionNow();
+      function start90sLoop() {
+        if (reconnectTimer !== null) return;
+        requestLocationNow();
+        reconnectTimer = setInterval(() => {
+          if (!sessionActive) {
+            stop90sLoop();
+            return;
+          }
+          requestLocationNow();
         }, RECONNECT_INTERVAL_MS);
       }
 
-      function stopRetryLoop() {
-        if (retryTimer) {
-          clearInterval(retryTimer);
-          retryTimer = null;
-        }
-      }
-
-      function markSignalLost() {
-        if (!isWatching) return;
-        const wasAlreadyLost = signalLost;
-        signalLost = true;
-        showSignalModal("lost");
-        if (!wasAlreadyLost) {
-          requestFreshPositionNow();
-        }
-        startRetryLoop();
-      }
-
-      function onPositionReceived() {
-        if (!isWatching) return;
-        lastFixAt = Date.now();
-        if (signalLost) {
-          signalLost = false;
-          stopRetryLoop();
-          showSignalModal("restored");
+      function stop90sLoop() {
+        if (reconnectTimer !== null) {
+          clearInterval(reconnectTimer);
+          reconnectTimer = null;
         }
       }
 
       function startWatchdog() {
         stopWatchdog();
         watchdogTimer = setInterval(() => {
-          if (!isWatching) return;
-          if (!lastFixAt || Date.now() - lastFixAt >= STALE_AFTER_MS) {
-            markSignalLost();
+          if (!sessionActive) return;
+          const elapsed = Date.now() - lastPosReceivedAt;
+          if (!lastPosReceivedAt || elapsed >= STALE_AFTER_MS) {
+            start90sLoop();
           }
         }, WATCHDOG_TICK_MS);
       }
 
       function stopWatchdog() {
-        if (watchdogTimer) {
+        if (watchdogTimer !== null) {
           clearInterval(watchdogTimer);
-          watchdogTimer = null;
+          watchdogTimer = null;,
         }
       }
 
-      function beginSession() {
-        isWatching = true;
-        lastFixAt = 0;
-        signalLost = false;
-        stopRetryLoop();
-        requestFreshPositionNow();
+      window.addEventListener("stopway:watch-started", () => {
+        sessionActive = true;
+        lastPosReceivedAt = 0;
+        isSignalLost = false;
         startWatchdog();
-      }
-
-      function endSession() {
-        isWatching = false;
-        lastFixAt = 0;
-        signalLost = false;
-        stopRetryLoop();
-        stopWatchdog();
-      }
-
-      if (signalCloseBtn && signalModal) {
-        signalCloseBtn.addEventListener("click", () => {
-          signalModal.style.display = "none";
-        });
-      }
-
-      window.addEventListener("stopway:watch-started", beginSession);
-      window.addEventListener("stopway:gps-position", onPositionReceived);
-      window.addEventListener("stopway:gps-error", () => {
-        if (isWatching) markSignalLost();
+        start90sLoop();
       });
-      window.addEventListener("stopway:watch-stopped", endSession);
-      window.addEventListener("stopway:alarm-dismissed", endSession);
 
-      window.addEventListener("message", event => {
-        const data = event && event.data;
-        if (!data || typeof data !== "object") return;
-        if (data.type === "STOPWAY_GPS_POSITION" && data.coords) {
-          onPositionReceived();
-        } else if (data.type === "STOPWAY_GPS_ERROR") {
-          if (isWatching) markSignalLost();
-        }
+      window.addEventListener("stopway:gps-position", () => {
+        if (!sessionActive) return;
+        markSignalRestored();
+      });
+
+      window.addEventListener("stopway:gps-error", () => {
+        if (!sessionActive) return;
+        markSignalLost();
+        start90sLoop();
+      });
+
+      window.addEventListener("stopway:watch-stopped", () => {
+        sessionActive = false;
+        lastPosReceivedAt = 0;
+        isSignalLost = false;
+        stop90sLoop();
+        stopWatchdog();
+        dispatchBridge("stopReconnectLoop");
+      });
+
+      window.addEventListener("stopway:alarm-dismissed", () => {
+        sessionActive = false;
+        lastPosReceivedAt = 0;
+        isSignalLost = false;
+        stop90sLoop();
+        stopWatchdog();
+        dispatchBridge("stopReconnectLoop");
       });
 
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && isWatching) {
-          requestFreshPositionNow();
-          if (!lastFixAt || Date.now() - lastFixAt >= STALE_AFTER_MS) {
-            markSignalLost();
-          }
+        if (!sessionActive) return;
+        if (document.visibilityState === "visible") {
+          requestLocationNow();
+        } else {
+          dispatchBridge("ensureBackgroundRunning", { background: true, nonstop: true, retry90s: true });
         }
       });
     })();
   </script>
 
-  <!-- StopWay hibakereső és diagnosztikai naplózó -->
-  <style id="stopway-diag-style">
-    #sw-diag-badge {
-      position: fixed;
-      left: 10px;
-      bottom: 10px;
-      z-index: 270;
-      padding: 6px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.45);
-      background: rgba(15, 23, 42, 0.88);
-      color: #e2e8f0;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-    }
-    #sw-diag-badge.has-err {
-      border-color: #f87171;
-      background: rgba(127, 29, 29, 0.92);
-      color: #fef2f2;
-    }
-    #sw-diag-drawer {
-      position: fixed;
-      inset: 12px;
-      z-index: 280;
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-      max-width: 680px;
-      margin: auto;
-      max-height: 86dvh;
-      padding: 14px;
-      border-radius: 16px;
-      border: 1.5px solid #475569;
-      background: #0f172a;
-      color: #f8fafc;
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    }
-    #sw-diag-drawer.open { display: flex; }
-    .sw-diag-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .sw-diag-title { font-size: 13px; font-weight: 800; }
-    .sw-diag-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .sw-diag-btn {
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 1px solid #64748b;
-      background: #1e293b;
-      color: #f8fafc;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .sw-diag-btn.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
-    #sw-diag-log {
-      flex: 1;
-      overflow-y: auto;
-      padding: 10px;
-      border-radius: 10px;
-      background: #020617;
-      border: 1px solid #334155;
-      font-size: 11px;
-      line-height: 1.45;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .sw-diag-line-err { color: #fca5a5; }
-    .sw-diag-line-warn { color: #fde68a; }
-    .sw-diag-line-info { color: #bae6fd; }
-  </style>
-
-  <button id="sw-diag-badge" type="button" title="Diagnosztikai napló">DIAG • OK</button>
-
-  <div id="sw-diag-drawer" role="dialog" aria-modal="true" aria-label="Diagnosztikai napló">
-    <div class="sw-diag-head">
-      <div class="sw-diag-title">StopWay Diagnosztika &amp; Hibakereső</div>
-      <div class="sw-diag-actions">
-        <button id="sw-diag-copy" class="sw-diag-btn primary" type="button">Másolás</button>
-        <button id="sw-diag-clear" class="sw-diag-btn" type="button">Törlés</button>
-        <button id="sw-diag-close" class="sw-diag-btn" type="button">Bezárás ✕</button>
-      </div>
-    </div>
-    <div id="sw-diag-log"></div>
-  </div>
-
-  <script id="stopway-diag-script">
+  <!-- Ideiglenes diagnosztikai naplózó (később törölhető) -->
+  <script id="stopway-debug-log">
     (function () {
-      const MAX_LOGS = 250;
-      const logs = [];
-      let errCount = 0;
+      const LOG_KEY = "stopway_debug_logs_v1";
+      const MAX_LOGS = 120;
+      let renderTimer = null;
+      let userScrolling = false;
+      let scrollReleaseTimer = null;
 
-      const badge = document.getElementById("sw-diag-badge");
-      const drawer = document.getElementById("sw-diag-drawer");
-      const logBox = document.getElementById("sw-diag-log");
-      const copyBtn = document.getElementById("sw-diag-copy");
-      const clearBtn = document.getElementById("sw-diag-clear");
-      const closeBtn = document.getElementById("sw-diag-close");
-
-      function fmtTime() {
-        const d = new Date();
-        return d.toTimeString().split(" ")[0] + "." + String(d.getMilliseconds()).padStart(3, "0");
-      }
-
-      function renderBadge() {
-        if (!badge) return;
-        if (errCount > 0) {
-          badge.classList.add("has-err");
-          badge.textContent = "DIAG • " + errCount + " HIBA";
-        } else {
-          badge.classList.remove("has-err");
-          badge.textContent = "DIAG • " + logs.length;
+      function readLogs() {
+        try {
+          return JSON.parse(localStorage.getItem(LOG_KEY) || "[]");
+        } catch (e) {
+          return [];
         }
       }
 
-      function appendLog(level, tag, msg) {
-        const entry = {
-          ts: fmtTime(),
-          level: level || "INFO",
-          tag: tag || "APP",
-          msg: typeof msg === "string" ? msg : JSON.stringify(msg)
-        };
-        logs.push(entry);
-        if (logs.length > MAX_LOGS) logs.shift();
-        if (entry.level === "ERR") errCount += 1;
-        renderBadge();
+      function writeLogs(list) {
+        try {
+          localStorage.setItem(LOG_KEY, JSON.stringify(list.slice(-MAX_LOGS)));
+        } catch (e) {}
+      }
 
-        if (drawer && drawer.classList.contains("open") && logBox) {
-          const line = document.createElement("div");
-          line.className =
-            entry.level === "ERR"
-              ? "sw-diag-line-err"
-              : entry.level === "WARN"
-              ? "sw-diag-line-warn"
-              : "sw-diag-line-info";
-          line.textContent = `[${entry.ts}] [${entry.level}] [${entry.tag}] ${entry.msg}`;
-          logBox.appendChild(line);
-          logBox.scrollTop = logBox.scrollHeight;
+      function addLog(tag, detail = "") {
+        if (tag === "NATIVE_PERM") return;
+        const now = new Date();
+        const time = now.toTimeString().split(" ")[0] + "." + String(now.getMilliseconds()).padStart(3, "0");
+        const vis = document.visibilityState;
+        const entry = `[${time}] (${vis}) ${tag}${detail ? " — " + detail : ""}`;
+        const list = readLogs();
+        const last = list[list.length - 1];
+        if (last && last.slice(15) === entry.slice(15)) return;
+        list.push(entry);
+        writeLogs(list);
+        scheduleRender();
+      }
+
+      window.__swDebugLog = addLog;
+
+      function scheduleRender() {
+        if (renderTimer) return;
+        renderTimer = setTimeout(() => {
+          renderTimer = null;
+          renderLogBox();
+        }, 500);
+      }
+
+      function createLogUi() {
+        if (document.getElementById("sw-debug-panel")) return;
+
+        const wrap = document.createElement("div");
+        wrap.id = "sw-debug-panel";
+        wrap.style.cssText = "max-width:640px;margin:8px auto 24px;padding:0 14px;font-family:monospace;";
+
+        wrap.innerHTML = `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="sw-dbg-toggle" type="button" style="padding:8px 12px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-weight:700;cursor:pointer;">Napló mutatása / elrejtése</button>
+            <button id="sw-dbg-clear" type="button" style="padding:8px 12px;border-radius:10px;border:1px solid #475569;background:#334155;color:#f8fafc;font-weight:700;cursor:pointer;">Napló törlése</button>
+          </div>
+          <pre id="sw-dbg-output" style="display:none;margin-top:8px;padding:10px;border-radius:12px;background:#020617;color:#e2e8f0;border:1px solid #334155;max-height:240px;overflow:auto;font-size:12px;white-space:pre-wrap;"></pre>
+        `;
+        document.body.appendChild(wrap);
+
+        const out = document.getElementById("sw-dbg-output");
+        out.addEventListener("touchstart", () => {
+          userScrolling = true;
+          if (scrollReleaseTimer) clearTimeout(scrollReleaseTimer);
+        }, { passive: true });
+
+        out.addEventListener("scroll", () => {
+          userScrolling = true;
+          if (scrollReleaseTimer) clearTimeout(scrollReleaseTimer);
+          scrollReleaseTimer = setTimeout(() => {
+            userScrolling = false;
+          }, 2500);
+        }, { passive: true });
+
+        document.getElementById("sw-dbg-toggle").addEventListener("click", () => {
+          out.style.display = out.style.display === "none" ? "block" : "none";
+          renderLogBox(true);
+        });
+
+        document.getElementById("sw-dbg-clear").addEventListener("click", () => {
+          localStorage.removeItem(LOG_KEY);
+          renderLogBox(true);
+        });
+      }
+
+      function renderLogBox(forceScroll = false) {
+        const out = document.getElementById("sw-dbg-output");
+        if (!out || out.style.display === "none") return;
+        const prevScrollTop = out.scrollTop;
+        const list = readLogs();
+        out.textContent = list.length ? list.join("\n") : "(Még nincs bejegyzés)";
+        if (forceScroll) {
+          out.scrollTop = out.scrollHeight;
+        } else if (userScrolling) {
+          out.scrollTop = prevScrollTop;
         }
       }
 
-      window.__swDebugLog = function (tag, msg, level) {
-        appendLog(level || "INFO", tag || "BRIDGE", msg);
-      };
-
-      function openDrawer() {
-        if (!drawer || !logBox) return;
-        logBox.innerHTML = "";
-        logs.forEach(entry => {
-          const line = document.createElement("div");
-          line.className =
-            entry.level === "ERR"
-              ? "sw-diag-line-err"
-              : entry.level === "WARN"
-              ? "sw-diag-line-warn"
-              : "sw-diag-line-info";
-          line.textContent = `[${entry.ts}] [${entry.level}] [${entry.tag}] ${entry.msg}`;
-          logBox.appendChild(line);
-        });
-        drawer.classList.add("open");
-        logBox.scrollTop = logBox.scrollHeight;
-      }
-
-      if (badge) badge.addEventListener("click", openDrawer);
-      if (closeBtn && drawer) closeBtn.addEventListener("click", () => drawer.classList.remove("open"));
-      if (clearBtn && logBox) {
-        clearBtn.addEventListener("click", () => {
-          logs.length = 0;
-          errCount = 0;
-          logBox.innerHTML = "";
-          renderBadge();
-        });
-      }
-      if (copyBtn) {
-        copyBtn.addEventListener("click", () => {
-          const text = logs.map(e => `[${e.ts}] [${e.level}] [${e.tag}] ${e.msg}`).join("\n");
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).catch(() => {});
-          }
-        });
-      }
-
-      window.addEventListener("error", ev => {
-        appendLog("ERR", "WINDOW_ERROR", (ev && ev.message) || "Ismeretlen hiba");
-      });
-
-      window.addEventListener("unhandledrejection", ev => {
-        const reason = ev && ev.reason;
-        appendLog("ERR", "PROMISE_REJECTION", (reason && (reason.message || String(reason))) || "Kezeletlen ígéret-hiba");
-      });
-
-      window.addEventListener("stopway:bridge-command", ev => {
-        const d = ev && ev.detail;
-        appendLog("INFO", "BRIDGE_OUT", d ? JSON.stringify(d) : "parancs");
-      });
-
-      window.addEventListener("message", ev => {
-        const data = ev && ev.data;
-        if (data && typeof data === "object" && data.type && String(data.type).indexOf("STOPWAY_") === 0) {
-          appendLog("INFO", "BRIDGE_IN", JSON.stringify(data));
+      function hookAppFunctions() {
+        if (typeof window.__stopwayEvaluateCoords === "function" && !window.__stopwayEvaluateCoords.__logged) {
+          const origEval = window.__stopwayEvaluateCoords;
+          const wrappedEval = function (coords) {
+            addLog("EVAL_COORDS", coords ? `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}` : "no coords");
+            return origEval.apply(this, arguments);
+          };
+          wrappedEval.__logged = true;
+          window.__stopwayEvaluateCoords = wrappedEval;
         }
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        addLog("VISIBILITY", document.visibilityState);
+        hookAppFunctions();
       });
 
-      window.addEventListener("stopway:watch-started", () => appendLog("INFO", "WATCH", "Figyelés elindítva"));
-      window.addEventListener("stopway:watch-stopped", () => appendLog("INFO", "WATCH", "Figyelés leállítva"));
-      window.addEventListener("stopway:alarm-dismissed", () => appendLog("INFO", "ALARM", "Riasztás leállítva"));
+      window.addEventListener("stopway:watch-started", () => {
+        hookAppFunctions();
+        addLog("WATCH_STARTED");
+      });
+
+      window.addEventListener("stopway:watch-stopped", () => {
+        addLog("WATCH_STOPPED");
+      });
+
+      window.addEventListener("stopway:gps-position", ev => {
+        const c = ev && ev.detail && ev.detail.coords;
+        addLog("GPS_POS", c ? `lat=${c.latitude.toFixed(5)} lng=${c.longitude.toFixed(5)}` : "");
+      });
+
       window.addEventListener("stopway:gps-error", ev => {
         const err = ev && ev.detail && ev.detail.error;
-        appendLog("WARN", "GPS_ERR", (err && err.message) || "GPS hiba");
+        addLog("GPS_ERR", err ? err.message || String(err.code) : "");
       });
 
-      appendLog(
-        "INFO",
-        "INIT",
-        "UA=" +
-          navigator.userAgent +
-          " | StopWayNative=" +
-          Boolean(window.StopWayNative) +
-          " | Android=" +
-          Boolean(window.Android)
-      );
+      window.addEventListener("stopway:alarm-dismissed", () => {
+        addLog("ALARM_DISMISSED");
+      });
+
+      createLogUi();
+      hookAppFunctions();
+      addLog("INIT", "Naplózó betöltve");
+    })();
+  </script>
+
+  <!-- StopWay háttér-túlélő, híd-fogadó és riasztás-összehangoló réteg (egyetlen egységes vevő) -->
+  <script id="stopway-bg-survival-addon">
+    (function () {
+      "use strict";
+
+      let pendingAlarmPayload = null;
+      let lastBridgeFixAt = 0;
+
+      function logMsg(tag, detail) {
+        try {
+          if (typeof window.__swDebugLog === "function") {
+            window.__swDebugLog(tag, detail || "");
+          }
+        } catch (e) {}
+      }
+
+      function nudgeSoundAndVibration(strong) {
+        if (strong) {
+          if (typeof window.startAlarmLoop === "function") {
+            window.startAlarmLoop();
+            return;
+          }
+          if (typeof window.__swTriggerConfiguredAlarmOnce === "function") {
+            window.__swTriggerConfiguredAlarmOnce();
+            return;
+          }
+        }
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) {
+            if (!window.__swSurvivalCtx) window.__swSurvivalCtx = new Ctx();
+            const ctx = window.__swSurvivalCtx;
+            if (ctx.state === "suspended") {
+              ctx.resume().catch(function () {});
+            }
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(880, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.04, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.14);
+          }
+        } catch (e) {}
+      }
+
+      function applyIncomingCoords(coords, sourceLabel) {
+        if (!coords || typeof coords.latitude !== "number" || typeof coords.longitude !== "number") return;
+        lastBridgeFixAt = Date.now();
+        logMsg(sourceLabel || "BRIDGE_GPS", `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`);
+        try {
+          window.dispatchEvent(new CustomEvent("stopway:gps-position", { detail: { coords: coords } }));
+        } catch (e) {}
+        if (typeof window.__stopwayEvaluateCoords === "function") {
+          try {
+            window.__stopwayEvaluateCoords(coords);
+          } catch (e) {
+            logMsg("EVAL_ERR", String(e && e.message || e));
+          }
+        }
+      }
+
+      function handleNativeMessage(rawData) {
+        let data = rawData;
+        if (typeof data === "string") {
+          try {
+            data = JSON.parse(data);
+          } catch (e) {
+            return;
+          }
+        }
+        if (!data || typeof data !== "object") return;
+
+        const msgType = data.type || data.event || data.action || "";
+        if (msgType === "STOPWAY_GPS_POSITION" || msgType === "GPS_POSITION" || msgType === "locationUpdate") {
+          const coords = data.coords || (
+            typeof data.latitude === "number" && typeof data.longitude === "number"
+              ? { latitude: data.latitude, longitude: data.longitude, accuracy: data.accuracy || 0 }
+              : null
+          );
+          applyIncomingCoords(coords, "NATIVE_POS");
+        } else if (msgType === "STOPWAY_GPS_SIGNAL") {
+          const restored = Boolean(data.restored);
+          logMsg("NATIVE_GPS_SIG", restored ? "RESTORED" : "LOST");
+          if (typeof window.__swHandleGpsSignal === "function") {
+            window.__swHandleGpsSignal(restored);
+          }
+        } else if (msgType === "STOPWAY_PERM_STATE") {
+          logMsg("NATIVE_PERM", JSON.stringify(data));
+          try {
+            window.postMessage(data, "*");
+          } catch (e) {}
+        } else if (msgType === "STOPWAY_ALARM_SIGNAL" || msgType === "TRIGGER_ALARM") {
+          pendingAlarmPayload = data;
+          logMsg("NATIVE_ALARM", (data.kind ? data.kind + ": " : "") + (data.reason || data.message || "riasztás"));
+          const isIdle = data.kind === "IDLE_1H" || data.kind === "IDLE_1H_ALARM" ||
+            (typeof data.kind === "string" && data.kind.indexOf("IDLE_1H") === 0);
+          if (isIdle) {
+            if (typeof window.__swOpenStagnationPrompt === "function") {
+              window.__swOpenStagnationPrompt(data.title, data.message);
+            }
+          } else {
+            nudgeSoundAndVibration(true);
+            const overlay = document.getElementById("alarmOverlay");
+            if (overlay && document.visibilityState === "visible") {
+              overlay.classList.add("active");
+            }
+          }
+          if (data.coords) {
+            applyIncomingCoords(data.coords, "ALARM_POS");
+          }
+        } else if (msgType === "STOPWAY_IDLE_SIGNAL" || msgType === "STOPWAY_RECONNECT_SIGNAL") {
+          logMsg("NATIVE_SIGNAL", msgType + (data.message ? ": " + data.message : ""));
+          nudgeSoundAndVibration(false);
+        }
+      }
+
+      window.addEventListener("message", function (ev) {
+        handleNativeMessage(ev && ev.data);
+      });
+
+      window.StopWayReceive = handleNativeMessage;
+
+      function probeNow(reason) {
+        const stopBtn = document.getElementById("stopWatchBtn");
+        const isActive = Boolean(stopBtn && stopBtn.style.display !== "none");
+        logMsg("PROBE", reason + (isActive ? " (watch=ON)" : " (watch=OFF)"));
+        if (!isActive || !navigator.geolocation) return;
+
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            if (pos && pos.coords) {
+              applyIncomingCoords(pos.coords, "PROBE_GPS");
+            }
+          },
+          function (err) {
+            const sinceBridge = lastBridgeFixAt ? Math.round((Date.now() - lastBridgeFixAt) / 1000) : -1;
+            logMsg("PROBE_ERR", `${err && err.message ? err.message : "no fix"} (lastBridge=${sinceBridge}s)`);
+            try {
+              window.dispatchEvent(new CustomEvent("stopway:gps-error", { detail: { error: err } }));
+            } catch (e) {}
+          },
+          { enableHighAccuracy: true, maximumAge: 0, timeout: 9000 }
+        );
+      }
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") {
+          probeNow("resume_visible");
+          if (pendingAlarmPayload) {
+            const isIdle = pendingAlarmPayload.kind === "IDLE_1H" || pendingAlarmPayload.kind === "IDLE_1H_ALARM" ||
+              (typeof pendingAlarmPayload.kind === "string" && pendingAlarmPayload.kind.indexOf("IDLE_1H") === 0);
+            if (isIdle && typeof window.__swOpenStagnationPrompt === "function") {
+              window.__swOpenStagnationPrompt(pendingAlarmPayload.title, pendingAlarmPayload.message);
+            } else {
+              const overlay = document.getElementById("alarmOverlay");
+              if (overlay && !overlay.classList.contains("active")) {
+                overlay.classList.add("active");
+              }
+              nudgeSoundAndVibration(true);
+            }
+            pendingAlarmPayload = null;
+          }
+        } else {
+          logMsg("BG_ENTER", "alkalmazás háttérbe került");
+        }
+      });
+
+      window.addEventListener("focus", function () {
+        probeNow("window_focus");
+      });
+
+      logMsg("SURVIVAL_INIT", "Háttér-túlélő réteg aktív");
     })();
   </script>
 <script>
-/* STOPWAY_STEP1_STEP4_CLEAN_END */
+/* STOPWAY_STEP4_FROM_STEP1_PATTERN */
 (function () {
-  var step1 = document.getElementById("sw-addon-step-1");
-  var step1Mark = document.getElementById("sw-addon-step-1-mark");
-  var step4 = document.getElementById("sw-addon-step-4");
+  var step4Btn = document.getElementById("sw-addon-step-4");
   var step4Mark = document.getElementById("sw-addon-step-4-mark");
+  var step4PollTimer = null;
 
-  var perm = {
-    locationEnabled: false,
-    locationPermission: false,
+  var s4State = {
     notificationPermission: false,
     overlayEnabled: false
   };
 
-  function paintButton(btn, mark, active) {
-    if (!btn) return;
-    btn.classList.toggle("done", Boolean(active));
-    if (mark) {
-      mark.textContent = active ? "✓" : "○";
-      mark.classList.toggle("ok", Boolean(active));
-    }
-  }
-
-  function invokeNative(method, dataObj) {
-    var payload = JSON.stringify(dataObj || {});
-    var ok = false;
+  function postStep4Bridge(action, payload) {
+    var msg = Object.assign({ source: "stopway_v6", action: action }, payload || {});
     try {
-      if (window.StopWayNative && typeof window.StopWayNative[method] === "function") {
-        window.StopWayNative[method](payload);
-        ok = true;
+      if (window.StopWayNative && typeof window.StopWayNative[action] === "function") {
+        window.StopWayNative[action](JSON.stringify(msg));
       }
     } catch (e) {}
     try {
-      if (window.Android && typeof window.Android[method] === "function") {
-        window.Android[method](payload);
-        ok = true;
+      if (window.Android && typeof window.Android[action] === "function") {
+        window.Android[action](JSON.stringify(msg));
       }
     } catch (e) {}
-    if (!ok) {
-      try {
-        window.location.href = "stopway://" + encodeURIComponent(method) + "?data=" + encodeURIComponent(payload);
-      } catch (e) {}
+    try {
+      window.dispatchEvent(new CustomEvent("stopway:bridge-command", { detail: msg }));
+    } catch (e) {}
+  }
+
+  function applyStep4Light() {
+    var lit = Boolean(s4State.notificationPermission && s4State.overlayEnabled);
+    if (step4Btn) {
+      step4Btn.classList.toggle("done", lit);
+    }
+    if (step4Mark) {
+      step4Mark.textContent = lit ? "✓" : "○";
+      step4Mark.classList.toggle("ok", lit);
     }
   }
 
-  function refreshStep1AndStep4() {
-    paintButton(step1, step1Mark, Boolean(perm.locationEnabled && perm.locationPermission));
-    paintButton(step4, step4Mark, Boolean(perm.notificationPermission && perm.overlayEnabled));
+  function stopStep4Poll() {
+    if (step4PollTimer) {
+      clearInterval(step4PollTimer);
+      step4PollTimer = null;
+    }
   }
 
-  if (step1) {
-    step1.addEventListener("click", function (ev) {
+  if (step4Btn) {
+    step4Btn.addEventListener("click", function (ev) {
       ev.preventDefault();
-      invokeNative("openLocationSettings", { step: 1 });
-    });
-  }
+      ev.stopPropagation();
+      if (typeof ev.stopImmediatePropagation === "function") {
+        ev.stopImmediatePropagation();
+      }
+      postStep4Bridge("openAppDetailsSettings", { step: 4 });
+      postStep4Bridge("checkLocationService", { step: 4 });
 
-  if (step4) {
-    step4.addEventListener("click", function (ev) {
-      ev.preventDefault();
-      invokeNative("openAppDetailsSettings", { step: 4 });
-    });
+      stopStep4Poll();
+      step4PollTimer = setInterval(function () {
+        var backdrop = document.getElementById("sw-addon-check-backdrop");
+        if (!backdrop || !backdrop.classList.contains("open")) {
+          stopStep4Poll();
+          return;
+        }
+        postStep4Bridge("checkLocationService", { step: 4 });
+      }, 1500);
+    }, true);
   }
 
   window.addEventListener("message", function (ev) {
-    var msg = ev && ev.data;
-    if (!msg || typeof msg !== "object" || msg.type !== "STOPWAY_PERM_STATE") return;
-    if (typeof msg.locationEnabled === "boolean") perm.locationEnabled = msg.locationEnabled;
-    if (typeof msg.locationPermission === "boolean") perm.locationPermission = msg.locationPermission;
-    if (typeof msg.notificationPermission === "boolean") perm.notificationPermission = msg.notificationPermission;
-    if (typeof msg.overlayEnabled === "boolean") perm.overlayEnabled = msg.overlayEnabled;
-    refreshStep1AndStep4();
+    var data = ev && ev.data;
+    if (!data || typeof data !== "object" || data.type !== "STOPWAY_PERM_STATE") return;
+    if (typeof data.notificationPermission === "boolean") {
+      s4State.notificationPermission = data.notificationPermission;
+    } else if (typeof data.notificationsEnabled === "boolean") {
+      s4State.notificationPermission = data.notificationsEnabled;
+    }
+    if (typeof data.overlayEnabled === "boolean") {
+      s4State.overlayEnabled = data.overlayEnabled;
+    }
+    applyStep4Light();
   });
 
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) {
-      invokeNative("checkLocationService", {});
+      postStep4Bridge("checkLocationService", { step: 4 });
     }
   });
 
-  refreshStep1AndStep4();
+  applyStep4Light();
   setTimeout(function () {
-    invokeNative("checkLocationService", {});
-  }, 150);
+    postStep4Bridge("checkLocationService", { step: 4 });
+  }, 200);
 })();
 </script>
 
