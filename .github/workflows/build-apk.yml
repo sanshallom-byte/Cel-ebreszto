@@ -27,6 +27,109 @@ jobs:
       - name: Függőségek telepítése
         run: npm install
 
+      - name: 3-as kétlépcsős és 4-es felirat javítása
+        run: |
+          python3 - << 'PYEOF'
+          from pathlib import Path
+          import glob
+          new_text = "Kérlek a beállításoknál a felső gombbal engedélyezd az üzeneteket, és az utolsó előtti gombbal pedig, hogy felszínre ugorhassak riasztáskor. Beállításokhoz katt ide."
+          old_text = "Engedélyezd az Értesítések (első sor) és a Megjelenés legfelül (utolsó előtti sor) engedélyeket. Kattints ide a beállításokhoz."
+          candidates = []
+          for p in ["www/index.html", "index.html"]:
+              if Path(p).exists():
+                  candidates.append(Path(p))
+          for path in candidates:
+              raw = path.read_text(encoding="utf-8", errors="ignore")
+              if old_text in raw:
+                  raw = raw.replace(old_text, new_text)
+              marker = "STOPWAY_STEP3_2STEP_STEP4_GUIDE_FIX"
+              if marker not in raw:
+                  patch = """
+          <script>
+          /* STOPWAY_STEP3_2STEP_STEP4_GUIDE_FIX */
+          (function(){
+            var NEW_TEXT = "Kérlek a beállításoknál a felső gombbal engedélyezd az üzeneteket, és az utolsó előtti gombbal pedig, hogy felszínre ugorhassak riasztáskor. Beállításokhoz katt ide.";
+            function callNative(fn){
+              try{ if(window.StopWayNative && window.StopWayNative[fn]){ window.StopWayNative[fn]("{}"); return; } }catch(e){}
+              try{ if(window.Android && window.Android[fn]){ window.Android[fn]("{}"); return; } }catch(e){}
+            }
+            function findEl(ids){
+              for(var i=0;i<ids.length;i++){ var el=document.getElementById(ids[i]); if(el) return el; }
+              return null;
+            }
+            function makeModal(){
+              var bg=document.createElement("div");
+              bg.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;";
+              var box=document.createElement("div");
+              box.style.cssText="background:#fff;border-radius:16px;padding:22px;max-width:360px;width:100%;text-align:center;";
+              bg.appendChild(box);
+              return {bg:bg, box:box};
+            }
+            function showStep3First(){
+              var m=makeModal();
+              m.box.innerHTML="";
+              var t=document.createElement("div"); t.style.cssText="font-weight:700;font-size:18px;margin-bottom:10px;"; t.textContent="Engedélyezed, hogy a háttérben is vegye a helyadatokat?";
+              var d=document.createElement("div"); d.style.cssText="font-size:14px;margin-bottom:18px;"; d.textContent="Ha nem engedélyezed, háttérben vagy képernyőzár alatt leállhat a figyelés.";
+              var yes=document.createElement("button"); yes.textContent="Engedélyezem"; yes.style.cssText="width:100%;padding:13px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-weight:700;margin-bottom:10px;";
+              var no=document.createElement("button"); no.textContent="Nem engedélyezem"; no.style.cssText="width:100%;padding:13px;border:0;border-radius:10px;background:#e5e7eb;font-weight:700;";
+              m.box.appendChild(t); m.box.appendChild(d); m.box.appendChild(yes); m.box.appendChild(no);
+              document.body.appendChild(m.bg);
+              yes.onclick=function(){ document.body.removeChild(m.bg); callNative("enableBackgroundAndNonstopGps"); };
+              no.onclick=function(){ document.body.removeChild(m.bg); showStep3Confirm(); };
+            }
+            function showStep3Confirm(){
+              var m=makeModal();
+              m.box.innerHTML="";
+              var t=document.createElement("div"); t.style.cssText="font-weight:700;font-size:18px;margin-bottom:10px;"; t.textContent="Biztos, hogy nem engedélyezed?";
+              var d=document.createElement("div"); d.style.cssText="font-size:14px;margin-bottom:18px;"; d.textContent="Ha nem engedélyezed, a háttérben vagy képernyőzár alatt leáll a figyelés.";
+              var back=document.createElement("button"); back.textContent="Vissza az engedélyezéshez"; back.style.cssText="width:100%;padding:13px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-weight:700;margin-bottom:10px;";
+              var deny=document.createElement("button"); deny.textContent="Biztos, hogy nem engedélyezem"; deny.style.cssText="width:100%;padding:13px;border:0;border-radius:10px;background:#e5e7eb;font-weight:700;";
+              m.box.appendChild(t); m.box.appendChild(d); m.box.appendChild(back); m.box.appendChild(deny);
+              document.body.appendChild(m.bg);
+              back.onclick=function(){ document.body.removeChild(m.bg); showStep3First(); };
+              deny.onclick=function(){ document.body.removeChild(m.bg); callNative("disableBackgroundLocation"); };
+            }
+            function setup(){
+              var step3=findEl(["sw-addon-step-3"]);
+              var step4=findEl(["sw-addon-step-4"]);
+              var warn=findEl(["sw-addon-warn-box"]);
+              if(warn){
+                warn.textContent=NEW_TEXT;
+                warn.style.cursor="pointer";
+                warn.style.display="none";
+                warn.onclick=function(e){ if(e){ e.preventDefault(); e.stopPropagation(); } callNative("openAppDetailsSettings"); };
+              }
+              if(step4){
+                step4.addEventListener("click", function(e){
+                  if(e){ e.preventDefault(); e.stopPropagation(); }
+                  if(warn){ warn.style.display="block"; warn.textContent=NEW_TEXT; }
+                }, true);
+              }
+              if(step3){
+                step3.addEventListener("click", function(e){
+                  if(e){ e.preventDefault(); e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation(); }
+                  showStep3First();
+                }, true);
+              }
+              window.StopWayReceive = window.StopWayReceive || function(msg){
+                if(msg && msg.type==="STOPWAY_PERM_STATE" && msg.notificationPermission && msg.overlayEnabled){
+                  if(step4){ step4.classList.add("done"); }
+                  var mark=findEl(["sw-addon-step-4-mark"]); if(mark) mark.textContent="✓";
+                  if(warn){ warn.style.display="none"; }
+                }
+              };
+            }
+            if(document.readyState==="loading"){ document.addEventListener("DOMContentLoaded", setup); } else { setup(); }
+          })();
+          </script>
+          """
+                  if "</body>" in raw:
+                      raw = raw.replace("</body>", patch + "\n</body>", 1)
+                  else:
+                      raw = raw + patch
+              path.write_text(raw, encoding="utf-8")
+          PYEOF
+
       - name: Capacitor Android projekt létrehozása és szinkronizálása
         run: |
           npm run build || true
@@ -491,6 +594,11 @@ jobs:
                   handleIntentAlert(getIntent());
               }}
               @Override
+              protected void onResume() {{
+                  super.onResume();
+                  pushCurrentStatusToWebView(true);
+              }}
+              @Override
               protected void onNewIntent(Intent intent) {{
                   super.onNewIntent(intent);
                   setIntent(intent);
@@ -705,7 +813,9 @@ jobs:
                   final boolean locEnabled = isLocationProviderOn();
                   final boolean locPerm = hasLocationPermission();
                   final boolean bgActive = locEnabled && locPerm && StopWayLocationService.isServiceRunning;
-                  final String key = locEnabled + ":" + locPerm + ":" + bgActive;
+                  final boolean notifPerm = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+                  final boolean overlayPerm = Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this);
+                  final String key = locEnabled + ":" + locPerm + ":" + bgActive + ":" + notifPerm + ":" + overlayPerm;
                   final long now = System.currentTimeMillis();
                   if (key.equals(lastStatusKey)) {{
                       if ((now - lastStatusPushMs) < 5000L) {{
@@ -722,7 +832,8 @@ jobs:
                       if (getBridge() == null || getBridge().getWebView() == null) return;
                       String js = "javascript:(function(){{" +
                           "var msg={{type:'STOPWAY_PERM_STATE',locationEnabled:" + locEnabled +
-                          ",locationPermission:" + locPerm + ",backgroundEnabled:" + bgActive + "}};" +
+                          ",locationPermission:" + locPerm + ",backgroundEnabled:" + bgActive +
+                          ",notificationPermission:" + notifPerm + ",overlayEnabled:" + overlayPerm + "}};" +
                           "if(window.StopWayReceive){{window.StopWayReceive(msg);}}" +
                           "}})();";
                       getBridge().getWebView().evaluateJavascript(js, null);
