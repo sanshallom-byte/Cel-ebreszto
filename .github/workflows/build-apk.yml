@@ -1,4 +1,4 @@
-name: Build 【entity-Android¦canonical_name=Android】 APK
+name: Build Android APK
 
 on:
   push:
@@ -27,52 +27,52 @@ jobs:
       - name: Függőségek telepítése
         run: npm install
 
-      - name: Capacitor 【entity-Android¦canonical_name=Android】 projekt létrehozása és szinkronizálása
+      - name: Capacitor Android projekt létrehozása és szinkronizálása
         run: |
           npm run build || true
-          if [ ! -d "【entity-android¦canonical_name=Android】" ]; then
-            npx cap add 【entity-android¦canonical_name=Android】
+          if [ ! -d "android" ]; then
+            npx cap add android
           else
-            npx cap sync 【entity-android¦canonical_name=Android】 || true
+            npx cap sync android || true
           fi
-          touch 【entity-android¦canonical_name=Android】/capacitor.settings.gradle
+          touch android/capacitor.settings.gradle
       - name: GPS, háttérszolgáltatás, értesítés, rezgés, hangerő és hálózati engedélyek hozzáadása
         run: |
-          MANIFEST="【entity-android¦canonical_name=Android】/app/src/main/AndroidManifest.xml"
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
           if [ -f "$MANIFEST" ]; then
             python3 - << 'PYEOF'
-          p = "【entity-android¦canonical_name=Android】/app/src/main/AndroidManifest.xml"
+          p = "android/app/src/main/AndroidManifest.xml"
           with open(p, "r", encoding="utf-8") as f:
               txt = f.read()
           perms = [
-              "【entity-android¦canonical_name=Android】.permission.ACCESS_FINE_LOCATION",
-              "【entity-android¦canonical_name=Android】.permission.ACCESS_COARSE_LOCATION",
-              "【entity-android¦canonical_name=Android】.permission.ACCESS_BACKGROUND_LOCATION",
-              "【entity-android¦canonical_name=Android】.permission.FOREGROUND_SERVICE",
-              "【entity-android¦canonical_name=Android】.permission.FOREGROUND_SERVICE_LOCATION",
-              "【entity-android¦canonical_name=Android】.permission.POST_NOTIFICATIONS",
-              "【entity-android¦canonical_name=Android】.permission.WAKE_LOCK",
-              "【entity-android¦canonical_name=Android】.permission.VIBRATE",
-              "【entity-android¦canonical_name=Android】.permission.USE_FULL_SCREEN_INTENT",
-              "【entity-android¦canonical_name=Android】.permission.MODIFY_AUDIO_SETTINGS",
-              "【entity-android¦canonical_name=Android】.permission.SYSTEM_ALERT_WINDOW",
-              "【entity-android¦canonical_name=Android】.permission.INTERNET"
+              "android.permission.ACCESS_FINE_LOCATION",
+              "android.permission.ACCESS_COARSE_LOCATION",
+              "android.permission.ACCESS_BACKGROUND_LOCATION",
+              "android.permission.FOREGROUND_SERVICE",
+              "android.permission.FOREGROUND_SERVICE_LOCATION",
+              "android.permission.POST_NOTIFICATIONS",
+              "android.permission.WAKE_LOCK",
+              "android.permission.VIBRATE",
+              "android.permission.USE_FULL_SCREEN_INTENT",
+              "android.permission.MODIFY_AUDIO_SETTINGS",
+              "android.permission.SYSTEM_ALERT_WINDOW",
+              "android.permission.INTERNET"
           ]
           for perm in perms:
-              tag = f'<uses-permission 【entity-android¦canonical_name=Android】:name="{perm}" />'
+              tag = f'<uses-permission android:name="{perm}" />'
               if tag not in txt:
                   txt = txt.replace("<application", tag + "\n    <application", 1)
-          if "<activity" in txt and "【entity-android¦canonical_name=Android】:showWhenLocked" not in txt:
+          if "<activity" in txt and "android:showWhenLocked" not in txt:
               txt = txt.replace(
                   "<activity",
-                  '<activity\n            【entity-android¦canonical_name=Android】:showWhenLocked="true"\n            【entity-android¦canonical_name=Android】:turnScreenOn="true"',
+                  '<activity\n            android:showWhenLocked="true"\n            android:turnScreenOn="true"',
                   1
               )
           service_tag = """        <service
-              【entity-android¦canonical_name=Android】:name=".StopWayLocationService"
-              【entity-android¦canonical_name=Android】:enabled="true"
-              【entity-android¦canonical_name=Android】:exported="false"
-              【entity-android¦canonical_name=Android】:foregroundServiceType="location" />"""
+              android:name=".StopWayLocationService"
+              android:enabled="true"
+              android:exported="false"
+              android:foregroundServiceType="location" />"""
           if "StopWayLocationService" not in txt:
               txt = txt.replace("</application>", service_tag + "\n    </application>", 1)
           with open(p, "w", encoding="utf-8") as f:
@@ -83,8 +83,8 @@ jobs:
         run: |
           python3 - << 'PYEOF'
           import glob, os, re
-          matches = glob.glob("【entity-android¦canonical_name=Android】/app/src/main/java/**/MainActivity.java", recursive=True)
-          main_java = matches[0] if matches else "【entity-android¦canonical_name=Android】/app/src/main/java/com/example/app/MainActivity.java"
+          matches = glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True)
+          main_java = matches[0] if matches else "android/app/src/main/java/com/example/app/MainActivity.java"
           os.makedirs(os.path.dirname(main_java), exist_ok=True)
           pkg_name = "com.example.app"
           if os.path.exists(main_java):
@@ -92,29 +92,29 @@ jobs:
                   m = re.search(r"^package\s+([^;]+);", f.read(), re.MULTILINE)
                   if m:
                       pkg_name = m.group(1).strip()
-          pkg_dir = os.path.join("【entity-android¦canonical_name=Android】/app/src/main/java", *pkg_name.split("."))
+          pkg_dir = os.path.join("android/app/src/main/java", *pkg_name.split("."))
           os.makedirs(pkg_dir, exist_ok=True)
           service_code = f"""package {pkg_name};
-          import 【entity-android¦canonical_name=Android】.Manifest;
-          import 【entity-android¦canonical_name=Android】.app.Notification;
-          import 【entity-android¦canonical_name=Android】.app.NotificationChannel;
-          import 【entity-android¦canonical_name=Android】.app.NotificationManager;
-          import 【entity-android¦canonical_name=Android】.app.PendingIntent;
-          import 【entity-android¦canonical_name=Android】.app.Service;
-          import 【entity-android¦canonical_name=Android】.content.Context;
-          import 【entity-android¦canonical_name=Android】.content.Intent;
-          import 【entity-android¦canonical_name=Android】.content.pm.PackageManager;
-          import 【entity-android¦canonical_name=Android】.location.Location;
-          import 【entity-android¦canonical_name=Android】.location.LocationListener;
-          import 【entity-android¦canonical_name=Android】.location.LocationManager;
-          import 【entity-android¦canonical_name=Android】.os.Build;
-          import 【entity-android¦canonical_name=Android】.os.Bundle;
-          import 【entity-android¦canonical_name=Android】.os.Handler;
-          import 【entity-android¦canonical_name=Android】.os.IBinder;
-          import 【entity-android¦canonical_name=Android】.os.Looper;
-          import 【entity-android¦canonical_name=Android】.os.PowerManager;
-          import 【entity-android¦canonical_name=Android】.os.VibrationEffect;
-          import 【entity-android¦canonical_name=Android】.os.Vibrator;
+          import android.Manifest;
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.app.Service;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.pm.PackageManager;
+          import android.location.Location;
+          import android.location.LocationListener;
+          import android.location.LocationManager;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.IBinder;
+          import android.os.Looper;
+          import android.os.PowerManager;
+          import android.os.VibrationEffect;
+          import android.os.Vibrator;
           import androidx.core.app.ActivityCompat;
           import androidx.core.app.NotificationCompat;
           public class StopWayLocationService extends Service {{
@@ -826,7 +826,7 @@ jobs:
           fi
           if [ -n "$ICON_SRC" ]; then
             rm -rf android/app/src/main/res/mipmap-anydpi-v26
-            for dir in 【entity-android¦canonical_name=Android】/app/src/main/res/mipmap-*dpi; do
+            for dir in android/app/src/main/res/mipmap-*dpi; do
               if [ -d "$dir" ]; then
                 cp "$ICON_SRC" "$dir/ic_launcher.png"
                 cp "$ICON_SRC" "$dir/ic_launcher_round.png"
