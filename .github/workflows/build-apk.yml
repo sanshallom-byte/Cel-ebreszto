@@ -241,4 +241,21 @@ jobs:
             public class StopWayBridge {
               @JavascriptInterface public void openLocationSettings(String json) { runOnUiThread(() -> { try { startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)); } catch (Exception ex) { openAppDetailsSettings(json); } }); }
               @JavascriptInterface public void openAppDetailsSettings(String json) { runOnUiThread(() -> { try { Intent it = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS); it.setData(Uri.parse("package:" + getPackageName())); startActivity(it); } catch (Exception ex) {} }); }
-              @JavascriptInterface public void enableBackgroundAndNonstopGps(String json) { startServiceAction(StopWayLocationService.ACTION_START
+              @JavascriptInterface public void enableBackgroundAndNonstopGps(String json) { startServiceAction(StopWayLocationService.ACTION_START); pushPermissionState(); }
+              @JavascriptInterface public void ensureBackgroundRunning(String json) { startServiceAction(StopWayLocationService.ACTION_START); }
+              @JavascriptInterface public void startNonstopLocation(String json) { startServiceAction(StopWayLocationService.ACTION_START); }
+              @JavascriptInterface public void pollLocation(String json) { startServiceAction(StopWayLocationService.ACTION_POLL); }
+              @JavascriptInterface public void disableBackgroundLocation(String json) { startServiceAction(StopWayLocationService.ACTION_STOP); pushPermissionState(); }
+              @JavascriptInterface public void checkLocationService(String json) { pushPermissionState(); }
+            }
+          }
+          EOF
+      - name: Assemble debug APK
+        run: |
+          cd android
+          ./gradlew assembleDebug
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: stopway-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
