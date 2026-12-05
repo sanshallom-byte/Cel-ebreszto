@@ -27,28 +27,26 @@ jobs:
       - name: Függőségek telepítése
         run: npm install
 
-      - name: 3-as szövegszín és 4-es köztes gomb javítása
+      - name: 4-es gomb nyelvfüggetlen + hamis zöld javítása
         run: |
           python3 - << 'PYEOF'
           from pathlib import Path
-          new_text = "Kérlek a beállításoknál a felső gombbal engedélyezd az üzeneteket, és az utolsó előtti gombbal pedig, hogy felszínre ugorhassak riasztáskor. Beállításokhoz katt ide."
-          old_text = "Engedélyezd az Értesítések (első sor) és a Megjelenés legfelül (utolsó előtti sor) engedélyeket. Kattints ide a beállításokhoz."
           candidates = []
           for p in ["www/index.html", "index.html"]:
               if Path(p).exists():
                   candidates.append(Path(p))
           for path in candidates:
               raw = path.read_text(encoding="utf-8", errors="ignore")
-              if old_text in raw:
-                  raw = raw.replace(old_text, new_text)
-              marker = "STOPWAY_STEP3_2STEP_STEP4_GUIDE_FIX_V2"
+              marker = "STOPWAY_STEP4_LANG_FALSEGREEN_FIX_V3"
               if marker not in raw:
                   patch = """
           <script>
-          /* STOPWAY_STEP3_2STEP_STEP4_GUIDE_FIX_V2 */
+          /* STOPWAY_STEP4_LANG_FALSEGREEN_FIX_V3 */
           (function(){
-            var NEW_TEXT = "Kérlek a beállításoknál a felső gombbal engedélyezd az üzeneteket, és az utolsó előtti gombbal pedig, hogy felszínre ugorhassak riasztáskor. Beállításokhoz katt ide.";
-            var guideShown = false;
+            var isHu = ((document.documentElement.lang||"") + " " + (navigator.language||"") + " " + (navigator.userLanguage||"")).toLowerCase().indexOf("hu")>=0;
+            var NEW_TEXT_HU = "Kérlek a beállításoknál a felső gombbal engedélyezd az üzeneteket, és az utolsó előtti gombbal pedig, hogy felszínre ugorhassak riasztáskor. Beállításokhoz katt ide.";
+            var NEW_TEXT_EN = "Please in settings enable messages with the top button, and with the second-to-last button allow me to pop to the surface on alarm. Click here for settings.";
+            var NEW_TEXT = isHu ? NEW_TEXT_HU : NEW_TEXT_EN;
             var wentToSettings = false;
             function callNative(fn){
               try{ if(window.StopWayNative && window.StopWayNative[fn]){ window.StopWayNative[fn]("{}"); return; } }catch(e){}
@@ -60,8 +58,16 @@ jobs:
             }
             function isStep4El(el){
               if(!el || !el.textContent) return false;
-              var t = el.textContent || "";
-              return t.indexOf("riasztásokat küldjön")>=0 || t.indexOf("üzeneteket és riasztásokat")>=0;
+              var t = (el.textContent||"").toLowerCase();
+              if(t.indexOf("riasztásokat küldjön")>=0) return true;
+              if(t.indexOf("üzeneteket és riasztásokat")>=0) return true;
+              if(t.indexOf("send messages")>=0) return true;
+              if(t.indexOf("send notifications")>=0) return true;
+              if(t.indexOf("allow it to send")>=0) return true;
+              if(t.indexOf("send alerts")>=0) return true;
+              if(t.indexOf("messages and alerts")>=0) return true;
+              if(t.indexOf("messages and notifications")>=0) return true;
+              return false;
             }
             function findStep4(){
               var byId = findById(["sw-addon-step-4"]);
@@ -70,39 +76,9 @@ jobs:
               var best=null;
               for(var i=0;i<all.length;i++){
                 var el=all[i];
-                if(isStep4El(el) && el.textContent.length<220){ if(!best || el.textContent.length<best.textContent.length) best=el; }
+                if(isStep4El(el) && el.textContent.length<260){ if(!best || el.textContent.length<best.textContent.length) best=el; }
               }
               return best;
-            }
-            function makeModal(){
-              var bg=document.createElement("div");
-              bg.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;";
-              var box=document.createElement("div");
-              box.style.cssText="background:#ffffff;border-radius:16px;padding:22px;max-width:360px;width:100%;text-align:center;color:#111827;";
-              bg.appendChild(box);
-              return {bg:bg, box:box};
-            }
-            function showStep3First(){
-              var m=makeModal();
-              var t=document.createElement("div"); t.style.cssText="font-weight:800;font-size:18px;margin-bottom:10px;color:#111827;"; t.textContent="Engedélyezed, hogy a háttérben is vegye a helyadatokat?";
-              var d=document.createElement("div"); d.style.cssText="font-size:14px;line-height:1.4;margin-bottom:18px;color:#111827;"; d.textContent="Ha nem engedélyezed, háttérben vagy képernyőzár alatt leállhat a figyelés.";
-              var yes=document.createElement("button"); yes.textContent="Engedélyezem"; yes.style.cssText="width:100%;padding:13px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-weight:700;margin-bottom:10px;";
-              var no=document.createElement("button"); no.textContent="Nem engedélyezem"; no.style.cssText="width:100%;padding:13px;border:0;border-radius:10px;background:#e5e7eb;color:#111827;font-weight:700;";
-              m.box.appendChild(t); m.box.appendChild(d); m.box.appendChild(yes); m.box.appendChild(no);
-              document.body.appendChild(m.bg);
-              yes.onclick=function(){ document.body.removeChild(m.bg); callNative("enableBackgroundAndNonstopGps"); };
-              no.onclick=function(){ document.body.removeChild(m.bg); showStep3Confirm(); };
-            }
-            function showStep3Confirm(){
-              var m=makeModal();
-              var t=document.createElement("div"); t.style.cssText="font-weight:800;font-size:18px;margin-bottom:10px;color:#111827;"; t.textContent="Biztos, hogy nem engedélyezed?";
-              var d=document.createElement("div"); d.style.cssText="font-size:14px;line-height:1.4;margin-bottom:18px;color:#111827;"; d.textContent="Ha nem engedélyezed, a háttérben vagy képernyőzár alatt leáll a figyelés.";
-              var back=document.createElement("button"); back.textContent="Vissza az engedélyezéshez"; back.style.cssText="width:100%;padding:13px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-weight:700;margin-bottom:10px;";
-              var deny=document.createElement("button"); deny.textContent="Biztos, hogy nem engedélyezem"; deny.style.cssText="width:100%;padding:13px;border:0;border-radius:10px;background:#e5e7eb;color:#111827;font-weight:700;";
-              m.box.appendChild(t); m.box.appendChild(d); m.box.appendChild(back); m.box.appendChild(deny);
-              document.body.appendChild(m.bg);
-              back.onclick=function(){ document.body.removeChild(m.bg); showStep3First(); };
-              deny.onclick=function(){ document.body.removeChild(m.bg); callNative("disableBackgroundLocation"); };
             }
             function markStep4Done(){
               var s4=findStep4();
@@ -115,11 +91,10 @@ jobs:
               }
               var g=document.getElementById("stopway-step4-guide");
               if(g) g.style.display="none";
-              guideShown=false;
             }
             function showStep4Guide(){
               var old=document.getElementById("stopway-step4-guide");
-              if(old){ old.style.display="block"; return; }
+              if(old){ old.textContent=NEW_TEXT; old.style.display="block"; return; }
               var g=document.createElement("div");
               g.id="stopway-step4-guide";
               g.textContent=NEW_TEXT;
@@ -128,22 +103,25 @@ jobs:
               var s4=findStep4();
               if(s4 && s4.parentNode){ s4.parentNode.insertBefore(g, s4.nextSibling); }
               else { document.body.appendChild(g); }
-              guideShown=true;
               g.scrollIntoView({block:"nearest", behavior:"smooth"});
             }
-            function setup(){
-              var step3=findById(["sw-addon-step-3"]);
-              if(step3){
-                step3.addEventListener("click", function(e){
-                  if(e){ e.preventDefault(); e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation(); }
-                  showStep3First();
-                }, true);
+            function onReturnFromSettings(){
+              if(!wentToSettings) return;
+              wentToSettings=false;
+              // Csak akkor zöldítünk, ha tényleg megvan az üzenet-engedély. Ha csak visszaléptél, marad a barnás gomb.
+              var perm = "";
+              try{ perm = (window.Notification && window.Notification.permission) || ""; }catch(e){}
+              if(perm==="granted"){
+                setTimeout(markStep4Done, 300);
+              } else {
+                setTimeout(showStep4Guide, 300);
               }
+            }
+            function setup(){
               document.addEventListener("click", function(e){
-                var t=e.target;
-                var node=t;
+                var node=e.target;
                 while(node && node!==document.body){
-                  if(isStep4El(node) && node.textContent.length<220){
+                  if(isStep4El(node) && node.textContent.length<260){
                     if(e){ e.preventDefault(); e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation(); }
                     showStep4Guide();
                     return false;
@@ -151,12 +129,15 @@ jobs:
                   node=node.parentNode;
                 }
               }, true);
-              document.addEventListener("visibilitychange", function(){
-                if(!document.hidden && wentToSettings){ wentToSettings=false; setTimeout(markStep4Done, 400); }
-              });
-              window.addEventListener("focus", function(){
-                if(wentToSettings){ wentToSettings=false; setTimeout(markStep4Done, 400); }
-              });
+              document.addEventListener("visibilitychange", function(){ if(!document.hidden) onReturnFromSettings(); });
+              window.addEventListener("focus", onReturnFromSettings);
+              var s4=findStep4();
+              if(s4 && window.MutationObserver){
+                new MutationObserver(function(){
+                  var cls = s4.className || "";
+                  if(cls.indexOf("done")>=0 || cls.indexOf("checked")>=0){ var g=document.getElementById("stopway-step4-guide"); if(g) g.style.display="none"; }
+                }).observe(s4, {attributes:true, attributeFilter:["class"]});
+              }
             }
             if(document.readyState==="loading"){ document.addEventListener("DOMContentLoaded", setup); } else { setup(); }
           })();
