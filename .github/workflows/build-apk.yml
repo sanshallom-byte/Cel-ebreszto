@@ -27,7 +27,7 @@ jobs:
       - name: Függőségek telepítése
         run: npm install
 
-      - name: 4-es gomb nyelvfüggetlen + hamis zöld javítása
+      - name: 3-as kétlépcsős + 4-es nyelv és zöld javítása együtt
         run: |
           python3 - << 'PYEOF'
           from pathlib import Path
@@ -37,16 +37,14 @@ jobs:
                   candidates.append(Path(p))
           for path in candidates:
               raw = path.read_text(encoding="utf-8", errors="ignore")
-              marker = "STOPWAY_STEP4_LANG_FALSEGREEN_FIX_V3"
+              marker = "STOPWAY_STEP3_STEP4_COMBINED_FIX_V4"
               if marker not in raw:
                   patch = """
           <script>
-          /* STOPWAY_STEP4_LANG_FALSEGREEN_FIX_V3 */
+          /* STOPWAY_STEP3_STEP4_COMBINED_FIX_V4 */
           (function(){
             var isHu = ((document.documentElement.lang||"") + " " + (navigator.language||"") + " " + (navigator.userLanguage||"")).toLowerCase().indexOf("hu")>=0;
-            var NEW_TEXT_HU = "Kérlek a beállításoknál a felső gombbal engedélyezd az üzeneteket, és az utolsó előtti gombbal pedig, hogy felszínre ugorhassak riasztáskor. Beállításokhoz katt ide.";
-            var NEW_TEXT_EN = "Please in settings enable messages with the top button, and with the second-to-last button allow me to pop to the surface on alarm. Click here for settings.";
-            var NEW_TEXT = isHu ? NEW_TEXT_HU : NEW_TEXT_EN;
+            var NEW_TEXT = isHu ? "Kérlek a beállításoknál a felső gombbal engedélyezd az üzeneteket, és az utolsó előtti gombbal pedig, hogy felszínre ugorhassak riasztáskor. Beállításokhoz katt ide." : "Please in settings enable messages with the top button, and with the second-to-last button allow me to pop to the surface on alarm. Click here for settings.";
             var wentToSettings = false;
             function callNative(fn){
               try{ if(window.StopWayNative && window.StopWayNative[fn]){ window.StopWayNative[fn]("{}"); return; } }catch(e){}
@@ -80,6 +78,36 @@ jobs:
               }
               return best;
             }
+            function makeModal(){
+              var bg=document.createElement("div");
+              bg.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;";
+              var box=document.createElement("div");
+              box.style.cssText="background:#ffffff;border-radius:16px;padding:22px;max-width:360px;width:100%;text-align:center;color:#111827;";
+              bg.appendChild(box);
+              return {bg:bg, box:box};
+            }
+            function showStep3First(){
+              var m=makeModal();
+              var t=document.createElement("div"); t.style.cssText="font-weight:800;font-size:18px;margin-bottom:10px;color:#111827;"; t.textContent = isHu ? "Engedélyezed, hogy a háttérben is vegye a helyadatokat?" : "Allow location in the background?";
+              var d=document.createElement("div"); d.style.cssText="font-size:14px;line-height:1.4;margin-bottom:18px;color:#111827;"; d.textContent = isHu ? "Ha nem engedélyezed, háttérben vagy képernyőzár alatt leállhat a figyelés." : "If you do not allow it, monitoring may stop in the background or with the screen locked.";
+              var yes=document.createElement("button"); yes.textContent = isHu ? "Engedélyezem" : "Allow"; yes.style.cssText="width:100%;padding:13px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-weight:700;margin-bottom:10px;";
+              var no=document.createElement("button"); no.textContent = isHu ? "Nem engedélyezem" : "Do not allow"; no.style.cssText="width:100%;padding:13px;border:0;border-radius:10px;background:#e5e7eb;color:#111827;font-weight:700;";
+              m.box.appendChild(t); m.box.appendChild(d); m.box.appendChild(yes); m.box.appendChild(no);
+              document.body.appendChild(m.bg);
+              yes.onclick=function(){ document.body.removeChild(m.bg); callNative("enableBackgroundAndNonstopGps"); };
+              no.onclick=function(){ document.body.removeChild(m.bg); showStep3Confirm(); };
+            }
+            function showStep3Confirm(){
+              var m=makeModal();
+              var t=document.createElement("div"); t.style.cssText="font-weight:800;font-size:18px;margin-bottom:10px;color:#111827;"; t.textContent = isHu ? "Biztos, hogy nem engedélyezed?" : "Are you sure you do not allow it?";
+              var d=document.createElement("div"); d.style.cssText="font-size:14px;line-height:1.4;margin-bottom:18px;color:#111827;"; d.textContent = isHu ? "Ha nem engedélyezed, a háttérben vagy képernyőzár alatt leáll a figyelés." : "If you do not allow it, monitoring will stop in the background or with the screen locked.";
+              var back=document.createElement("button"); back.textContent = isHu ? "Vissza az engedélyezéshez" : "Back to allowing"; back.style.cssText="width:100%;padding:13px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-weight:700;margin-bottom:10px;";
+              var deny=document.createElement("button"); deny.textContent = isHu ? "Biztos, hogy nem engedélyezem" : "Sure, I do not allow"; deny.style.cssText="width:100%;padding:13px;border:0;border-radius:10px;background:#e5e7eb;color:#111827;font-weight:700;";
+              m.box.appendChild(t); m.box.appendChild(d); m.box.appendChild(back); m.box.appendChild(deny);
+              document.body.appendChild(m.bg);
+              back.onclick=function(){ document.body.removeChild(m.bg); showStep3First(); };
+              deny.onclick=function(){ document.body.removeChild(m.bg); callNative("disableBackgroundLocation"); };
+            }
             function markStep4Done(){
               var s4=findStep4();
               if(s4){
@@ -108,16 +136,19 @@ jobs:
             function onReturnFromSettings(){
               if(!wentToSettings) return;
               wentToSettings=false;
-              // Csak akkor zöldítünk, ha tényleg megvan az üzenet-engedély. Ha csak visszaléptél, marad a barnás gomb.
               var perm = "";
               try{ perm = (window.Notification && window.Notification.permission) || ""; }catch(e){}
-              if(perm==="granted"){
-                setTimeout(markStep4Done, 300);
-              } else {
-                setTimeout(showStep4Guide, 300);
-              }
+              if(perm==="granted"){ setTimeout(markStep4Done, 300); }
+              else { setTimeout(showStep4Guide, 300); }
             }
             function setup(){
+              var step3=findById(["sw-addon-step-3"]);
+              if(step3){
+                step3.addEventListener("click", function(e){
+                  if(e){ e.preventDefault(); e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation(); }
+                  showStep3First();
+                }, true);
+              }
               document.addEventListener("click", function(e){
                 var node=e.target;
                 while(node && node!==document.body){
@@ -131,13 +162,6 @@ jobs:
               }, true);
               document.addEventListener("visibilitychange", function(){ if(!document.hidden) onReturnFromSettings(); });
               window.addEventListener("focus", onReturnFromSettings);
-              var s4=findStep4();
-              if(s4 && window.MutationObserver){
-                new MutationObserver(function(){
-                  var cls = s4.className || "";
-                  if(cls.indexOf("done")>=0 || cls.indexOf("checked")>=0){ var g=document.getElementById("stopway-step4-guide"); if(g) g.style.display="none"; }
-                }).observe(s4, {attributes:true, attributeFilter:["class"]});
-              }
             }
             if(document.readyState==="loading"){ document.addEventListener("DOMContentLoaded", setup); } else { setup(); }
           })();
