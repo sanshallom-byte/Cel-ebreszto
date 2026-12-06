@@ -3099,8 +3099,12 @@
       const statusDetailEl = document.getElementById("statusDetail");
 
       function getAddonLang() {
-        return document.documentElement.lang === "hu" ? ADDON_TEXT.hu : ADDON_TEXT.en;
-      }
+  try{
+    var s = localStorage.getItem("stopway_lang") || "";
+    if(s) return s;
+  }catch(e){}
+  return document.documentElement.lang || "en";
+}
 
       function allPermsReady() {
         return Boolean(perms.gps && perms.overlay && perms.background && perms.alerts);
