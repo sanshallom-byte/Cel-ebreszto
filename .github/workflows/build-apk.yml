@@ -675,4 +675,368 @@ jobs:
                   handleIntentAlert(intent);
               }}
               private void handleIntentAlert(Intent intent) {{
-                 
+                  if (intent == null) return;
+                  String kind = intent.getStringExtra("stopway_alert_kind");
+                  String title = intent.getStringExtra("stopway_alert_title");
+                  String body = intent.getStringExtra("stopway_alert_body");
+                  if (kind != null || title != null) {{
+                      forceMaxAlarmVolumeOnly();
+                      wakeScreenAndBringWindow();
+                      dispatchNativeAlertToWebView(
+                          title != null ? title : "StopWay",
+                          body != null ? body : "",
+                          kind != null ? kind : "ALERT"
+                      );
+                  }}
+              }}
+              public void forceMaxAlarmVolumeOnly() {{
+                  try {{
+                      AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                      if (am == null) return;
+                      if (savedAlarmVol == null) {{
+                          savedAlarmVol = am.getStreamVolume(AudioManager.STREAM_ALARM);
+                      }}
+                      int maxAlarm = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
+                      if (am.getStreamVolume(AudioManager.STREAM_ALARM) < maxAlarm) {{
+                          am.setStreamVolume(AudioManager.STREAM_ALARM, maxAlarm, 0);
+                      }}
+                  }} catch (Exception ignored) {{}}
+              }}
+              public void restoreSavedAlarmVolume() {{
+                  try {{
+                      AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                      if (am == null) return;
+                      if (savedAlarmVol != null) {{
+                          am.setStreamVolume(AudioManager.STREAM_ALARM, savedAlarmVol, 0);
+                          savedAlarmVol = null;
+                      }}
+                  }} catch (Exception ignored) {{}}
+                  releaseScreenWakeLock();
+              }}
+              public static void restoreSavedAlarmVolumeStatic() {{
+                  MainActivity act = instance;
+                  if (act != null) {{
+                      act.runOnUiThread(act::restoreSavedAlarmVolume);
+                  }}
+              }}
+              private void releaseScreenWakeLock() {{
+                  try {{
+                      if (screenWakeLock != null && screenWakeLock.isHeld()) {{
+                          screenWakeLock.release();
+                      }}
+                  }} catch (Exception ignored) {{}}
+                  screenWakeLock = null;
+              }}
+              public void wakeScreenAndBringWindow() {{
+                  try {{
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {{
+                          setShowWhenLocked(true);
+                          setTurnScreenOn(true);
+                      }}
+                      getWindow().addFlags(
+                          WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON |
+                          WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
+                          WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+                      );
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {{
+                          KeyguardManager km = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+                          if (km != null) {{
+                              km.requestDismissKeyguard(this, null);
+                          }}
+                      }}
+                      PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                      if (pm != null && !pm.isInteractive()) {{
+                          releaseScreenWakeLock();
+                          screenWakeLock = pm.newWakeLock(
+                              PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP,
+                              "StopWay:ScreenWakeLock"
+                          );
+                          screenWakeLock.acquire(15000L);
+                      }}
+                  }} catch (Exception ignored) {{}}
+              }}
+              public static void bringToFrontAndNotifyWebView(String title, String body, String kind, Intent openIntent) {{
+                  MainActivity act = instance;
+                  if (act == null) return;
+                  act.runOnUiThread(() -> {{
+                      act.forceMaxAlarmVolumeOnly();
+                      act.wakeScreenAndBringWindow();
+                      try {{
+                          if (openIntent != null) {{
+                              act.startActivity(openIntent);
+                          }}
+                      }} catch (Exception ignored) {{}}
+                      dispatchNativeAlertToWebView(title, body, kind);
+                  }});
+              }}
+              public void triggerNativeAlert(String title, String body, String kind) {{
+                  forceMaxAlarmVolumeOnly();
+                  wakeScreenAndBringWindow();
+                  Intent intent = new Intent(this, StopWayLocationService.class);
+                  intent.setAction(StopWayLocationService.ACTION_ALERT);
+                  intent.putExtra("title", title);
+                  intent.putExtra("body", body);
+                  intent.putExtra("kind", kind);
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {{
+                      ContextCompat.startForegroundService(this, intent);
+                  }} else {{
+                      startService(intent);
+                  }}
+              }}
+              public static void dispatchNativeAlertToWebView(String title, String body, String kind) {{
+                  MainActivity act = instance;
+                  if (act == null) return;
+                  final String safeTitle = title != null ? title.replace("'", "\\\\'") : "StopWay";
+                  final String safeBody = body != null ? body.replace("'", "\\\\'") : "";
+                  final String safeKind = kind != null ? kind.replace("'", "\\\\'") : "ALERT";
+                  act.runOnUiThread(() -> {{
+                      if (act.getBridge() == null || act.getBridge().getWebView() == null) return;
+                      String js = "javascript:(function(){{" +
+                          "var msg={{type:'STOPWAY_ALARM_SIGNAL',kind:'" + safeKind +
+                          "',title:'" + safeTitle + "',message:'" + safeBody + "'}};" +
+                          "if(window.StopWayReceive){{window.StopWayReceive(msg);}}" +
+                          "}})();";
+                      act.getBridge().getWebView().evaluateJavascript(js, null);
+                  }});
+              }}
+              public static void dispatchGpsSignalStateToWebView(boolean restored) {{
+                  MainActivity act = instance;
+                  if (act == null) return;
+                  act.runOnUiThread(() -> {{
+                      if (act.getBridge() == null || act.getBridge().getWebView() == null) return;
+                      String js = "javascript:(function(){{" +
+                          "var msg={{type:'STOPWAY_GPS_SIGNAL',restored:" + restored + "}};" +
+                          "if(window.StopWayReceive){{window.StopWayReceive(msg);}}" +
+                          "}})();";
+                      act.getBridge().getWebView().evaluateJavascript(js, null);
+                  }});
+              }}
+              public boolean isLocationProviderOn() {{
+                  try {{
+                      LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+                      if (lm == null) return false;
+                      return lm.isProviderEnabled(LocationManager.GPS_PROVIDER)
+                          || lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
+                  }} catch (Exception e) {{
+                      return false;
+                  }}
+              }}
+              public boolean hasLocationPermission() {{
+                  boolean fine = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+                  boolean coarse = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+                  return fine || coarse;
+              }}
+              public boolean isNotificationEnabledNative() {{
+                  try {{ return NotificationManagerCompat.from(this).areNotificationsEnabled(); }} catch (Exception e) {{ return false; }}
+              }}
+              public boolean isOverlayEnabledNative() {{
+                  try {{
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {{ return Settings.canDrawOverlays(this); }}
+                      return true;
+                  }} catch (Exception e) {{ return false; }}
+              }}
+              public void requestNeededPermissions() {{
+                  List<String> req = new ArrayList<>();
+                  if (!hasLocationPermission()) {{
+                      req.add(Manifest.permission.ACCESS_FINE_LOCATION);
+                      req.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+                  }}
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {{
+                      if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {{
+                          req.add(Manifest.permission.POST_NOTIFICATIONS);
+                      }}
+                  }}
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {{
+                      if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION) != PackageManager.PERMISSION_GRANTED) {{
+                          req.add(Manifest.permission.ACCESS_BACKGROUND_LOCATION);
+                      }}
+                  }}
+                  if (!req.isEmpty()) {{
+                      ActivityCompat.requestPermissions(this, req.toArray(new String[0]), 1001);
+                  }}
+              }}
+              @Override
+              public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {{
+                  super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+                  pushCurrentStatusToWebView(true);
+              }}
+              public void startServiceTracking() {{
+                  boolean locOn = isLocationProviderOn();
+                  boolean locPerm = hasLocationPermission();
+                  if (!locOn || !locPerm) {{
+                      if (!locPerm) {{
+                          requestNeededPermissions();
+                      }}
+                      pushCurrentStatusToWebView(true);
+                      return;
+                  }}
+                  if (!StopWayLocationService.isServiceRunning) {{
+                      Intent intent = new Intent(this, StopWayLocationService.class);
+                      intent.setAction(StopWayLocationService.ACTION_START);
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {{
+                          ContextCompat.startForegroundService(this, intent);
+                      }} else {{
+                          startService(intent);
+                      }}
+                  }}
+                  pushCurrentStatusToWebView(false);
+              }}
+              public void stopServiceTracking() {{
+                  restoreSavedAlarmVolume();
+                  if (StopWayLocationService.isServiceRunning) {{
+                      Intent intent = new Intent(this, StopWayLocationService.class);
+                      intent.setAction(StopWayLocationService.ACTION_STOP);
+                      try {{
+                          startService(intent);
+                      }} catch (Exception ignored) {{}}
+                  }}
+                  pushCurrentStatusToWebView(true);
+              }}
+              public void pushCurrentStatusToWebView(boolean force) {{
+                  final boolean locEnabled = isLocationProviderOn();
+                  final boolean locPerm = hasLocationPermission();
+                  final boolean bgActive = locEnabled && locPerm && StopWayLocationService.isServiceRunning;
+                  final boolean notifOn = isNotificationEnabledNative();
+                  final boolean overlayOn = isOverlayEnabledNative();
+                  final String key = locEnabled + ":" + locPerm + ":" + bgActive + ":" + notifOn + ":" + overlayOn;
+                  final long now = System.currentTimeMillis();
+                  if (key.equals(lastStatusKey)) {{
+                      if ((now - lastStatusPushMs) < 5000L && !force) {{
+                          return;
+                      }}
+                  }} else {{
+                      if (!force && (now - lastStatusPushMs) < 2000L) {{
+                          return;
+                      }}
+                  }}
+                  lastStatusKey = key;
+                  lastStatusPushMs = now;
+                  runOnUiThread(() -> {{
+                      if (getBridge() == null || getBridge().getWebView() == null) return;
+                      String js = "javascript:(function(){{" +
+                          "var msg={{type:'STOPWAY_PERM_STATE',locationEnabled:" + locEnabled +
+                          ",locationPermission:" + locPerm + ",backgroundEnabled:" + bgActive +
+                          ",notificationsEnabled:" + notifOn + ",overlayEnabled:" + overlayOn + "}};" +
+                          "if(window.StopWayReceive){{window.StopWayReceive(msg);}}" +
+                          "}})();";
+                      getBridge().getWebView().evaluateJavascript(js, null);
+                  }});
+              }}
+              public static void dispatchLocationToWebView(double lat, double lng, float acc) {{
+                  MainActivity act = instance;
+                  if (act == null || !act.isLocationProviderOn() || !act.hasLocationPermission()) return;
+                  final long now = System.currentTimeMillis();
+                  if ((now - act.lastGpsDispatchMs) < 3000L) return;
+                  act.lastGpsDispatchMs = now;
+                  act.runOnUiThread(() -> {{
+                      if (act.getBridge() == null || act.getBridge().getWebView() == null) return;
+                      String js = "javascript:(function(){{" +
+                          "var msg={{type:'STOPWAY_GPS_POSITION',coords:{{latitude:" + lat +
+                          ",longitude:" + lng + ",accuracy:" + acc + "}}}};" +
+                          "if(window.StopWayReceive){{window.StopWayReceive(msg);}}" +
+                          "}})();";
+                      act.getBridge().getWebView().evaluateJavascript(js, null);
+                  }});
+              }}
+              public static class StopWayBridge {{
+                  private final MainActivity activity;
+                  public StopWayBridge(MainActivity activity) {{ this.activity = activity; }}
+                  @JavascriptInterface
+                  public void startNonstopLocation(String json) {{ activity.startServiceTracking(); }}
+                  @JavascriptInterface
+                  public void enableBackgroundAndNonstopGps(String json) {{ activity.startServiceTracking(); }}
+                  @JavascriptInterface
+                  public void stopNonstopLocation(String json) {{ activity.stopServiceTracking(); }}
+                  @JavascriptInterface
+                  public void reconnectLocation(String json) {{ activity.startServiceTracking(); }}
+                  @JavascriptInterface
+                  public void pollLocation(String json) {{ activity.pushCurrentStatusToWebView(true); }}
+                  @JavascriptInterface
+                  public void checkLocationService(String json) {{ activity.pushCurrentStatusToWebView(true); }}
+                  @JavascriptInterface
+                  public void enableLocationService(String json) {{
+                      activity.runOnUiThread(() -> {{
+                          if (!activity.isLocationProviderOn()) {{
+                              try {{
+                                  activity.startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS));
+                              }} catch (Exception ignored) {{}}
+                          }} else if (!activity.hasLocationPermission()) {{
+                              activity.requestNeededPermissions();
+                          }}
+                          activity.pushCurrentStatusToWebView(true);
+                      }});
+                  }}
+                  @JavascriptInterface
+                  public void openAppDetailsSettings(String json) {{
+                      activity.runOnUiThread(() -> {{
+                          try {{
+                              Intent it = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                              it.setData(android.net.Uri.parse("package:" + activity.getPackageName()));
+                              activity.startActivity(it);
+                          }} catch (Exception ignored) {{}}
+                      }});
+                  }}
+                  @JavascriptInterface
+                  public void requestLocationPermission(String json) {{
+                      activity.runOnUiThread(activity::requestNeededPermissions);
+                  }}
+                  @JavascriptInterface
+                  public void ensureBackgroundRunning(String json) {{ activity.startServiceTracking(); }}
+                  @JavascriptInterface
+                  public void disableBackgroundLocation(String json) {{ activity.stopServiceTracking(); }}
+                  @JavascriptInterface
+                  public void triggerNativeAlert(String json) {{
+                      String title = "StopWay";
+                      String body = "Figyelmeztetés a háttérből";
+                      String kind = "ALERT";
+                      try {{
+                          if (json != null && json.startsWith("{{")) {{
+                              org.json.JSONObject obj = new org.json.JSONObject(json);
+                              if (obj.has("title")) title = obj.optString("title", title);
+                              if (obj.has("body")) body = obj.optString("body", body);
+                              if (obj.has("kind")) kind = obj.optString("kind", kind);
+                          }}
+                      }} catch (Exception ignored) {{}}
+                      final String fTitle = title;
+                      final String fBody = body;
+                      final String fKind = kind;
+                      activity.runOnUiThread(() -> activity.triggerNativeAlert(fTitle, fBody, fKind));
+                  }}
+              }}
+          }}
+          """
+          with open(os.path.join(pkg_dir, "StopWayLocationService.java"), "w", encoding="utf-8") as f:
+              f.write(service_code.lstrip())
+          with open(main_java, "w", encoding="utf-8") as f:
+              f.write(main_code.lstrip())
+          PYEOF
+      - name: Saját alkalmazásikon beállítása
+        run: |
+          ICON_SRC=""
+          if [ -f "www/icon.png" ]; then
+            ICON_SRC="www/icon.png"
+          elif [ -f "www/icon.jpg" ]; then
+            ICON_SRC="www/icon.jpg"
+          fi
+          if [ -n "$ICON_SRC" ]; then
+            rm -rf android/app/src/main/res/mipmap-anydpi-v26
+            for dir in android/app/src/main/res/mipmap-*dpi; do
+              if [ -d "$dir" ]; then
+                cp "$ICON_SRC" "$dir/ic_launcher.png"
+                cp "$ICON_SRC" "$dir/ic_launcher_round.png"
+                cp "$ICON_SRC" "$dir/ic_launcher_foreground.png"
+              fi
+            done
+          fi
+      - name: Debug APK lefordítása
+        run: |
+          export ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk}
+          export ANDROID_SDK_ROOT=$ANDROID_HOME
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: APK feltöltése letölthető csomagként
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cel-Ebreszto-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
