@@ -4412,4 +4412,388 @@ swGreen4();
 document.addEventListener("stopway:lang-changed", function(){ setTimeout(swGreen4, 60); });
 setInterval(swGreen4, 1500);
 </script>
+<script>
+/* STOPWAY_21LANG_LABELS_ONLY */
+(function () {
+  var LABELS = {
+    hu: {
+      panel: "Indítás előtti beállítások",
+      s1: "Kapcsold be a helymeghatározást a telefonodon",
+      s2: "Engedélyezd a helyadatokhoz való csatlakozást",
+      s3: "Engedélyezd a háttérben való folyamatos csatlakozást",
+      s4: "Engedélyezd az üzenetek és riasztások küldését",
+      start: "Figyelés indítása",
+      idleTitle: "1 órája nem mozdult el (100 méteren belül)",
+      idleDesc: "Egy órája nem mozdult el a pozíció 100 méteren belül. Folytatod az utazást, vagy megszünteted?",
+      idleContinue: "Folytatom az utazást",
+      idleStop: "Megszüntetem az utazást",
+      goodbyeTitle: "Köszönjük, hogy velünk utaztál",
+      goodbyeDesc: "Jó pihenést és biztonságos folytatást! Ha már nincs szükség a helymeghatározásra, ne felejtsd el kikapcsolni."
+    },
+    en: {
+      panel: "Pre-start settings",
+      s1: "Turn on location on your phone",
+      s2: "Allow connection to location data",
+      s3: "Allow always connecting in the background",
+      s4: "Allow sending messages and alerts",
+      start: "Start watching",
+      idleTitle: "No 100 m movement for 1 hour",
+      idleDesc: "No movement of at least 100 meters has been detected for an hour. Continue the trip or stop it?",
+      idleContinue: "Continue trip",
+      idleStop: "Stop trip",
+      goodbyeTitle: "Thank you for traveling with us",
+      goodbyeDesc: "If you no longer need location services, don't forget to turn them off."
+    },
+    he: {
+      panel: "הגדרות לפני התחלה",
+      s1: "הפעל מיקום בטלפון",
+      s2: "אפשר חיבור לנתוני מיקום",
+      s3: "אפשר חיבור תמידי ברקע",
+      s4: "אפשר שליחת הודעות והתראות",
+      start: "התחל מעקב",
+      idleTitle: "אין תזוזה של 100 מטר במשך שעה",
+      idleDesc: "לא זוהתה תזוזה של לפחות 100 מטרים במשך שעה. להמשיך את הנסיעה או לעצור אותה?",
+      idleContinue: "המשך נסיעה",
+      idleStop: "עצור נסיעה",
+      goodbyeTitle: "תודה שנסעת איתנו",
+      goodbyeDesc: "אם אינך זקוק עוד לשירותי המיקום, אל תשכח לכבות אותם."
+    },
+    ar: {
+      panel: "إعدادات ما قبل البدء",
+      s1: "شغّل الموقع على هاتفك",
+      s2: "السماح بالاتصال ببيانات الموقع",
+      s3: "السماح بالاتصال دائمًا في الخلفية",
+      s4: "السماح بإرسال الرسائل والتنبيهات",
+      start: "ابدأ المراقبة",
+      idleTitle: "لا توجد حركة لمسافة 100 متر لمدة ساعة",
+      idleDesc: "لم يتم رصد حركة لا تقل عن 100 متر لمدة ساعة. هل تريد متابعة الرحلة أم إيقافها؟",
+      idleContinue: "متابعة الرحلة",
+      idleStop: "إيقاف الرحلة",
+      goodbyeTitle: "شكرًا لسفرك معنا",
+      goodbyeDesc: "إذا لم تعد بحاجة إلى خدمات الموقع، فلا تنسَ إيقاف تشغيلها."
+    },
+    de: {
+      panel: "Einstellungen vor dem Start",
+      s1: "Schalte den Standort auf deinem Handy ein",
+      s2: "Verbindung zu Standortdaten erlauben",
+      s3: "Immer im Hintergrund verbinden erlauben",
+      s4: "Senden von Nachrichten und Alarmen erlauben",
+      start: "Überwachung starten",
+      idleTitle: "1 Stunde keine Bewegung um 100 m",
+      idleDesc: "Seit einer Stunde wurde keine Bewegung von mindestens 100 Metern erkannt. Fahrt fortsetzen oder beenden?",
+      idleContinue: "Fahrt fortsetzen",
+      idleStop: "Fahrt beenden",
+      goodbyeTitle: "Danke, dass du mit uns gereist bist",
+      goodbyeDesc: "Wenn du den Standortdienst nicht mehr benötigst, vergiss nicht, ihn auszuschalten."
+    },
+    fr: {
+      panel: "Réglages avant démarrage",
+      s1: "Active la localisation sur ton téléphone",
+      s2: "Autoriser la connexion aux données de localisation",
+      s3: "Autoriser toujours la connexion en arrière-plan",
+      s4: "Autoriser l’envoi de messages et d’alertes",
+      start: "Commencer la surveillance",
+      idleTitle: "Aucun déplacement de 100 m pendant 1 heure",
+      idleDesc: "Aucun déplacement d'au moins 100 mètres n'a été détecté pendant une heure. Continuer ou arrêter le trajet ?",
+      idleContinue: "Continuer le trajet",
+      idleStop: "Arrêter le trajet",
+      goodbyeTitle: "Merci d'avoir voyagé avec nous",
+      goodbyeDesc: "Si tu n'as plus besoin de la localisation, n'oublie pas de la désactiver."
+    },
+    es: {
+      panel: "Ajustes previos al inicio",
+      s1: "Enciende la ubicación en tu teléfono",
+      s2: "Permitir conexión a datos de ubicación",
+      s3: "Permitir conexión siempre en segundo plano",
+      s4: "Permitir envío de mensajes y alertas",
+      start: "Iniciar vigilancia",
+      idleTitle: "Sin movimiento de 100 m durante 1 hora",
+      idleDesc: "No se ha detectado un movimiento de al menos 100 metros durante una hora. ¿Continuar o detener el viaje?",
+      idleContinue: "Continuar viaje",
+      idleStop: "Detener viaje",
+      goodbyeTitle: "Gracias por viajar con nosotros",
+      goodbyeDesc: "Si ya no necesitas los servicios de ubicación, no olvides desactivarlos."
+    },
+    it: {
+      panel: "Impostazioni pre-avvio",
+      s1: "Attiva la posizione sul tuo telefono",
+      s2: "Consenti connessione ai dati di posizione",
+      s3: "Consenti sempre connessione in background",
+      s4: "Consenti invio di messaggi e avvisi",
+      start: "Avvia monitoraggio",
+      idleTitle: "Nessuno spostamento di 100 m per 1 ora",
+      idleDesc: "Non è stato rilevato alcuno spostamento di almeno 100 metri per un'ora. Continuare o interrompere il viaggio?",
+      idleContinue: "Continua viaggio",
+      idleStop: "Interrompi viaggio",
+      goodbyeTitle: "Grazie per aver viaggiato con noi",
+      goodbyeDesc: "Se non ti serve più la localizzazione, ricorda di disattivarla."
+    },
+    pt: {
+      panel: "Configurações pré-início",
+      s1: "Ligue a localização no seu telefone",
+      s2: "Permitir conexão a dados de localização",
+      s3: "Permitir sempre conexão em segundo plano",
+      s4: "Permitir envio de mensagens e alertas",
+      start: "Iniciar vigilância",
+      idleTitle: "Sem movimento de 100 m por 1 hora",
+      idleDesc: "Nenhum movimento de pelo menos 100 metros foi detectado por uma hora. Continuar ou encerrar a viagem?",
+      idleContinue: "Continuar viagem",
+      idleStop: "Encerrar viagem",
+      goodbyeTitle: "Obrigado por viajar conosco",
+      goodbyeDesc: "Se você não precisa mais dos serviços de localização, não se esqueça de desativá-los."
+    },
+    ru: {
+      panel: "Настройки перед запуском",
+      s1: "Включите геолокацию на телефоне",
+      s2: "Разрешить доступ к данным о местоположении",
+      s3: "Разрешить всегда подключаться в фоне",
+      s4: "Разрешить отправку сообщений и оповещений",
+      start: "Начать наблюдение",
+      idleTitle: "Нет перемещения на 100 м за 1 час",
+      idleDesc: "В течение часа не зафиксировано перемещения минимум на 100 метров. Продолжить или завершить поездку?",
+      idleContinue: "Продолжить поездку",
+      idleStop: "Завершить поездку",
+      goodbyeTitle: "Спасибо, что путешествовали с нами",
+      goodbyeDesc: "Если геолокация больше не нужна, не забудьте её выключить."
+    },
+    uk: {
+      panel: "Налаштування перед запуском",
+      s1: "Увімкніть геолокацію на телефоні",
+      s2: "Дозволити підключення до даних про місцезнаходження",
+      s3: "Дозволити завжди підключатися у фоні",
+      s4: "Дозволити надсилання повідомлень і сповіщень",
+      start: "Почати спостереження",
+      idleTitle: "Немає руху на 100 м протягом 1 години",
+      idleDesc: "Протягом години не зафіксовано руху щонайменше на 100 метрів. Продовжити чи зупинити поїздку?",
+      idleContinue: "Продовжити поїздку",
+      idleStop: "Зупинити поїздку",
+      goodbyeTitle: "Дякуємо, що подорожували з нами",
+      goodbyeDesc: "Якщо геолокація більше не потрібна, не забудьте її вимкнути."
+    },
+    pl: {
+      panel: "Ustawienia przed startem",
+      s1: "Włącz lokalizację w telefonie",
+      s2: "Zezwól na połączenie z danymi lokalizacji",
+      s3: "Zezwól na ciągłe łączenie w tle",
+      s4: "Zezwól na wysyłanie wiadomości i alarmów",
+      start: "Rozpocznij obserwację",
+      idleTitle: "Brak ruchu o 100 m przez 1 godzinę",
+      idleDesc: "Przez godzinę nie wykryto ruchu o co najmniej 100 metrów. Kontynuować czy zatrzymać podróż?",
+      idleContinue: "Kontynuuj podróż",
+      idleStop: "Zatrzymaj podróż",
+      goodbyeTitle: "Dziękujemy za podróż z nami",
+      goodbyeDesc: "Jeśli lokalizacja nie jest już potrzebna, nie zapomnij jej wyłączyć."
+    },
+    ro: {
+      panel: "Setări înainte de pornire",
+      s1: "Pornește locația pe telefon",
+      s2: "Permite conectarea la datele de locație",
+      s3: "Permite conectarea mereu în fundal",
+      s4: "Permite trimiterea de mesaje și alerte",
+      start: "Pornește monitorizarea",
+      idleTitle: "Fără deplasare de 100 m timp de 1 oră",
+      idleDesc: "Nu a fost detectată nicio deplasare de cel puțin 100 de metri timp de o oră. Continui sau oprești călătoria?",
+      idleContinue: "Continuă călătoria",
+      idleStop: "Oprește călătoria",
+      goodbyeTitle: "Îți mulțumim că ai călătorit cu noi",
+      goodbyeDesc: "Dacă nu mai ai nevoie de servicii de localizare, nu uita să le oprești."
+    },
+    vi: {
+      panel: "Cài đặt trước khi bắt đầu",
+      s1: "Bật vị trí trên điện thoại",
+      s2: "Cho phép kết nối dữ liệu vị trí",
+      s3: "Cho phép luôn kết nối ở chế độ nền",
+      s4: "Cho phép gửi tin nhắn và cảnh báo",
+      start: "Bắt đầu theo dõi",
+      idleTitle: "Không di chuyển 100 m trong 1 giờ",
+      idleDesc: "Không phát hiện di chuyển ít nhất 100 mét trong một giờ. Tiếp tục hay dừng chuyến đi?",
+      idleContinue: "Tiếp tục chuyến đi",
+      idleStop: "Dừng chuyến đi",
+      goodbyeTitle: "Cảm ơn bạn đã đồng hành cùng chúng tôi",
+      goodbyeDesc: "Nếu không còn cần dịch vụ vị trí, hãy nhớ tắt đi nhé."
+    },
+    th: {
+      panel: "การตั้งค่าก่อนเริ่ม",
+      s1: "เปิดตำแหน่งบนโทรศัพท์ของคุณ",
+      s2: "อนุญาตการเชื่อมต่อข้อมูลตำแหน่ง",
+      s3: "อนุญาตให้เชื่อมต่อในพื้นหลังเสมอ",
+      s4: "อนุญาตให้ส่งข้อความและการแจ้งเตือน",
+      start: "เริ่มติดตาม",
+      idleTitle: "ไม่มีการเคลื่อนที่ 100 ม. นาน 1 ชั่วโมง",
+      idleDesc: "ไม่พบการเคลื่อนที่อย่างน้อย 100 เมตรเป็นเวลา 1 ชั่วโมง ต้องการเดินทางต่อหรือหยุดการเดินทาง?",
+      idleContinue: "เดินทางต่อ",
+      idleStop: "หยุดการเดินทาง",
+      goodbyeTitle: "ขอบคุณที่เดินทางกับเรา",
+      goodbyeDesc: "หากไม่จำเป็นต้องใช้ตำแหน่งแล้ว อย่าลืมปิดการใช้งาน"
+    },
+    id: {
+      panel: "Pengaturan sebelum mulai",
+      s1: "Nyalakan lokasi di ponsel Anda",
+      s2: "Izinkan koneksi ke data lokasi",
+      s3: "Izinkan selalu terhubung di latar belakang",
+      s4: "Izinkan pengiriman pesan dan peringatan",
+      start: "Mulai pengawasan",
+      idleTitle: "Tidak ada pergerakan 100 m selama 1 jam",
+      idleDesc: "Tidak terdeteksi pergerakan minimal 100 meter selama satu jam. Lanjutkan atau hentikan perjalanan?",
+      idleContinue: "Lanjutkan perjalanan",
+      idleStop: "Hentikan perjalanan",
+      goodbyeTitle: "Terima kasih telah bepergian bersama kami",
+      goodbyeDesc: "Jika layanan lokasi tidak lagi diperlukan, jangan lupa mematikannya."
+    },
+    ms: {
+      panel: "Tetapan pra-mula",
+      s1: "Hidupkan lokasi pada telefon anda",
+      s2: "Benarkan sambungan ke data lokasi",
+      s3: "Benarkan sentiasa bersambung di latar belakang",
+      s4: "Benarkan penghantaran mesej dan amaran",
+      start: "Mula pemantauan",
+      idleTitle: "Tiada pergerakan 100 m selama 1 jam",
+      idleDesc: "Tiada pergerakan sekurang-kurangnya 100 meter dikesan selama sejam. Teruskan atau hentikan perjalanan?",
+      idleContinue: "Teruskan perjalanan",
+      idleStop: "Hentikan perjalanan",
+      goodbyeTitle: "Terima kasih kerana mengembara bersama kami",
+      goodbyeDesc: "Jika perkhidmatan lokasi tidak lagi diperlukan, jangan lupa matikannya."
+    },
+    ja: {
+      panel: "開始前の設定",
+      s1: "スマホで位置情報をオンにする",
+      s2: "位置データへの接続を許可",
+      s3: "バックグラウンドで常に接続を許可",
+      s4: "メッセージとアラートの送信を許可",
+      start: "監視を開始",
+      idleTitle: "1時間100mの移動なし",
+      idleDesc: "1時間以上100メートル以上の移動が検出されていません。移動を続けますか、終了しますか？",
+      idleContinue: "移動を続ける",
+      idleStop: "移動を終了",
+      goodbyeTitle: "ご利用ありがとうございました",
+      goodbyeDesc: "位置情報が不要になったら、オフにするのを忘れないでください。"
+    },
+    ko: {
+      panel: "시작 전 설정",
+      s1: "휴대폰에서 위치 켜기",
+      s2: "위치 데이터 연결 허용",
+      s3: "백그라운드에서 항상 연결 허용",
+      s4: "메시지 및 알림 전송 허용",
+      start: "감시 시작",
+      idleTitle: "1시간 동안 100m 이동 없음",
+      idleDesc: "한 시간 동안 100미터 이상 이동이 감지되지 않았습니다. 이동을 계속하시겠습니까, 중단하시겠습니까?",
+      idleContinue: "이동 계속",
+      idleStop: "이동 중단",
+      goodbyeTitle: "함께해 주셔서 감사합니다",
+      goodbyeDesc: "위치 정보가 더 이상 필요하지 않다면 끄는 것을 잊지 마세요."
+    },
+    zh: {
+      panel: "开始前设置",
+      s1: "在手机上打开定位",
+      s2: "允许连接位置数据",
+      s3: "允许始终在后台连接",
+      s4: "允许发送消息和提醒",
+      start: "开始监控",
+      idleTitle: "1小时内移动不足100米",
+      idleDesc: "一小时内未检测到至少100米的移动。要继续行程还是结束行程？",
+      idleContinue: "继续行程",
+      idleStop: "结束行程",
+      goodbyeTitle: "感谢与我们同行",
+      goodbyeDesc: "如果不再需要定位服务，请记得将其关闭。"
+    },
+    hi: {
+      panel: "शुरू करने से पहले सेटिंग",
+      s1: "फोन पर लोकेशन चालू करें",
+      s2: "लोकेशन डेटा से कनेक्शन की अनुमति दें",
+      s3: "बैकग्राउंड में हमेशा कनेक्ट रहने की अनुमति दें",
+      s4: "संदेश और अलर्ट भेजने की अनुमति दें",
+      start: "निगरानी शुरू करें",
+      idleTitle: "1 घंटे तक 100 मीटर कोई हलचल नहीं",
+      idleDesc: "एक घंटे से कम से कम 100 मीटर की हलचल नहीं मिली है। यात्रा जारी रखें या रोकें?",
+      idleContinue: "यात्रा जारी रखें",
+      idleStop: "यात्रा रोकें",
+      goodbyeTitle: "हमारे साथ यात्रा करने के लिए धन्यवाद",
+      goodbyeDesc: "यदि लोकेशन सेवाओं की अब आवश्यकता नहीं है, तो उन्हें बंद करना न भूलें।"
+    }
+  };
+
+  function detectLang21() {
+    try {
+      var bodyTxt = document.body ? (document.body.innerText || "") : "";
+      if (bodyTxt.indexOf("Bạn đang đi đâu") >= 0 || bodyTxt.indexOf("Bắt đầu theo dõi") >= 0) return "vi";
+      if (bodyTxt.indexOf("לאן נוסעים") >= 0 || bodyTxt.indexOf("התחל מעקב") >= 0) return "he";
+      if (bodyTxt.indexOf("Hova tartasz") >= 0) return "hu";
+      if (bodyTxt.indexOf("Куди їдемо") >= 0) return "uk";
+      if (bodyTxt.indexOf("Куда едем") >= 0) return "ru";
+      if (bodyTxt.indexOf("أين أنت ذاهب") >= 0) return "ar";
+      if (bodyTxt.indexOf("Où vas-tu") >= 0) return "fr";
+      if (bodyTxt.indexOf("¿A dónde vas") >= 0) return "es";
+      if (bodyTxt.indexOf("Wohin gehst du") >= 0) return "de";
+      if (bodyTxt.indexOf("Dove stai andando") >= 0) return "it";
+      if (bodyTxt.indexOf("Para onde vais") >= 0) return "pt";
+      if (bodyTxt.indexOf("Dokąd jedziesz") >= 0) return "pl";
+      if (bodyTxt.indexOf("Unde mergi") >= 0) return "ro";
+      if (bodyTxt.indexOf("आप कहाँ जा रहे") >= 0) return "hi";
+      if (bodyTxt.indexOf("你想去哪里") >= 0 || bodyTxt.indexOf("你要去哪里") >= 0) return "zh";
+      if (bodyTxt.indexOf("どこへ行きますか") >= 0) return "ja";
+      if (bodyTxt.indexOf("어디로 가고 있나요") >= 0) return "ko";
+      if (bodyTxt.indexOf("คุณกำลังจะไปไหน") >= 0) return "th";
+      if (bodyTxt.indexOf("Ke mana kamu pergi") >= 0) return "id";
+      if (bodyTxt.indexOf("Ke mana anda pergi") >= 0) return "ms";
+      if (bodyTxt.indexOf("Where are you heading") >= 0) return "en";
+    } catch (e) {}
+
+    var cands = [];
+    try {
+      cands.push(
+        localStorage.getItem("stopway_lang"),
+        localStorage.getItem("stopwayLang"),
+        localStorage.getItem("lang"),
+        localStorage.getItem("language"),
+        localStorage.getItem("stopway_language"),
+        localStorage.getItem("app_lang"),
+        localStorage.getItem("locale"),
+        document.documentElement && document.documentElement.lang,
+        document.body && document.body.getAttribute("data-lang"),
+        navigator.language
+      );
+    } catch (e) {}
+
+    for (var i = 0; i < cands.length; i++) {
+      var code = (cands[i] || "").toString().toLowerCase().replace("_", "-").split("-")[0];
+      if (code && LABELS[code]) return code;
+    }
+    return "en";
+  }
+
+  function setTextIfExists(id, val) {
+    var el = document.getElementById(id);
+    if (el && el.textContent !== val) {
+      el.textContent = val;
+    }
+  }
+
+  function apply21LangTexts() {
+    var lang = detectLang21();
+    var d = LABELS[lang] || LABELS.en;
+
+    setTextIfExists("sw-addon-check-title", d.panel);
+    setTextIfExists("sw-addon-step-1-text", d.s1);
+    setTextIfExists("sw-addon-step-2-text", d.s2);
+    setTextIfExists("sw-addon-step-3-text", d.s3);
+    setTextIfExists("sw-addon-step-4-text", d.s4);
+    setTextIfExists("sw-addon-go-btn", d.start);
+
+    setTextIfExists("sw-addon-idle-title", d.idleTitle);
+    setTextIfExists("sw-addon-idle-desc", d.idleDesc);
+    setTextIfExists("sw-addon-idle-continue", d.idleContinue);
+    setTextIfExists("sw-addon-idle-stop", d.idleStop);
+
+    setTextIfExists("sw-addon-goodbye-title", d.goodbyeTitle);
+    setTextIfExists("sw-addon-goodbye-desc", d.goodbyeDesc);
+  }
+
+  apply21LangTexts();
+  setInterval(apply21LangTexts, 600);
+  document.addEventListener("visibilitychange", apply21LangTexts);
+  window.addEventListener("focus", apply21LangTexts);
+  window.addEventListener("stopway:lang-changed", apply21LangTexts);
+})();
+</script>
+
 </body>
