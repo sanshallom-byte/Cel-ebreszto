@@ -3118,7 +3118,10 @@
       const statusDetailEl = document.getElementById("statusDetail");
 
       function getAddonLang() {
-        return document.documentElement.lang === "hu" ? ADDON_TEXT.hu : ADDON_TEXT.en;
+        var l = (document.documentElement.lang || "en").toLowerCase().split("-")[0].split("_")[0];
+        if (l === "iw") l = "he";
+        var t = ADDON_TEXT[l] || ADDON_TEXT.en;
+        return Object.assign({}, ADDON_TEXT.en, t);
       }
 
       function allPermsReady() {
