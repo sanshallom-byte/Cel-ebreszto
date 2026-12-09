@@ -2985,7 +2985,7 @@ var ALPHA_MODE = localStorage.getItem('alphaMode') === '1';
 function setAlphaMode(on){
   ALPHA_MODE = on;
   localStorage.setItem('alphaMode', on ? '1' : '0');
-var naploBox = document.querySelector('[id*="debug-log"]');
+var naploBox = document.getElementById('sw-debug-panel');
 if(naploBox) naploBox.style.display = on ? 'block' : 'none';
   var adSlot = document.getElementById('adSlot');
   if(adSlot){
