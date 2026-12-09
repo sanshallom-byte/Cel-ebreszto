@@ -4820,6 +4820,7 @@ function openEditor(){
 function closeEditor(){ document.getElementById('editorModal').style.display = 'none'; }
 function fileToDataURL(f){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(f); }); }
 async function saveAd(){
+  if(!document.getElementById('adContent')){ document.getElementById('adBannerSlot').innerHTML = '<div id="bigAd"><div id="adContent"></div></div>'; }
   let videoData = adData.video || '';
   const vf = document.getElementById('edVideoFile').files[0];
   if(vf){ if(vf.size > VIDEO_MAX_BYTES){ alert('A videó túl nagy (max 8 MB).'); return; } videoData = await fileToDataURL(vf); }
