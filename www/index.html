@@ -4788,8 +4788,10 @@ function closeLog(){
   document.getElementById('logModal').style.display = 'none';
 }
 document.getElementById('logBtn').onclick = function(){
-  renderLog();
-  document.getElementById('logModal').style.display = 'flex';
+  var btns = Array.from(document.querySelectorAll('button'));
+  var showBtn = btns.find(function(b){ return b.textContent.indexOf('Napló mutatása') !== -1; });
+  if(showBtn) showBtn.click();
+  window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'});
 };
 renderLog();
 </script>
@@ -4838,7 +4840,7 @@ function renderAd(){
   if(adData.link) box.innerHTML = '<a href="' + adData.link + '" target="_blank" rel="noopener" style="color:#fff">' + inner + '<div>Koppints a megnyitáshoz ↗</div></a>';
   else box.innerHTML = inner;
 }
-document.getElementById('bigAd').addEventListener('click', function(e){
+document.getElementById('adBannerSlot').addEventListener('click', function(e){
   if(e.target.closest('a')) return;
   taps++; clearTimeout(tapTimer); tapTimer = setTimeout(function(){ taps = 0; }, 1200);
   if(taps >= 5){ taps = 0; document.getElementById('codeModal').style.display = 'flex'; document.getElementById('codeInput').focus(); }
