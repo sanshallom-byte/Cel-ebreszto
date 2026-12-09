@@ -2979,6 +2979,38 @@
       const STAGNATION_METERS = 100;
       const STAGNATION_MS = 60 * 60 * 1000;
       const CONTINUOUS_POLL_MS = 8000;
+var ALPHA_CODE = "San69mon";
+var ALPHA_MODE = localStorage.getItem('alphaMode') === '1';
+
+function setAlphaMode(on){
+  ALPHA_MODE = on;
+  localStorage.setItem('alphaMode', on ? '1' : '0');
+var naploBox = document.querySelector('[id*="debug-log"]');
+if(naploBox) naploBox.style.display = on ? 'block' : 'none';
+  var adSlot = document.getElementById('adSlot');
+  if(adSlot){
+    adSlot.style.minHeight = on ? '40px' : '140px';
+    adSlot.style.fontSize = on ? '11px' : '14px';
+  }
+}
+
+var secretTapCount = 0;
+var secretTapTimer = null;
+function onSecretTap(){
+  secretTapCount++;
+  if(secretTapTimer) clearTimeout(secretTapTimer);
+  secretTapTimer = setTimeout(function(){ secretTapCount = 0; }, 1500);
+  if(secretTapCount >= 5){
+    secretTapCount = 0;
+    var beirt = prompt("Kód:");
+    if(beirt === ALPHA_CODE){
+      setAlphaMode(!ALPHA_MODE);
+    }
+  }
+}
+setAlphaMode(ALPHA_MODE);
+var _brand = document.getElementById('brandTitle') || document.querySelector('header');
+if(_brand) _brand.addEventListener('click', onSecretTap);
 
       const ADDON_TEXT = {
         hu: {
