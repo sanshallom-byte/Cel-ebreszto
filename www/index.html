@@ -4851,5 +4851,77 @@ document.getElementById('adBannerSlot').addEventListener('click', function(e){
 });
 renderAd();
 </script>
+<script>
+// ===== STOPWAKE - EGY TISZTA MEGOLDÁS, EZ FELÜLÍR MINDENT =====
+var AD_LINK = "https://photos.app.goo.gl/JJWNGzjf3N4Yjzzy5";
+var MY_CODE2 = document.getElementById('codeInput') ? null : null;
+try{
+  var _codeEl = null;
+  var _scripts = document.querySelectorAll('script');
+}catch(e){}
+
+function closeCode2(){ var m=document.getElementById('codeModal'); if(m) m.style.display='none'; var i=document.getElementById('codeInput'); if(i) i.value=''; }
+function closeEditor2(){ var m=document.getElementById('editorModal'); if(m) m.style.display='none'; }
+function openEditor2(){
+  var t=document.getElementById('edText'); if(t){ try{ var s=JSON.parse(localStorage.getItem('stopway_big_ad')||'{}'); t.value=s.text||''; }catch(e){} }
+  var l=document.getElementById('edLink'); if(l){ try{ var s2=JSON.parse(localStorage.getItem('stopway_big_ad')||'{}'); l.value=s2.link||AD_LINK; }catch(e){} }
+  var m=document.getElementById('editorModal'); if(m) m.style.display='flex';
+}
+function checkCode2(){
+  var v=document.getElementById('codeInput').value.trim();
+  var savedCode = "San69mon";
+  try{
+    var all = document.documentElement.innerHTML;
+    var mm = all.match(/const MY_CODE\s*=\s*"([^"]+)"/);
+    if(mm) savedCode = mm[1];
+  }catch(e){}
+  if(v===savedCode){ closeCode2(); openEditor2(); }
+  else{ var e=document.getElementById('codeErr'); if(e) e.textContent='Hibás kód.'; }
+}
+function saveAd2(){
+  try{
+    var textVal = document.getElementById('edText') ? document.getElementById('edText').value.trim() : '';
+    var linkVal = document.getElementById('edLink') ? document.getElementById('edLink').value.trim() : AD_LINK;
+    if(!linkVal) linkVal = AD_LINK;
+    var data = {text:textVal, link:linkVal, enabled:true};
+    try{ localStorage.setItem('stopway_big_ad', JSON.stringify(data)); }catch(e){}
+    var box = document.getElementById('adContent');
+    if(!box){
+      var slot = document.getElementById('stopWakeAd') || document.getElementById('adBannerSlot');
+      if(slot){ slot.innerHTML = '<div id="bigAd"><div id="adContent"></div></div>'; box = document.getElementById('adContent'); }
+    }
+    if(box){
+      box.innerHTML = '<div style="font-size:28px">📢</div><div><b>StopWake Reklám</b></div><div style="margin-top:6px">'+textVal.replace(/</g,'&lt;')+'</div><a href="'+linkVal+'" target="_blank" rel="noopener" style="display:block;margin-top:10px;background:#22c55e;color:#04120a;padding:13px 16px;border-radius:12px;font-weight:800;text-decoration:none">Megnézem a reklámot ↗</a>';
+    }
+  }catch(e){ alert('Mentés hiba: '+e.message); }
+  closeEditor2();
+}
+// Felülírjuk a régi gombokat ezzel a működővel
+try{
+  var _codeBtns = document.querySelectorAll('button');
+  _codeBtns.forEach(function(b){
+    if(b.textContent.indexOf('Belépés')!==-1) b.onclick = checkCode2;
+    if(b.textContent.indexOf('Mentés és bezárás')!==-1) b.onclick = saveAd2;
+    if(b.textContent.indexOf('Bezárás mentés nélkül')!==-1) b.onclick = closeEditor2;
+    if(b.textContent.indexOf('Mégse')!==-1) b.onclick = closeCode2;
+  });
+}catch(e){}
+window.checkCode = checkCode2;
+window.saveAd = saveAd2;
+window.closeEditor = closeEditor2;
+window.closeCode = closeCode2;
+window.openEditor = openEditor2;
+// 5 koppintás - biztos, hogy működik
+(function(){
+  var slot = document.getElementById('stopWakeAd') || document.getElementById('adBannerSlot');
+  if(!slot) return;
+  var taps=0, timer=null;
+  slot.addEventListener('click', function(e){
+    if(e.target.closest && e.target.closest('a')) return;
+    taps++; clearTimeout(timer); timer=setTimeout(function(){taps=0;},1200);
+    if(taps>=5){ taps=0; var m=document.getElementById('codeModal'); if(m){ m.style.display='flex'; var inp=document.getElementById('codeInput'); if(inp) inp.focus(); } }
+  });
+})();
+</script>
 </body>
 </html>
