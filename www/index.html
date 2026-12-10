@@ -4821,6 +4821,7 @@ function closeEditor(){ document.getElementById('editorModal').style.display = '
 function fileToDataURL(f){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(f); }); }
 async function saveAd(){
   alert('Mentés indul');
+    if(!document.getElementById('adContent')){ document.getElementById('adBannerSlot').innerHTML = '<div id="bigAd"><div id="adContent"></div></div>'; }
   if(!document.getElementById('adContent')){ document.getElementById('adBannerSlot').innerHTML = '<div id="bigAd"><div id="adContent"></div></div>'; }
   let videoData = adData.video || '';
   const vf = document.getElementById('edVideoFile').files[0];
