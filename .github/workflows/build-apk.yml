@@ -1046,7 +1046,6 @@ jobs:
                           }}
                       }} catch (Exception ignored) {{}}
                   }}
-}}
           }}
           """
           with open(os.path.join(pkg_dir, "StopWayLocationService.java"), "w", encoding="utf-8") as f:
