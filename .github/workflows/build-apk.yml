@@ -295,7 +295,7 @@ jobs:
           import androidx.core.app.NotificationCompat;
           public class StopWayLocationService extends Service {{
               public static final String CHANNEL_ID = "stopway_gps_channel";
-              public static final String ALERT_CHANNEL_ID = "stopway_alert_channel_v4";
+              public static final String ALERT_CHANNEL_ID = "stopway_alert_channel_v5";
               public static final int NOTIF_ID = 7071;
               public static final int ALERT_NOTIF_ID = 7072;
               public static final String ACTION_START = "STOPWAY_START_GPS";
@@ -459,7 +459,7 @@ jobs:
                       .setPriority(NotificationCompat.PRIORITY_MAX)
                       .setCategory(NotificationCompat.CATEGORY_ALARM)
                       .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                      .setSilent(true)
+                      .setSilent(false)
                       .setAutoCancel(true)
                       .setContentIntent(pendingIntent)
                       .setFullScreenIntent(pendingIntent, true);
@@ -595,7 +595,10 @@ jobs:
                       );
                       alertCh.enableVibration(true);
                       alertCh.setVibrationPattern(new long[]{{0, 650, 220, 650, 220, 750}});
-                      alertCh.setSound(null, null);
+                                            android.net.Uri alarmUri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM);
+                      if (alarmUri == null) alarmUri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION);
+                      android.media.AudioAttributes alarmAttrs = new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
+                      alertCh.setSound(alarmUri, alarmAttrs);
                       nm.createNotificationChannel(alertCh);
                   }}
               }}
