@@ -1005,7 +1005,48 @@ jobs:
                       final String fKind = kind;
                       activity.runOnUiThread(() -> activity.triggerNativeAlert(fTitle, fBody, fKind));
                   }}
-              }}
+                                @JavascriptInterface
+                  public void scheduleSnoozeAlert(String json) {{
+                      String title = "StopWay";
+                      String body = "Figyelmeztetés a háttérből";
+                      String kind = "ALERT";
+                      long delayMs = 20000L;
+                      try {{
+                          if (json != null && json.startsWith("{{")) {{
+                              org.json.JSONObject obj = new org.json.JSONObject(json);
+                              if (obj.has("title")) title = obj.optString("title", title);
+                              if (obj.has("body")) body = obj.optString("body", body);
+                              if (obj.has("kind")) kind = obj.optString("kind", kind);
+                              if (obj.has("delayMs")) delayMs = obj.optLong("delayMs", 20000L);
+                          }}
+                      }} catch (Exception ignored) {{}}
+                      final String fTitle = title;
+                      final String fBody = body;
+                      final String fKind = kind;
+                      final long fDelay = delayMs;
+                                            try {{
+                          android.content.Intent si = new android.content.Intent(activity, StopWayLocationService.class);
+                          si.setAction(StopWayLocationService.ACTION_ALERT);
+                          si.putExtra("title", fTitle);
+                          si.putExtra("body", fBody);
+                          si.putExtra("kind", fKind);
+                          int sflags = android.app.PendingIntent.FLAG_UPDATE_CURRENT;
+                          if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {{
+                              sflags |= android.app.PendingIntent.FLAG_IMMUTABLE;
+                          }}
+                          android.app.PendingIntent spi = android.app.PendingIntent.getService(activity, 7098, si, sflags);
+                          android.app.AlarmManager sam = (android.app.AlarmManager) activity.getSystemService(android.content.Context.ALARM_SERVICE);
+                          long swhen = System.currentTimeMillis() + fDelay;
+                          if (sam != null) {{
+                              if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {{
+                                  sam.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, swhen, spi);
+                              }} else {{
+                                  sam.setExact(android.app.AlarmManager.RTC_WAKEUP, swhen, spi);
+                              }}
+                          }}
+                      }} catch (Exception ignored) {{}}
+                  }}
+}}
           }}
           """
           with open(os.path.join(pkg_dir, "StopWayLocationService.java"), "w", encoding="utf-8") as f:
