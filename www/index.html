@@ -2622,7 +2622,8 @@
             body: subText,
             kind: "ARRIVAL_ALARM"
           });
-          if (window.__swDebugLog) window.__swDebugLog("NATIVE_ALERT_OUT", alertPayload);
+          window.__swLastAlertPayload = alertPayload;
+if (window.__swDebugLog) window.__swDebugLog("NATIVE_ALERT_OUT", alertPayload);
           if (window.StopWayNative && typeof window.StopWayNative.triggerNativeAlert === "function") {
             window.StopWayNative.triggerNativeAlert(alertPayload);
           } else if (window.Android && typeof window.Android.triggerNativeAlert === "function") {
@@ -2654,8 +2655,14 @@
             snoozeInterval = null;
             snoozeGiantBtn.disabled = false;
             snoozeCountdownText.textContent = t("snoozeTap");
+        if (alarmOverlay) alarmOverlay.classList.add("active");
+        if (navigator.vibrate) navigator.vibrate([500, 250, 500, 250, 800]);
             if (alarmActive) {
-              triggerSoundOnce(state.soundId);
+                   if (window.__swLastAlertPayload) {
+            if (window.StopWayNative && typeof window.StopWayNative.triggerNativeAlert === "function") window.StopWayNative.triggerNativeAlert(window.__swLastAlertPayload);
+            if (window.Android && typeof window.Android.triggerNativeAlert === "function") window.Android.triggerNativeAlert(window.__swLastAlertPayload);
+          }
+     triggerSoundOnce(state.soundId);
               alarmLoopInterval = setInterval(() => {
                 if (alarmActive && snoozeRemaining <= 0) {
                   triggerSoundOnce(state.soundId);
