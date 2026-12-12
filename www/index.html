@@ -2620,7 +2620,14 @@
           const alertPayload = JSON.stringify({
             title: `${t("alarmPrefix")} ${place.name}`,
             body: subText,
-            kind: "ARRIVAL_ALARM"
+              kind: "ARRIVAL_ALARM",
+  channel: "ALARM",
+  stream: "ALARM",
+  sound: "alarm",
+  bypassMute: true,
+  bypassDnd: true,
+  fullScreen: true,
+  priority: "max"
           });
           if (window.__swDebugLog) window.__swDebugLog("NATIVE_ALERT_OUT", alertPayload);
           if (window.StopWayNative && typeof window.StopWayNative.triggerNativeAlert === "function") {
