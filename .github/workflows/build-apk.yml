@@ -44,8 +44,6 @@ jobs:
           /* STOPWAY_STEP3_STEP4_22LANG_V9 */
           (function(){
             function getAppLang(){
-              // JAVÍTÁS: ELŐSZÖR a képernyőn látható nyelvet nézzük, nem a telefont / mentett alap angolt
-              // Ezért ha a főoldal vietnami, a zöld tábla is vietnami lesz, hiába angol a mentett alap
               try{
                 var bodyTxt=(document.body ? document.body.innerText||"" : "");
                 if(bodyTxt.indexOf("Bạn đang đi đâu")>=0 || bodyTxt.indexOf("Bắt đầu theo dõi")>=0) return "vi";
@@ -71,7 +69,6 @@ jobs:
                 if(bodyTxt.indexOf("Saan ka pupunta")>=0) return "tl";
                 if(bodyTxt.indexOf("Where are you heading")>=0) return "en";
               }catch(e){}
-              // Csak ha a képernyőn nem találtunk semmit, akkor nézzük a mentett / telefon nyelvet
               var cands = [];
               try{ cands.push(localStorage.getItem("stopway_lang")); cands.push(localStorage.getItem("stopwayLang")); cands.push(localStorage.getItem("lang")); cands.push(localStorage.getItem("language")); cands.push(localStorage.getItem("stopway_language")); cands.push(localStorage.getItem("app_lang")); cands.push(localStorage.getItem("locale")); }catch(e){}
               try{ cands.push(document.documentElement.lang); }catch(e){}
@@ -118,7 +115,6 @@ jobs:
             function markStepDone(el){ if(!el) return; el.style.background="#1F4D3A"; el.style.backgroundColor="#1F4D3A"; el.style.borderColor="#22c55e"; el.style.color="#ffffff"; el.setAttribute("data-stopway-done","1"); el.classList.add("done"); try{ var all=el.querySelectorAll("*"); for(var i=0;i<all.length;i++){ var txt=(all[i].textContent||"").trim(); if(txt==="○"||txt==="o"||txt==="O") all[i].style.display="none"; } var checks=0; for(var j=0;j<all.length;j++){ if((all[j].textContent||"").trim()==="✓"){ checks++; if(checks>1) all[j].style.display="none"; } } }catch(e){} }
             function markStep3Done(){ var s3=findStep3(); if(s3) markStepDone(s3); }
             function markStep4Done(){ var s4=findStep4(); if(s4) markStepDone(s4); var g=document.getElementById("stopway-step4-guide"); if(g) g.style.display="none"; }
-            // V9: szöveg-csomópontonként fordít, szám + pipa mellett is
             function translatePanel(){
               var lang=getAppLang(); if(lang==="en") return;
               var pairs=[
@@ -134,7 +130,6 @@ jobs:
                 var nodes=[]; var n; while(n=walker.nextNode()){ nodes.push(n); }
                 for(var i=0;i<nodes.length;i++){
                   var tn=nodes[i]; if(!tn.nodeValue) continue;
-                  // Ne nyúlj a sárga gombhoz, azt külön kezeljük
                   var parent=tn.parentNode; if(parent && parent.id==="stopway-step4-guide") continue;
                   var v=tn.nodeValue;
                   for(var j=0;j<pairs.length;j++){
@@ -155,13 +150,11 @@ jobs:
             var origReceive=window.StopWayReceive; window.StopWayReceive=function(msg){ try{ if(origReceive) origReceive(msg); }catch(e){} try{ if(msg && msg.type==="STOPWAY_PERM_STATE"){ if(msg.backgroundEnabled){ step3Allowed=true; markStep3Done(); } if(msg.locationEnabled && msg.locationPermission && step3Allowed){ markStep3Done(); } if(msg.notificationsEnabled===true && msg.overlayEnabled===true){ markStep4Done(); } } if(msg && msg.type==="STOPWAY_GPS_POSITION" && step3Allowed){ markStep3Done(); } }catch(e){} };
             function addFilipinoOption(){
               try{
-                // 1) sima select
                 var sels=document.querySelectorAll("select");
                 for(var i=0;i<sels.length;i++){
                   var sel=sels[i]; var hasTl=false; for(var j=0;j<sel.options.length;j++){ var v=(sel.options[j].value||"").toLowerCase(); var tx=(sel.options[j].text||"").toLowerCase(); if(v==="tl"||v==="fil"||tx.indexOf("filip")>=0||tx.indexOf("tagalog")>=0) hasTl=true; }
                   if(!hasTl && sel.options.length>3){ var o=document.createElement("option"); o.value="tl"; o.textContent="Filipino"; sel.appendChild(o); }
                 }
-                // 2) egyedi nyelv-lista (gombok / div-ek): keressük azt a konténert, ahol sok nyelvnév van
                 var all=document.querySelectorAll("div, ul, section");
                 for(var k=0;k<all.length;k++){
                   var c=all[k]; var txt=(c.innerText||"");
@@ -595,7 +588,7 @@ jobs:
                       );
                       alertCh.enableVibration(true);
                       alertCh.setVibrationPattern(new long[]{{0, 650, 220, 650, 220, 750}});
-                                            android.net.Uri alarmUri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM);
+                      android.net.Uri alarmUri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM);
                       if (alarmUri == null) alarmUri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION);
                       android.media.AudioAttributes alarmAttrs = new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
                       alertCh.setSound(alarmUri, alarmAttrs);
@@ -1005,7 +998,7 @@ jobs:
                       final String fKind = kind;
                       activity.runOnUiThread(() -> activity.triggerNativeAlert(fTitle, fBody, fKind));
                   }}
-                                @JavascriptInterface
+                  @JavascriptInterface
                   public void scheduleSnoozeAlert(String json) {{
                       String title = "StopWay";
                       String body = "Figyelmeztetés a háttérből";
@@ -1024,7 +1017,7 @@ jobs:
                       final String fBody = body;
                       final String fKind = kind;
                       final long fDelay = delayMs;
-                                            try {{
+                      try {{
                           android.content.Intent si = new android.content.Intent(activity, StopWayLocationService.class);
                           si.setAction(StopWayLocationService.ACTION_ALERT);
                           si.putExtra("title", fTitle);
@@ -1046,6 +1039,7 @@ jobs:
                           }}
                       }} catch (Exception ignored) {{}}
                   }}
+              }}
           }}
           """
           with open(os.path.join(pkg_dir, "StopWayLocationService.java"), "w", encoding="utf-8") as f:
