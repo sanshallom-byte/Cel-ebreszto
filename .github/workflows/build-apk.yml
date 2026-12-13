@@ -796,9 +796,9 @@ jobs:
                   }} catch (Exception ignored) {{}}
                   restoreSavedAlarmVolume();
               }}
-       public void triggerNativeAlert(String title, String body, String kind) {{
+              public void triggerNativeAlert(String title, String body, String kind) {{
                                forceMaxAlarmVolumeOnly();
-      playAppAlarmSound();
+                                playAppAlarmSound();
                   wakeScreenAndBringWindow();
                   Intent intent = new Intent(this, StopWayLocationService.class);
                   intent.setAction(StopWayLocationService.ACTION_ALERT);
