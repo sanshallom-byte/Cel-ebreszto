@@ -27,7 +27,7 @@ jobs:
       - name: Függőségek telepítése
         run: npm install
 
-      - name: 22 nyelv + panel fordítás V9 + filippínó lista + gomb szín + szundi 20mp + hang híd
+      - name: 22 nyelv + panel fordítás V9 + filippínó lista + gomb szín + szundi 20mp
         run: |
           python3 - << 'PYEOF'
           from pathlib import Path
@@ -100,153 +100,51 @@ jobs:
               id:{panel:"Pengaturan sebelum mulai", s1:"Nyalakan lokasi di ponsel Anda", s2:"Izinkan koneksi ke data lokasi", s3:"Izinkan selalu terhubung di latar belakang", s4:"Izinkan pengiriman pesan dan peringatan", start:"Mulai pengawasan", brown:"Di pengaturan, aktifkan pesan dengan tombol atas, dan dengan tombol kedua dari terakhir izinkan saya muncul ke permukaan saat alarm. Klik di sini untuk pengaturan.", q1:"Izinkan lokasi di latar belakang?", q1d:"Jika tidak diizinkan, pengawasan dapat berhenti di latar belakang atau saat layar terkunci.", allow:"Izinkan", deny:"Jangan izinkan", q2:"Yakin tidak mengizinkan?", q2d:"Jika tidak diizinkan, pengawasan akan berhenti di latar belakang atau saat layar terkunci.", back:"Kembali ke izinkan", suredeny:"Yakin, saya tidak mengizinkan"},
               ms:{panel:"Tetapan pra-mula", s1:"Hidupkan lokasi pada telefon anda", s2:"Benarkan sambungan ke data lokasi", s3:"Benarkan sentiasa bersambung di latar belakang", s4:"Benarkan penghantaran mesej dan amaran", start:"Mula pemantauan", brown:"Dalam tetapan, aktifkan mesej dengan butang atas, dan dengan butang kedua terakhir benarkan saya melompat ke permukaan semasa penggera. Klik di sini untuk tetapan.", q1:"Benarkan lokasi di latar belakang?", q1d:"Jika tidak dibenarkan, pemantauan mungkin berhenti di latar belakang atau semasa skrin dikunci.", allow:"Benarkan", deny:"Jangan benarkan", q2:"Anda pasti tidak membenarkan?", q2d:"Jika tidak dibenarkan, pemantauan akan berhenti di latar belakang atau semasa skrin dikunci.", back:"Kembali ke benarkan", suredeny:"Pasti, saya tidak membenarkan"},
               ja:{panel:"開始前の設定", s1:"スマホで位置情報をオンにする", s2:"位置データへの接続を許可", s3:"バックグラウンドで常に接続を許可", s4:"メッセージとアラートの送信を許可", start:"監視を開始", brown:"設定で上のボタンでメッセージを有効にし、下から2番目のボタンでアラーム時に表面に飛び出すことを許可してください。設定はこちらをクリック。", q1:"バックグラウンドで位置情報を許可しますか？", q1d:"許可しないと、バックグラウンドや画面ロック時に監視が停止する可能性があります。", allow:"許可する", deny:"許可しない", q2:"本当に許可しませんか？", q2d:"許可しないと、バックグラウンドや画面ロック時に監視が停止します。", back:"許可に戻る", suredeny:"はい、許可しません"},
-              ko:{panel:"시작 전 설정", s1:"휴대폰에서 위치 켜기", s2:"위치 데이터 연결 허용", s3:"백그라운드에서 항상 연결 허용", s4:"메시지 및 알림 전송 허용", start:"감시 시작", brown:"설정에서 상단 버튼으로 메시지를 활성화하고, 뒤에서 두 번째 버튼으로 알람 시 표면으로 팝업하도록 허용해 주세요. 설정으로 이동하려면 여기를 클릭하세요.", q1:"백그라운드 위치를 허용하시겠습니까?", q1d:"허용하지 않으면 백그라운드나 화면 잠금 시 감시가 중단될 수 있습니다.", allow:"허용", deny:"허용 안 함", q2:"정말 허용하지 않으시겠습니까?", q2d:"허용하지 않으면 백그라운드나 화면 잠금 시 감시가 중단됩니다.", back:"허용으로 돌아가기", suredeny:"확실합니다, 허용하지 않습니다"},
+              ko:{panel:"시작 전 설정", s1:"휴대폰에서 위치 켜기", s2:"위치 데이터 연결 허용", s3:"백그라운드에서 항상 연결 허용", s4:"메시지 및 알림 전송 허용", start:"감시 시작", brown:"설정에서 상단 버튼으로 메시지를 활성화하고, 뒤에서 두 번째 버튼으로 알람 시 표면으로 팝업하도록 허용해 주세요. 설정으로 이동하려면 여기를 클릭하세요.", q1:"백그라운드 위치를 허용하시겠습니까?", q1d:"허용하지 않으면 백그라운드나 화면 잠금 시 감시가 중단될 수 있습니다.", allow:"허용", deny:"허용 안 함", q2:"정말 허용하지 않으시겠습니까?", q2d:"허용하지 않으면 백그라운드나 화면 잠금 시 감시가 중단될 수 있습니다.", back:"허용으로 돌아가기", suredeny:"확실합니다, 허용하지 않습니다"},
               zh:{panel:"开始前设置", s1:"在手机上打开定位", s2:"允许连接位置数据", s3:"允许始终在后台连接", s4:"允许发送消息和提醒", start:"开始监控", brown:"请在设置中用顶部按钮启用消息，并用倒数第二个按钮允许我在警报时弹出到表面。点击这里进入设置。", q1:"允许后台定位吗？", q1d:"如果不允许，监控可能在后台或锁屏时停止。", allow:"允许", deny:"不允许", q2:"确定不允许吗？", q2d:"如果不允许，监控将在后台或锁屏时停止。", back:"返回允许", suredeny:"确定，我不允许"},
               hi:{panel:"शुरू करने से पहले सेटिंग", s1:"फोन पर लोकेशन चालू करें", s2:"लोकेशन डेटा से कनेक्शन की अनुमति दें", s3:"बैकग्राउंड में हमेशा कनेक्ट रहने की अनुमति दें", s4:"संदेश और अलर्ट भेजने की अनुमति दें", start:"निगरानी शुरू करें", brown:"कृपया सेटिंग में ऊपर वाले बटन से संदेश सक्षम करें, और दूसरे-आखिरी बटन से अलार्म पर मुझे सतह पर आने की अनुमति दें। सेटिंग के लिए यहाँ क्लिक करें।", q1:"बैकग्राउंड में लोकेशन की अनुमति दें?", q1d:"यदि अनुमति नहीं दी, तो बैकग्राउंड या स्क्रीन लॉक पर निगरानी रुक सकती है।", allow:"अनुमति दें", deny:"अनुमति न दें", q2:"क्या आप वाकई अनुमति नहीं देते?", q2d:"यदि अनुमति नहीं दी, तो बैकग्राउंड या स्क्रीन लॉक पर निगरानी रुक जाएगी।", back:"अनुमति पर वापस जाएं", suredeny:"पक्का, मैं अनुमति नहीं देता"},
               tl:{panel:"Mga setting bago magsimula", s1:"I-on ang lokasyon sa iyong telepono", s2:"Payagan ang koneksyon sa datos ng lokasyon", s3:"Payagan ang laging pagkonekta sa background", s4:"Payagan ang pagpapadala ng mga mensahe at alerto", start:"Simulan ang pagbabantay", brown:"Sa settings, pakibuksan ang mga mensahe gamit ang itaas na button, at gamit ang pangalawa sa huli na button ay payagan mo akong lumutang sa ibabaw kapag may alarma. Pindutin dito para sa settings.", q1:"Payagan ang lokasyon sa background?", q1d:"Kung hindi mo papayagan, maaaring huminto ang pagbabantay sa background o kapag naka-lock ang screen.", allow:"Payagan", deny:"Huwag payagan", q2:"Sigurado ka bang hindi mo papayagan?", q2d:"Kung hindi mo papayagan, hihinto ang pagbabantay sa background o kapag naka-lock ang screen.", back:"Bumalik sa pagpayag", suredeny:"Sigurado, hindi ko papayagan"}
             };
             function T(k){ var l=getAppLang(); return (D[l] && D[l][k]) || D.en[k]; }
             var wentToSettings=false; var step3Allowed=false;
-            var snoozeActiveUntil=0; var snoozeTimer=null;
-            var lastAlertMeta={title:"Cél-ébresztő", body:"Közeledsz a célhoz!", kind:"ALERT"};
-            function getNativeBridge(){
-              try{ if(window.StopWayNative) return window.StopWayNative; }catch(e){}
-              try{ if(window.Android) return window.Android; }catch(e){}
-              return null;
+            var snoozeActive=false; var snoozeTimer=null;
+            var lastAlert={title:"Cél-ébresztő", body:"Riasztás", kind:"ALERT"};
+            function getBridge(){ return window.StopWayNative || window.Android || null; }
+            function callBridge(fn, obj){
+              var b=getBridge();
+              if(!b || typeof b[fn] !== "function") return;
+              try{ b[fn](JSON.stringify(obj || {})); }catch(e){}
             }
-            function callNative(fn, payload){
-              var b=getNativeBridge();
-              if(!b || !b[fn]) return false;
-              try{
-                b[fn](payload !== undefined ? (typeof payload==="string" ? payload : JSON.stringify(payload)) : "{}");
-                return true;
-              }catch(e){ return false; }
+            function clearSnooze(){
+              snoozeActive=false;
+              if(snoozeTimer){ clearTimeout(snoozeTimer); snoozeTimer=null; }
             }
-            function detectSelectedAlarmSound(){
-              try{
-                var sels=document.querySelectorAll("select");
-                for(var si=0; si<sels.length; si++){
-                  var opt=sels[si].options[sels[si].selectedIndex];
-                  var txt=(opt ? (opt.text||opt.value||"") : "").trim();
-                  if(txt && (txt.indexOf("kürt")>=0 || txt.indexOf("hang")>=0 || txt.indexOf("sziréna")>=0 || txt.indexOf("harang")>=0 || txt.indexOf("alarm")>=0 || sels[si].id.toLowerCase().indexOf("sound")>=0)){
-                    return txt;
-                  }
-                }
-              }catch(e){}
-              try{
-                var keys=["stopway_sound","stopwaySound","alarm_sound","alarmSound","selected_sound","selectedSound","custom_sound","customSound","ringtone","sound","audio"];
-                for(var i=0;i<keys.length;i++){
-                  var v=localStorage.getItem(keys[i]);
-                  if(v && v.toString().trim()!=="") return v.toString().trim();
-                }
-                for(var j=0;j<localStorage.length;j++){
-                  var k=localStorage.key(j)||"";
-                  if(k.toLowerCase().indexOf("sound")>=0 || k.toLowerCase().indexOf("alarm")>=0 || k.toLowerCase().indexOf("audio")>=0){
-                    var val=localStorage.getItem(k);
-                    if(val && val.toString().length>1 && val.toString().length<2500000){
-                      return val.toString().trim();
-                    }
-                  }
-                }
-              }catch(e){}
-              return "";
-            }
-            function syncSoundToNative(){
-              var s=detectSelectedAlarmSound();
-              if(s){
-                callNative("setAlarmSound", {sound:s});
-              }
-              return s;
-            }
-            function triggerWebPreviewSound(){
-              try{
-                var btns=document.querySelectorAll("button");
-                for(var i=0;i<btns.length;i++){
-                  var tx=(btns[i].textContent||"").trim().toLowerCase();
-                  if(tx==="próbahang" || tx.indexOf("próbahang")>=0 || tx==="test sound"){
-                    btns[i].click();
-                    break;
-                  }
-                }
-              }catch(e){}
-            }
-            function wrapNativeStopGuard(){
-              var b=getNativeBridge();
-              if(!b || b.__swSnoozeGuarded) return;
-              b.__swSnoozeGuarded=true;
-              var origStop=b.stopNonstopLocation;
-              if(typeof origStop==="function"){
-                b.stopNonstopLocation=function(arg){
-                  if(Date.now() < snoozeActiveUntil){
-                    return;
-                  }
-                  return origStop.call(b, arg || "{}");
-                };
-              }
-            }
-            function isSnoozeElement(el){
-              if(!el) return false;
-              var id=(el.id||"").toLowerCase();
-              var cls=(el.className||"").toString().toLowerCase();
-              var txt=(el.textContent||"").toLowerCase().trim();
-              if(id.indexOf("snooze")>=0 || cls.indexOf("snooze")>=0) return true;
-              if(txt==="szundi" || txt.indexOf("szundi")===0 || txt==="snooze" || txt.indexOf("snooze")===0) return true;
-              return false;
-            }
-            function isHardStopElement(el){
-              if(!el) return false;
-              if(isSnoozeElement(el)) return false;
-              var id=(el.id||"").toLowerCase();
-              var cls=(el.className||"").toString().toLowerCase();
-              var txt=(el.textContent||"").toLowerCase().trim();
-              if(id.indexOf("stop")>=0 || id.indexOf("cancel")>=0 || id.indexOf("end")>=0) return true;
-              if(txt.indexOf("utazás leállítás")>=0 || txt.indexOf("figyelés leállítás")>=0 || txt.indexOf("megszüntet")>=0 || txt==="leállítás" || txt==="stop" || txt==="stop watching") return true;
-              return false;
-            }
-            function clearSnoozeAll(){
-              snoozeActiveUntil=0;
-              if(snoozeTimer){
-                clearTimeout(snoozeTimer);
-                snoozeTimer=null;
-              }
-            }
-            function activateSnooze20s(){
-              snoozeActiveUntil = Date.now() + 25000;
-              if(snoozeTimer){
-                clearTimeout(snoozeTimer);
-                snoozeTimer=null;
-              }
-              var s=syncSoundToNative();
-              callNative("scheduleSnoozeAlert", {
-                title:lastAlertMeta.title,
-                body:lastAlertMeta.body,
-                kind:lastAlertMeta.kind,
-                delayMs:20000,
-                sound:s
+            function startSnooze20s(){
+              clearSnooze();
+              snoozeActive=true;
+              callBridge("scheduleSnoozeAlert", {
+                title:lastAlert.title, body:lastAlert.body, kind:lastAlert.kind, delayMs:20000
               });
               snoozeTimer=setTimeout(function(){
-                var s2=syncSoundToNative();
-                callNative("triggerNativeAlert", {
-                  title:lastAlertMeta.title,
-                  body:lastAlertMeta.body,
-                  kind:lastAlertMeta.kind,
-                  sound:s2
+                if(!snoozeActive) return;
+                callBridge("triggerNativeAlert", {
+                  title:lastAlert.title, body:lastAlert.body, kind:lastAlert.kind
                 });
-                triggerWebPreviewSound();
-                if(typeof window.StopWayReceive==="function"){
+                if(typeof window.StopWayReceive === "function"){
                   try{
                     window.StopWayReceive({
                       type:"STOPWAY_ALARM_SIGNAL",
-                      kind:lastAlertMeta.kind,
-                      title:lastAlertMeta.title,
-                      message:lastAlertMeta.body,
+                      kind:lastAlert.kind,
+                      title:lastAlert.title,
+                      message:lastAlert.body,
                       fromSnooze:true
                     });
                   }catch(e){}
                 }
-                activateSnooze20s();
+                if(snoozeActive) startSnooze20s();
               }, 20000);
             }
+            function callNative(fn){ try{ if(window.StopWayNative && window.StopWayNative[fn]){ window.StopWayNative[fn]("{}"); return; } }catch(e){} try{ if(window.Android && window.Android[fn]){ window.Android[fn]("{}"); return; } }catch(e){} }
             function findById(ids){ for(var i=0;i<ids.length;i++){ var el=document.getElementById(ids[i]); if(el) return el; } return null; }
             function isStep4El(el){ if(!el || !el.textContent) return false; var t=(el.textContent||"").toLowerCase(); if(t.indexOf("riasztásokat küldjön")>=0) return true; if(t.indexOf("üzeneteket és riasztásokat")>=0) return true; if(t.indexOf("send messages")>=0) return true; if(t.indexOf("send notifications")>=0) return true; if(t.indexOf("allow it to send")>=0) return true; if(t.indexOf("send alerts")>=0) return true; if(t.indexOf("messages and alerts")>=0) return true; if(t.indexOf("messages and notifications")>=0) return true; return false; }
             function findStep4(){ var byId=findById(["sw-addon-step-4"]); if(byId) return byId; var all=document.querySelectorAll("button, div, li, a"); var best=null; for(var i=0;i<all.length;i++){ var el=all[i]; if(isStep4El(el) && el.textContent.length<260){ if(!best || el.textContent.length<best.textContent.length) best=el; } } return best; }
@@ -289,13 +187,12 @@ jobs:
             var origReceive=window.StopWayReceive; window.StopWayReceive=function(msg){
               try{
                 if(msg && (msg.title || msg.message || msg.kind)){
-                  lastAlertMeta.title=msg.title || lastAlertMeta.title;
-                  lastAlertMeta.body=msg.message || lastAlertMeta.body;
-                  lastAlertMeta.kind=msg.kind || lastAlertMeta.kind;
+                  lastAlert.title=msg.title || lastAlert.title;
+                  lastAlert.body=msg.message || lastAlert.body;
+                  lastAlert.kind=msg.kind || lastAlert.kind;
                 }
                 if(msg && msg.type==="STOPWAY_ALARM_SIGNAL"){
-                  syncSoundToNative();
-                  triggerWebPreviewSound();
+                  clearSnooze();
                 }
               }catch(e){}
               try{ if(origReceive) origReceive(msg); }catch(e){}
@@ -331,9 +228,8 @@ jobs:
               }catch(e){}
             }
             function setup(){
-              wrapNativeStopGuard();
-              addFilipinoOption(); translatePanel(); syncSoundToNative();
-              setInterval(function(){ wrapNativeStopGuard(); addFilipinoOption(); translatePanel(); syncSoundToNative(); }, 1000);
+              addFilipinoOption(); translatePanel();
+              setInterval(function(){ addFilipinoOption(); translatePanel(); }, 800);
               var step3=findById(["sw-addon-step-3"]); if(step3){ step3.addEventListener("click", function(e){ if(e){ e.preventDefault(); e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation(); } showStep3First(); }, true); }
               document.addEventListener("click", function(e){
                 var node=e.target;
@@ -343,22 +239,23 @@ jobs:
                     showStep4Guide();
                     return false;
                   }
-                  if(isSnoozeElement(node) && node.textContent.length<80){
-                    snoozeActiveUntil = Date.now() + 25000;
-                    activateSnooze20s();
-                    setTimeout(function(){ callNative("startNonstopLocation"); }, 120);
+                  var txt=(node.textContent||"").toLowerCase().trim();
+                  var id=(node.id||"").toLowerCase();
+                  if(txt.indexOf("szundi")>=0 || txt.indexOf("snooze")>=0 || id.indexOf("snooze")>=0){
+                    setTimeout(function(){
+                      startSnooze20s();
+                      callBridge("startNonstopLocation", {});
+                    }, 60);
                     break;
                   }
-                  if(isHardStopElement(node) && node.textContent.length<120){
-                    clearSnoozeAll();
-                    var b=getNativeBridge();
-                    if(b && b.stopNonstopLocation){ b.stopNonstopLocation("{}"); }
+                  if(txt.indexOf("utazás leállítás")>=0 || txt.indexOf("figyelés leállítás")>=0 || id.indexOf("stop")>=0){
+                    clearSnooze();
+                    callBridge("stopNonstopLocation", {});
                     break;
                   }
                   node=node.parentNode;
                 }
               }, true);
-              document.addEventListener("change", function(){ syncSoundToNative(); }, true);
               document.addEventListener("visibilitychange", function(){ if(!document.hidden){ onReturnFromSettings(); onReturnStep3(); } });
               window.addEventListener("focus", function(){ onReturnFromSettings(); onReturnStep3(); });
             }
@@ -466,7 +363,7 @@ jobs:
           import androidx.core.app.NotificationCompat;
           public class StopWayLocationService extends Service {{
               public static final String CHANNEL_ID = "stopway_gps_channel";
-              public static final String ALERT_CHANNEL_ID = "stopway_alert_channel_v8";
+              public static final String ALERT_CHANNEL_ID = "stopway_alert_channel_snooze";
               public static final int NOTIF_ID = 7071;
               public static final int ALERT_NOTIF_ID = 7072;
               public static final int SNOOZE_REQ_CODE = 7098;
@@ -477,7 +374,7 @@ jobs:
               public static volatile boolean isServiceRunning = false;
               public static volatile boolean snoozeLoopActive = false;
               public static volatile String lastAlertTitle = "Cél-ébresztő";
-              public static volatile String lastAlertBody = "Figyelmeztetés";
+              public static volatile String lastAlertBody = "Riasztás";
               public static volatile String lastAlertKind = "ALERT";
               private LocationManager locationManager;
               private PowerManager.WakeLock wakeLock;
@@ -523,12 +420,12 @@ jobs:
                       handler.postDelayed(this, 10000);
                   }}
               }};
-              private final Runnable snoozeRepeatRunnable = new Runnable() {{
+              private final Runnable snoozeRunnable = new Runnable() {{
                   @Override
                   public void run() {{
                       if (!snoozeLoopActive) return;
-                      postHighPriorityAlert(lastAlertTitle, lastAlertBody, lastAlertKind);
-                      scheduleNextSnoozeAlarm(20000L);
+                      fireSnoozeNow();
+                      scheduleAlarm(20000L);
                       handler.postDelayed(this, 20000L);
                   }}
               }};
@@ -542,26 +439,28 @@ jobs:
               public int onStartCommand(Intent intent, int flags, int startId) {{
                   String action = intent != null && intent.getAction() != null ? intent.getAction() : ACTION_START;
                   if (ACTION_STOP.equals(action)) {{
-                      stopSnoozeLoopStatic(this);
+                      stopSnoozeLoop(this);
                       stopTracking();
                       stopForeground(true);
                       stopSelf();
                       return START_NOT_STICKY;
                   }}
+                  if (intent != null) {{
+                      String t = intent.getStringExtra("title");
+                      String b = intent.getStringExtra("body");
+                      String k = intent.getStringExtra("kind");
+                      if (t != null && !t.isEmpty()) lastAlertTitle = t;
+                      if (b != null && !b.isEmpty()) lastAlertBody = b;
+                      if (k != null && !k.isEmpty()) lastAlertKind = k;
+                  }}
                   if (ACTION_SNOOZE_TICK.equals(action)) {{
                       snoozeLoopActive = true;
-                      postHighPriorityAlert(lastAlertTitle, lastAlertBody, lastAlertKind);
-                      scheduleNextSnoozeAlarm(20000L);
+                      fireSnoozeNow();
+                      scheduleAlarm(20000L);
                       return START_STICKY;
                   }}
                   if (ACTION_ALERT.equals(action)) {{
-                      String title = intent.getStringExtra("title");
-                      String body = intent.getStringExtra("body");
-                      String kind = intent.getStringExtra("kind");
-                      if (title != null) lastAlertTitle = title;
-                      if (body != null) lastAlertBody = body;
-                      if (kind != null) lastAlertKind = kind;
-                      postHighPriorityAlert(lastAlertTitle, lastAlertBody, lastAlertKind);
+                      fireSnoozeNow();
                       return START_STICKY;
                   }}
                   startForeground(NOTIF_ID, buildNotification());
@@ -570,7 +469,7 @@ jobs:
                   }}
                   return START_STICKY;
               }}
-              public void scheduleNextSnoozeAlarm(long delayMs) {{
+              public void scheduleAlarm(long delayMs) {{
                   if (!snoozeLoopActive) return;
                   try {{
                       Intent si = new Intent(this, StopWayLocationService.class);
@@ -594,7 +493,7 @@ jobs:
                       }}
                   }} catch (Exception ignored) {{}}
               }}
-              public static void stopSnoozeLoopStatic(Context ctx) {{
+              public static void stopSnoozeLoop(Context ctx) {{
                   snoozeLoopActive = false;
                   try {{
                       if (ctx != null) {{
@@ -606,12 +505,55 @@ jobs:
                           }}
                           PendingIntent spi = PendingIntent.getService(ctx, SNOOZE_REQ_CODE, si, sflags);
                           AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
-                          if (am != null) {{
-                              am.cancel(spi);
-                          }}
+                          if (am != null) am.cancel(spi);
                       }}
                   }} catch (Exception ignored) {{}}
                   MainActivity.stopAppAlarmSoundStatic();
+              }}
+              private void fireSnoozeNow() {{
+                  createChannels();
+                  Intent openIntent = new Intent(this, MainActivity.class);
+                  openIntent.setFlags(
+                      Intent.FLAG_ACTIVITY_NEW_TASK |
+                      Intent.FLAG_ACTIVITY_SINGLE_TOP |
+                      Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                      Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                  );
+                  openIntent.putExtra("stopway_alert_kind", lastAlertKind);
+                  openIntent.putExtra("stopway_alert_title", lastAlertTitle);
+                  openIntent.putExtra("stopway_alert_body", lastAlertBody);
+                  int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {{
+                      flags |= PendingIntent.FLAG_IMMUTABLE;
+                  }}
+                  PendingIntent pendingIntent = PendingIntent.getActivity(this, 7099, openIntent, flags);
+                  NotificationCompat.Builder builder = new NotificationCompat.Builder(this, ALERT_CHANNEL_ID)
+                      .setSmallIcon(android.R.drawable.ic_dialog_alert)
+                      .setContentTitle(lastAlertTitle)
+                      .setContentText(lastAlertBody)
+                      .setStyle(new NotificationCompat.BigTextStyle().bigText(lastAlertBody))
+                      .setPriority(NotificationCompat.PRIORITY_MAX)
+                      .setCategory(NotificationCompat.CATEGORY_ALARM)
+                      .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                      .setSilent(true)
+                      .setAutoCancel(true)
+                      .setContentIntent(pendingIntent)
+                      .setFullScreenIntent(pendingIntent, true);
+                  NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                  if (nm != null) {{
+                      nm.notify(ALERT_NOTIF_ID, builder.build());
+                  }}
+                  try {{
+                      Vibrator vib = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                      if (vib != null && vib.hasVibrator()) {{
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {{
+                              vib.vibrate(VibrationEffect.createWaveform(new long[]{{0, 650, 220, 650, 220, 750}}, -1));
+                          }} else {{
+                              vib.vibrate(new long[]{{0, 650, 220, 650, 220, 750}}, -1);
+                          }}
+                      }}
+                  }} catch (Exception ignored) {{}}
+                  MainActivity.bringToFrontAndNotifyWebView(lastAlertTitle, lastAlertBody, lastAlertKind, openIntent);
               }}
               private boolean hasAnyProviderEnabled() {{
                   if (locationManager == null) return false;
@@ -670,52 +612,10 @@ jobs:
                   }}
               }}
               public void postHighPriorityAlert(String title, String body, String kind) {{
-                  lastAlertTitle = title != null ? title : lastAlertTitle;
-                  lastAlertBody = body != null ? body : lastAlertBody;
-                  lastAlertKind = kind != null ? kind : lastAlertKind;
-                  createChannels();
-                  Intent openIntent = new Intent(this, MainActivity.class);
-                  openIntent.setFlags(
-                      Intent.FLAG_ACTIVITY_NEW_TASK |
-                      Intent.FLAG_ACTIVITY_SINGLE_TOP |
-                      Intent.FLAG_ACTIVITY_CLEAR_TOP |
-                      Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
-                  );
-                  openIntent.putExtra("stopway_alert_kind", lastAlertKind);
-                  openIntent.putExtra("stopway_alert_title", lastAlertTitle);
-                  openIntent.putExtra("stopway_alert_body", lastAlertBody);
-                  int flags = PendingIntent.FLAG_UPDATE_CURRENT;
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {{
-                      flags |= PendingIntent.FLAG_IMMUTABLE;
-                  }}
-                  PendingIntent pendingIntent = PendingIntent.getActivity(this, 7099, openIntent, flags);
-                  NotificationCompat.Builder builder = new NotificationCompat.Builder(this, ALERT_CHANNEL_ID)
-                      .setSmallIcon(android.R.drawable.ic_dialog_alert)
-                      .setContentTitle(lastAlertTitle)
-                      .setContentText(lastAlertBody)
-                      .setStyle(new NotificationCompat.BigTextStyle().bigText(lastAlertBody))
-                      .setPriority(NotificationCompat.PRIORITY_MAX)
-                      .setCategory(NotificationCompat.CATEGORY_ALARM)
-                      .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                      .setSilent(true)
-                      .setAutoCancel(true)
-                      .setContentIntent(pendingIntent)
-                      .setFullScreenIntent(pendingIntent, true);
-                  NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-                  if (nm != null) {{
-                      nm.notify(ALERT_NOTIF_ID, builder.build());
-                  }}
-                  try {{
-                      Vibrator vib = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
-                      if (vib != null && vib.hasVibrator()) {{
-                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {{
-                              vib.vibrate(VibrationEffect.createWaveform(new long[]{{0, 650, 220, 650, 220, 750}}, -1));
-                          }} else {{
-                              vib.vibrate(new long[]{{0, 650, 220, 650, 220, 750}}, -1);
-                          }}
-                      }}
-                  }} catch (Exception ignored) {{}}
-                  MainActivity.bringToFrontAndNotifyWebView(lastAlertTitle, lastAlertBody, lastAlertKind, openIntent);
+                  if (title != null) lastAlertTitle = title;
+                  if (body != null) lastAlertBody = body;
+                  if (kind != null) lastAlertKind = kind;
+                  fireSnoozeNow();
               }}
               private void startTracking() {{
                   stopTracking();
@@ -848,14 +748,14 @@ jobs:
               }}
               @Override
               public void onTaskRemoved(Intent rootIntent) {{
-                  stopSnoozeLoopStatic(this);
+                  stopSnoozeLoop(this);
                   stopTracking();
                   stopSelf();
                   super.onTaskRemoved(rootIntent);
               }}
               @Override
               public void onDestroy() {{
-                  stopSnoozeLoopStatic(this);
+                  stopSnoozeLoop(this);
                   stopTracking();
                   super.onDestroy();
               }}
@@ -893,8 +793,6 @@ jobs:
           public class MainActivity extends BridgeActivity {{
               private static MainActivity instance;
               private static Integer savedAlarmVol = null;
-              private static Integer savedMusicVol = null;
-              private static Integer savedRingerMode = null;
               private static String selectedSoundSpec = null;
               private PowerManager.WakeLock screenWakeLock = null;
               private MediaPlayer alarmPlayer = null;
@@ -942,24 +840,13 @@ jobs:
                   try {{
                       AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
                       if (am == null) return;
-                      if (savedRingerMode == null) {{
-                          savedRingerMode = am.getRingerMode();
-                      }}
-                      try {{
-                          if (am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) {{
-                              am.setRingerMode(AudioManager.RINGER_MODE_NORMAL);
-                          }}
-                      }} catch (Exception ignored) {{}}
                       if (savedAlarmVol == null) {{
                           savedAlarmVol = am.getStreamVolume(AudioManager.STREAM_ALARM);
                       }}
                       int maxAlarm = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
-                      am.setStreamVolume(AudioManager.STREAM_ALARM, maxAlarm, 0);
-                      if (savedMusicVol == null) {{
-                          savedMusicVol = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+                      if (am.getStreamVolume(AudioManager.STREAM_ALARM) < maxAlarm) {{
+                          am.setStreamVolume(AudioManager.STREAM_ALARM, maxAlarm, 0);
                       }}
-                      int maxMusic = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
-                      am.setStreamVolume(AudioManager.STREAM_MUSIC, maxMusic, 0);
                   }} catch (Exception ignored) {{}}
               }}
               public void restoreSavedAlarmVolume() {{
@@ -969,14 +856,6 @@ jobs:
                       if (savedAlarmVol != null) {{
                           am.setStreamVolume(AudioManager.STREAM_ALARM, savedAlarmVol, 0);
                           savedAlarmVol = null;
-                      }}
-                      if (savedMusicVol != null) {{
-                          am.setStreamVolume(AudioManager.STREAM_MUSIC, savedMusicVol, 0);
-                          savedMusicVol = null;
-                      }}
-                      if (savedRingerMode != null) {{
-                          try {{ am.setRingerMode(savedRingerMode); }} catch (Exception ignored) {{}}
-                          savedRingerMode = null;
                       }}
                   }} catch (Exception ignored) {{}}
                   releaseScreenWakeLock();
@@ -1032,11 +911,10 @@ jobs:
                       dispatchNativeAlertToWebView(title, body, kind);
                   }});
               }}
-              private MediaPlayer buildPreparedAlarmPlayer(String spec) {{
+              private MediaPlayer createCustomOrAppPlayer() {{
                   try {{
-                      MediaPlayer mp = null;
-                      if (spec != null && !spec.isEmpty()) {{
-                          String trimmed = spec.trim();
+                      if (selectedSoundSpec != null && !selectedSoundSpec.isEmpty()) {{
+                          String trimmed = selectedSoundSpec.trim();
                           if (trimmed.startsWith("data:audio/")) {{
                               int commaIdx = trimmed.indexOf(",");
                               if (commaIdx > 0) {{
@@ -1046,49 +924,41 @@ jobs:
                                   try (java.io.FileOutputStream fos = new java.io.FileOutputStream(tempFile)) {{
                                       fos.write(rawBytes);
                                   }}
-                                  mp = new MediaPlayer();
+                                  MediaPlayer mp = new MediaPlayer();
                                   mp.setDataSource(tempFile.getAbsolutePath());
+                                  return mp;
                               }}
                           }} else if (trimmed.startsWith("content://") || trimmed.startsWith("file://") || trimmed.startsWith("android.resource://")) {{
-                              mp = new MediaPlayer();
+                              MediaPlayer mp = new MediaPlayer();
                               mp.setDataSource(this, Uri.parse(trimmed));
+                              return mp;
                           }} else {{
-                              String cleanName = trimmed.toLowerCase().replaceAll("[^a-z0-9_]", "_");
+                              String cleanName = trimmed;
                               int dotIdx = cleanName.lastIndexOf('.');
                               if (dotIdx > 0) {{
                                   cleanName = cleanName.substring(0, dotIdx);
                               }}
                               int resId = getResources().getIdentifier(cleanName, "raw", getPackageName());
                               if (resId != 0) {{
-                                  mp = new MediaPlayer();
-                                  android.content.res.AssetFileDescriptor afd = getResources().openRawResourceFd(resId);
-                                  if (afd != null) {{
-                                      mp.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
-                                      afd.close();
-                                  }}
+                                  return MediaPlayer.create(this, resId);
                               }}
                           }}
                       }}
-                      if (mp == null) {{
-                          int defaultResId = getResources().getIdentifier("alarm_sound", "raw", getPackageName());
-                          if (defaultResId != 0) {{
-                              mp = new MediaPlayer();
-                              android.content.res.AssetFileDescriptor afd = getResources().openRawResourceFd(defaultResId);
-                              if (afd != null) {{
-                                  mp.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
-                                  afd.close();
-                              }}
-                          }}
+                  }} catch (Exception ignored) {{}}
+                  try {{
+                      int defaultResId = getResources().getIdentifier("alarm_sound", "raw", getPackageName());
+                      if (defaultResId != 0) {{
+                          return MediaPlayer.create(this, defaultResId);
                       }}
-                      if (mp == null) {{
-                          Uri defUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-                          if (defUri == null) defUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-                          if (defUri != null) {{
-                              mp = new MediaPlayer();
-                              mp.setDataSource(this, defUri);
-                          }}
-                      }}
-                      if (mp == null) return null;
+                  }} catch (Exception ignored) {{}}
+                  return null;
+              }}
+              public void playAppAlarmSound() {{
+                  try {{
+                      stopAppAlarmSoundOnly();
+                      forceMaxAlarmVolumeOnly();
+                      MediaPlayer mp = createCustomOrAppPlayer();
+                      if (mp == null) return;
                       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {{
                           mp.setAudioAttributes(
                               new AudioAttributes.Builder()
@@ -1101,27 +971,11 @@ jobs:
                       }}
                       mp.setVolume(1.0f, 1.0f);
                       mp.setLooping(true);
-                      mp.prepare();
-                      return mp;
-                  }} catch (Exception ignored) {{
-                      return null;
-                  }}
-              }}
-              public void playAppAlarmSound() {{
-                  try {{
-                      stopAppAlarmSoundOnly();
-                      forceMaxAlarmVolumeOnly();
-                      boolean isBuiltInWebSynth = selectedSoundSpec != null && !selectedSoundSpec.isEmpty()
-                          && !selectedSoundSpec.startsWith("data:audio/")
-                          && !selectedSoundSpec.startsWith("content://")
-                          && !selectedSoundSpec.startsWith("file://");
-                      if (!isBuiltInWebSynth) {{
-                          MediaPlayer mp = buildPreparedAlarmPlayer(selectedSoundSpec);
-                          if (mp != null) {{
-                              mp.start();
-                              alarmPlayer = mp;
-                          }}
+                      if (mp.getDuration() <= 0) {{
+                          mp.prepare();
                       }}
+                      mp.start();
+                      alarmPlayer = mp;
                   }} catch (Exception ignored) {{}}
               }}
               public void stopAppAlarmSoundOnly() {{
@@ -1132,12 +986,6 @@ jobs:
                           alarmPlayer = null;
                       }}
                   }} catch (Exception ignored) {{}}
-              }}
-              public static void stopAppAlarmSoundOnlyStatic() {{
-                  MainActivity act = instance;
-                  if (act != null) {{
-                      act.runOnUiThread(act::stopAppAlarmSoundOnly);
-                  }}
               }}
               public void stopAppAlarmSound() {{
                   stopAppAlarmSoundOnly();
@@ -1266,12 +1114,7 @@ jobs:
                   pushCurrentStatusToWebView(false);
               }}
               public void stopServiceTracking() {{
-                  if (StopWayLocationService.snoozeLoopActive) {{
-                      stopAppAlarmSoundOnly();
-                      pushCurrentStatusToWebView(true);
-                      return;
-                  }}
-                  StopWayLocationService.stopSnoozeLoopStatic(this);
+                  StopWayLocationService.stopSnoozeLoop(this);
                   if (StopWayLocationService.isServiceRunning) {{
                       Intent intent = new Intent(this, StopWayLocationService.class);
                       intent.setAction(StopWayLocationService.ACTION_STOP);
@@ -1279,7 +1122,6 @@ jobs:
                           startService(intent);
                       }} catch (Exception ignored) {{}}
                   }}
-                  stopAppAlarmSound();
                   pushCurrentStatusToWebView(true);
               }}
               public void pushCurrentStatusToWebView(boolean force) {{
@@ -1399,9 +1241,6 @@ jobs:
                               if (obj.has("title")) title = obj.optString("title", title);
                               if (obj.has("body")) body = obj.optString("body", body);
                               if (obj.has("kind")) kind = obj.optString("kind", kind);
-                              if (obj.has("sound") && !obj.optString("sound", "").isEmpty()) {{
-                                  selectedSoundSpec = obj.optString("sound", "");
-                              }}
                           }}
                       }} catch (Exception ignored) {{}}
                       final String fTitle = title;
@@ -1422,9 +1261,6 @@ jobs:
                               if (obj.has("body")) body = obj.optString("body", body);
                               if (obj.has("kind")) kind = obj.optString("kind", kind);
                               if (obj.has("delayMs")) delayMs = obj.optLong("delayMs", 20000L);
-                              if (obj.has("sound") && !obj.optString("sound", "").isEmpty()) {{
-                                  selectedSoundSpec = obj.optString("sound", "");
-                              }}
                           }}
                       }} catch (Exception ignored) {{}}
                       final String fTitle = title;
@@ -1439,6 +1275,9 @@ jobs:
                           StopWayLocationService.snoozeLoopActive = true;
                           Intent svcIntent = new Intent(activity, StopWayLocationService.class);
                           svcIntent.setAction(StopWayLocationService.ACTION_START);
+                          svcIntent.putExtra("title", fTitle);
+                          svcIntent.putExtra("body", fBody);
+                          svcIntent.putExtra("kind", fKind);
                           if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {{
                               ContextCompat.startForegroundService(activity, svcIntent);
                           }} else {{
