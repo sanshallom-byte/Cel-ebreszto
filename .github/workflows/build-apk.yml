@@ -1,4 +1,4 @@
-name: Build Android APK
+Name: Build Android APK
 
 on:
   push:
@@ -82,7 +82,7 @@ jobs:
               return "en";
             }
             var D = {
-              hu:{panel:"Indítás előtti beállítások", s1:"Kapcsold be a helymeghatározást a telefonodon", s2:"Engedélyezd a helyadatokhoz való csatlakozást", s3:"Engedélyezd a háttérben való folyamatos csatlakozást", s4:"Engedélyezd az üzenetek és riasztások küldését", start:"Figyelés indítása", brown:"Kérlek a beállításoknál a felső gombbal engedélyezd az üzeneteket, és az utolsó előtti gombbal pedig, hogy felszínre ugorhassak riasztáskor. Beállításokhoz katt ide.", q1:"Engedélyezed, hogy a háttérben is vegye a helyadatokat?", q1d:"Ha nem engedélyezed, háttérben vagy képernyőzár alatt leállhat a figyelés.", allow:"Engedélyezem", deny:"Nem engedélyezem", q2:"Biztos, hogy nem engedélyezed?", q2d:"Ha nem engedélyezed, a háttérben vagy képernyőzár alatt leáll a figyelés.", back:"Vissza az engedélyezéshez", suredeny:"Biztos, hogy nem engedélyezem"},
+              hu:{panel:"Indítás előtti beállítások", s1:"Kapcsold be a helymeghatározást a telefonodon", s2:"Engedélyezd a helyadatokhoz való csatlakozást", s3:"Engedélyezd a háttérben való folyamatos csatlakozást", s4:"Engedélyezd az üzenetek és riasztások küldését", start:"Figyelés indítása", brown:"Kérlek a beállításoknál a felső gombbal engedélyezd az üzeneteket, és az utolsó előtti gombbal pedig, hogy felszínre ugorhassak riasztáskor. Beállításokhoz katt ide.", q1:"Engedélyezed, hogy a háttérben is vegye a helyadatokat?", q1d:"Ha nem engedélyezed, háttérben vagy képernyőzár alatt leállhat a figyelés.", allow:"Engedélyezem", deny:"Nem engedélyezem", q2:"Biztos, hogy nem engedélyezed?", q2d:"Ha nem engedélyezed, a háttérben vagy képernyőzár alatt leállhat a figyelés.", back:"Vissza az engedélyezéshez", suredeny:"Biztos, hogy nem engedélyezem"},
               en:{panel:"Pre-start settings", s1:"Turn on location on your phone", s2:"Allow connection to location data", s3:"Allow always connecting in the background", s4:"Allow sending messages and alerts", start:"Start watching", brown:"Please in settings enable messages with the top button, and with the second-to-last button allow me to pop to the surface on alarm. Click here for settings.", q1:"Allow location in the background?", q1d:"If you do not allow it, monitoring may stop in the background or with the screen locked.", allow:"Allow", deny:"Do not allow", q2:"Are you sure you do not allow it?", q2d:"If you do not allow it, monitoring will stop in the background or with the screen locked.", back:"Back to allowing", suredeny:"Sure, I do not allow"},
               he:{panel:"הגדרות לפני התחלה", s1:"הפעל מיקום בטלפון", s2:"אפשר חיבור לנתוני מיקום", s3:"אפשר חיבור תמידי ברקע", s4:"אפשר שליחת הודעות והתראות", start:"התחל מעקב", brown:"בבקשה בהגדרות אפשר הודעות עם הכפתור העליון, ועם הכפתור השני מלמטה אפשר לי לקפוץ לפני השטח בהתראה. לחץ כאן להגדרות.", q1:"לאפשר מיקום ברקע?", q1d:"אם לא תאפשר, המעקב עלול להיפסק ברקע או כשהמסך נעול.", allow:"אפשר", deny:"אל תאפשר", q2:"בטוח שאינך מאפשר?", q2d:"אם לא תאפשר, המעקב ייפסק ברקע או כשהמסך נעול.", back:"חזרה לאפשר", suredeny:"בטוח, אינני מאפשר"},
               ar:{panel:"إعدادات ما قبل البدء", s1:"شغّل الموقع على هاتفك", s2:"السماح بالاتصال ببيانات الموقع", s3:"السماح بالاتصال دائمًا في الخلفية", s4:"السماح بإرسال الرسائل والتنبيهات", start:"ابدأ المراقبة", brown:"يرجى في الإعدادات تفعيل الرسائل بالزر العلوي، وبالزر الثاني من الأسفل اسمح لي بالظهور عند التنبيه. اضغط هنا للإعدادات.", q1:"السماح بالموقع في الخلفية؟", q1d:"إذا لم تسمح، قد يتوقف المراقبة في الخلفية أو عند قفل الشاشة.", allow:"سماح", deny:"عدم السماح", q2:"هل أنت متأكد أنك لا تسمح؟", q2d:"إذا لم تسمح، ستتوقف المراقبة في الخلفية أو عند قفل الشاشة.", back:"العودة للسماح", suredeny:"متأكد، لا أسمح"},
@@ -265,6 +265,7 @@ jobs:
           os.makedirs(pkg_dir, exist_ok=True)
           service_code = f"""package {pkg_name};
           import android.Manifest;
+          import android.app.AlarmManager;
           import android.app.Notification;
           import android.app.NotificationChannel;
           import android.app.NotificationManager;
@@ -276,6 +277,10 @@ jobs:
           import android.location.Location;
           import android.location.LocationListener;
           import android.location.LocationManager;
+          import android.media.AudioAttributes;
+          import android.media.AudioManager;
+          import android.media.MediaPlayer;
+          import android.net.Uri;
           import android.os.Build;
           import android.os.Bundle;
           import android.os.Handler;
@@ -288,13 +293,19 @@ jobs:
           import androidx.core.app.NotificationCompat;
           public class StopWayLocationService extends Service {{
               public static final String CHANNEL_ID = "stopway_gps_channel";
-              public static final String ALERT_CHANNEL_ID = "stopway_alert_channel_v5";
+              public static final String ALERT_CHANNEL_ID = "stopway_alert_channel_v6";
               public static final int NOTIF_ID = 7071;
               public static final int ALERT_NOTIF_ID = 7072;
+              public static final int SNOOZE_REQ_CODE = 7098;
               public static final String ACTION_START = "STOPWAY_START_GPS";
               public static final String ACTION_STOP = "STOPWAY_STOP_GPS";
               public static final String ACTION_ALERT = "STOPWAY_TRIGGER_ALERT";
+              public static final String ACTION_SNOOZE_TICK = "STOPWAY_SNOOZE_TICK";
               public static volatile boolean isServiceRunning = false;
+              public static volatile boolean snoozeLoopActive = false;
+              public static volatile String lastAlertTitle = "StopWake";
+              public static volatile String lastAlertBody = "Figyelmeztetés";
+              public static volatile String lastAlertKind = "ALERT";
               private LocationManager locationManager;
               private PowerManager.WakeLock wakeLock;
               private final Handler handler = new Handler(Looper.getMainLooper());
@@ -339,6 +350,15 @@ jobs:
                       handler.postDelayed(this, 10000);
                   }}
               }};
+              private final Runnable snoozeRepeatRunnable = new Runnable() {{
+                  @Override
+                  public void run() {{
+                      if (!snoozeLoopActive || !isServiceRunning) return;
+                      postHighPriorityAlert(lastAlertTitle, lastAlertBody, lastAlertKind);
+                      scheduleNextSnoozeAlarm(20000L);
+                      handler.postDelayed(this, 20000L);
+                  }}
+              }};
               @Override
               public void onCreate() {{
                   super.onCreate();
@@ -349,20 +369,27 @@ jobs:
               public int onStartCommand(Intent intent, int flags, int startId) {{
                   String action = intent != null && intent.getAction() != null ? intent.getAction() : ACTION_START;
                   if (ACTION_STOP.equals(action)) {{
+                      stopSnoozeLoopStatic(this);
                       stopTracking();
                       stopForeground(true);
                       stopSelf();
                       return START_NOT_STICKY;
                   }}
+                  if (ACTION_SNOOZE_TICK.equals(action)) {{
+                      if (!isServiceRunning) return START_STICKY;
+                      snoozeLoopActive = true;
+                      postHighPriorityAlert(lastAlertTitle, lastAlertBody, lastAlertKind);
+                      scheduleNextSnoozeAlarm(20000L);
+                      return START_STICKY;
+                  }}
                   if (ACTION_ALERT.equals(action)) {{
                       String title = intent.getStringExtra("title");
                       String body = intent.getStringExtra("body");
                       String kind = intent.getStringExtra("kind");
-                      postHighPriorityAlert(
-                          title != null ? title : "StopWay",
-                          body != null ? body : "Figyelmeztetés a háttérből",
-                          kind != null ? kind : "ALERT"
-                      );
+                      if (title != null) lastAlertTitle = title;
+                      if (body != null) lastAlertBody = body;
+                      if (kind != null) lastAlertKind = kind;
+                      postHighPriorityAlert(lastAlertTitle, lastAlertBody, lastAlertKind);
                       return START_STICKY;
                   }}
                   startForeground(NOTIF_ID, buildNotification());
@@ -370,6 +397,59 @@ jobs:
                       startTracking();
                   }}
                   return START_STICKY;
+              }}
+              public void scheduleNextSnoozeAlarm(long delayMs) {{
+                  if (!snoozeLoopActive || !isServiceRunning) return;
+                  try {{
+                      Intent si = new Intent(this, StopWayLocationService.class);
+                      si.setAction(ACTION_SNOOZE_TICK);
+                      si.putExtra("title", lastAlertTitle);
+                      si.putExtra("body", lastAlertBody);
+                      si.putExtra("kind", lastAlertKind);
+                      int sflags = PendingIntent.FLAG_UPDATE_CURRENT;
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {{
+                          sflags |= PendingIntent.FLAG_IMMUTABLE;
+                      }}
+                      PendingIntent spi = PendingIntent.getService(this, SNOOZE_REQ_CODE, si, sflags);
+                      AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                      long triggerAt = System.currentTimeMillis() + Math.max(1000L, delayMs);
+                      if (am != null) {{
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {{
+                              am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, spi);
+                          }} else {{
+                              am.setExact(AlarmManager.RTC_WAKEUP, triggerAt, spi);
+                          }}
+                      }}
+                  }} catch (Exception ignored) {{}}
+              }}
+              public void startSnooze20sLoop(String title, String body, String kind) {{
+                  if (title != null && !title.isEmpty()) lastAlertTitle = title;
+                  if (body != null && !body.isEmpty()) lastAlertBody = body;
+                  if (kind != null && !kind.isEmpty()) lastAlertKind = kind;
+                  snoozeLoopActive = true;
+                  MainActivity.stopAppAlarmSoundStatic();
+                  handler.removeCallbacks(snoozeRepeatRunnable);
+                  scheduleNextSnoozeAlarm(20000L);
+                  handler.postDelayed(snoozeRepeatRunnable, 20000L);
+              }}
+              public static void stopSnoozeLoopStatic(Context ctx) {{
+                  snoozeLoopActive = false;
+                  try {{
+                      if (ctx != null) {{
+                          Intent si = new Intent(ctx, StopWayLocationService.class);
+                          si.setAction(ACTION_SNOOZE_TICK);
+                          int sflags = PendingIntent.FLAG_UPDATE_CURRENT;
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {{
+                              sflags |= PendingIntent.FLAG_IMMUTABLE;
+                          }}
+                          PendingIntent spi = PendingIntent.getService(ctx, SNOOZE_REQ_CODE, si, sflags);
+                          AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+                          if (am != null) {{
+                              am.cancel(spi);
+                          }}
+                      }}
+                  }} catch (Exception ignored) {{}}
+                  MainActivity.stopAppAlarmSoundStatic();
               }}
               private boolean hasAnyProviderEnabled() {{
                   if (locationManager == null) return false;
@@ -428,6 +508,10 @@ jobs:
                   }}
               }}
               public void postHighPriorityAlert(String title, String body, String kind) {{
+                  if (!isServiceRunning) return;
+                  lastAlertTitle = title != null ? title : lastAlertTitle;
+                  lastAlertBody = body != null ? body : lastAlertBody;
+                  lastAlertKind = kind != null ? kind : lastAlertKind;
                   createChannels();
                   Intent openIntent = new Intent(this, MainActivity.class);
                   openIntent.setFlags(
@@ -436,9 +520,9 @@ jobs:
                       Intent.FLAG_ACTIVITY_CLEAR_TOP |
                       Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
                   );
-                  openIntent.putExtra("stopway_alert_kind", kind);
-                  openIntent.putExtra("stopway_alert_title", title);
-                  openIntent.putExtra("stopway_alert_body", body);
+                  openIntent.putExtra("stopway_alert_kind", lastAlertKind);
+                  openIntent.putExtra("stopway_alert_title", lastAlertTitle);
+                  openIntent.putExtra("stopway_alert_body", lastAlertBody);
                   int flags = PendingIntent.FLAG_UPDATE_CURRENT;
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {{
                       flags |= PendingIntent.FLAG_IMMUTABLE;
@@ -446,13 +530,13 @@ jobs:
                   PendingIntent pendingIntent = PendingIntent.getActivity(this, 7099, openIntent, flags);
                   NotificationCompat.Builder builder = new NotificationCompat.Builder(this, ALERT_CHANNEL_ID)
                       .setSmallIcon(android.R.drawable.ic_dialog_alert)
-                      .setContentTitle(title)
-                      .setContentText(body)
-                      .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
+                      .setContentTitle(lastAlertTitle)
+                      .setContentText(lastAlertBody)
+                      .setStyle(new NotificationCompat.BigTextStyle().bigText(lastAlertBody))
                       .setPriority(NotificationCompat.PRIORITY_MAX)
                       .setCategory(NotificationCompat.CATEGORY_ALARM)
                       .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                      .setSilent(false)
+                      .setSilent(true)
                       .setAutoCancel(true)
                       .setContentIntent(pendingIntent)
                       .setFullScreenIntent(pendingIntent, true);
@@ -470,12 +554,13 @@ jobs:
                           }}
                       }}
                   }} catch (Exception ignored) {{}}
-                  MainActivity.bringToFrontAndNotifyWebView(title, body, kind, openIntent);
+                  MainActivity.bringToFrontAndNotifyWebView(lastAlertTitle, lastAlertBody, lastAlertKind, openIntent);
               }}
               private void startTracking() {{
                   stopTracking();
                   running = true;
                   isServiceRunning = true;
+                  snoozeLoopActive = false;
                   anchorLoc = null;
                   lastMoveMs = System.currentTimeMillis();
                   lastFixMs = System.currentTimeMillis();
@@ -489,6 +574,7 @@ jobs:
               private void stopTracking() {{
                   running = false;
                   isServiceRunning = false;
+                  snoozeLoopActive = false;
                   anchorLoc = null;
                   lastMoveMs = 0L;
                   lastFixMs = 0L;
@@ -501,7 +587,7 @@ jobs:
                       }} catch (Exception ignored) {{}}
                   }}
                   releaseWakeLock();
-                  MainActivity.restoreSavedAlarmVolumeStatic();
+                  MainActivity.stopAppAlarmSoundStatic();
               }}
               private void requestUpdates() {{
                   if (locationManager == null || !running) return;
@@ -577,27 +663,24 @@ jobs:
                       if (nm == null) return;
                       NotificationChannel gpsCh = new NotificationChannel(
                           CHANNEL_ID,
-                          "StopWay háttér-GPS",
+                          "StopWake háttér-GPS",
                           NotificationManager.IMPORTANCE_LOW
                       );
                       nm.createNotificationChannel(gpsCh);
                       NotificationChannel alertCh = new NotificationChannel(
                           ALERT_CHANNEL_ID,
-                          "StopWay riasztások és jelzések",
+                          "StopWake riasztások és jelzések",
                           NotificationManager.IMPORTANCE_HIGH
                       );
                       alertCh.enableVibration(true);
                       alertCh.setVibrationPattern(new long[]{{0, 650, 220, 650, 220, 750}});
-                      android.net.Uri alarmUri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM);
-                      if (alarmUri == null) alarmUri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION);
-                      android.media.AudioAttributes alarmAttrs = new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
-                      alertCh.setSound(alarmUri, alarmAttrs);
+                      alertCh.setSound(null, null);
                       nm.createNotificationChannel(alertCh);
                   }}
               }}
               private Notification buildNotification() {{
                   return new NotificationCompat.Builder(this, CHANNEL_ID)
-                      .setContentTitle("StopWay")
+                      .setContentTitle("StopWake")
                       .setContentText("Háttér-GPS figyelés aktív")
                       .setSmallIcon(android.R.drawable.ic_menu_mylocation)
                       .setOngoing(true)
@@ -605,12 +688,14 @@ jobs:
               }}
               @Override
               public void onTaskRemoved(Intent rootIntent) {{
+                  stopSnoozeLoopStatic(this);
                   stopTracking();
                   stopSelf();
                   super.onTaskRemoved(rootIntent);
               }}
               @Override
               public void onDestroy() {{
+                  stopSnoozeLoopStatic(this);
                   stopTracking();
                   super.onDestroy();
               }}
@@ -623,12 +708,14 @@ jobs:
           main_code = f"""package {pkg_name};
           import android.Manifest;
           import android.app.KeyguardManager;
-          import android.app.NotificationManager;
           import android.content.Context;
           import android.content.Intent;
           import android.content.pm.PackageManager;
           import android.location.LocationManager;
+          import android.media.AudioAttributes;
           import android.media.AudioManager;
+          import android.media.MediaPlayer;
+          import android.net.Uri;
           import android.os.Build;
           import android.os.Bundle;
           import android.os.PowerManager;
@@ -645,7 +732,9 @@ jobs:
           public class MainActivity extends BridgeActivity {{
               private static MainActivity instance;
               private static Integer savedAlarmVol = null;
+              private static String selectedSoundSpec = null;
               private PowerManager.WakeLock screenWakeLock = null;
+              private MediaPlayer alarmPlayer = null;
               private long lastStatusPushMs = 0L;
               private long lastGpsDispatchMs = 0L;
               private String lastStatusKey = "";
@@ -677,9 +766,10 @@ jobs:
                   String body = intent.getStringExtra("stopway_alert_body");
                   if (kind != null || title != null) {{
                       forceMaxAlarmVolumeOnly();
+                      playAppAlarmSound();
                       wakeScreenAndBringWindow();
                       dispatchNativeAlertToWebView(
-                          title != null ? title : "StopWay",
+                          title != null ? title : "StopWake",
                           body != null ? body : "",
                           kind != null ? kind : "ALERT"
                       );
@@ -756,6 +846,7 @@ jobs:
                   if (act == null) return;
                   act.runOnUiThread(() -> {{
                       act.forceMaxAlarmVolumeOnly();
+                      act.playAppAlarmSound();
                       act.wakeScreenAndBringWindow();
                       try {{
                           if (openIntent != null) {{
@@ -765,46 +856,104 @@ jobs:
                       dispatchNativeAlertToWebView(title, body, kind);
                   }});
               }}
-                           private android.media.MediaPlayer alarmPlayer = null;
+              private MediaPlayer createCustomOrAppPlayer() {{
+                  try {{
+                      if (selectedSoundSpec != null && !selectedSoundSpec.isEmpty()) {{
+                          String trimmed = selectedSoundSpec.trim();
+                          if (trimmed.startsWith("data:audio/")) {{
+                              int commaIdx = trimmed.indexOf(",");
+                              if (commaIdx > 0) {{
+                                  String b64 = trimmed.substring(commaIdx + 1);
+                                  byte[] rawBytes = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+                                  java.io.File tempFile = java.io.File.createTempFile("stopwake_custom_sound", ".bin", getCacheDir());
+                                  try (java.io.FileOutputStream fos = new java.io.FileOutputStream(tempFile)) {{
+                                      fos.write(rawBytes);
+                                  }}
+                                  MediaPlayer mp = new MediaPlayer();
+                                  mp.setDataSource(tempFile.getAbsolutePath());
+                                  return mp;
+                              }}
+                          }} else if (trimmed.startsWith("content://") || trimmed.startsWith("file://") || trimmed.startsWith("android.resource://")) {{
+                              MediaPlayer mp = new MediaPlayer();
+                              mp.setDataSource(this, Uri.parse(trimmed));
+                              return mp;
+                          }} else {{
+                              String cleanName = trimmed;
+                              int dotIdx = cleanName.lastIndexOf('.');
+                              if (dotIdx > 0) {{
+                                  cleanName = cleanName.substring(0, dotIdx);
+                              }}
+                              int resId = getResources().getIdentifier(cleanName, "raw", getPackageName());
+                              if (resId != 0) {{
+                                  return MediaPlayer.create(this, resId);
+                              }}
+                          }}
+                      }}
+                  }} catch (Exception ignored) {{}}
+                  try {{
+                      int defaultResId = getResources().getIdentifier("alarm_sound", "raw", getPackageName());
+                      if (defaultResId != 0) {{
+                          return MediaPlayer.create(this, defaultResId);
+                      }}
+                  }} catch (Exception ignored) {{}}
+                  return null;
+              }}
               public void playAppAlarmSound() {{
+                  try {{
+                      stopAppAlarmSoundOnly();
+                      forceMaxAlarmVolumeOnly();
+                      MediaPlayer mp = createCustomOrAppPlayer();
+                      if (mp == null) return;
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {{
+                          mp.setAudioAttributes(
+                              new AudioAttributes.Builder()
+                                  .setUsage(AudioAttributes.USAGE_ALARM)
+                                  .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                  .build()
+                          );
+                      }} else {{
+                          mp.setAudioStreamType(AudioManager.STREAM_ALARM);
+                      }}
+                      mp.setVolume(1.0f, 1.0f);
+                      mp.setLooping(true);
+                      if (mp.getDuration() <= 0) {{
+                          mp.prepare();
+                      }}
+                      mp.start();
+                      alarmPlayer = mp;
+                  }} catch (Exception ignored) {{}}
+              }}
+              public void stopAppAlarmSoundOnly() {{
                   try {{
                       if (alarmPlayer != null) {{
                           try {{ alarmPlayer.stop(); }} catch (Exception ignored) {{}}
                           try {{ alarmPlayer.release(); }} catch (Exception ignored) {{}}
                           alarmPlayer = null;
                       }}
-                      forceMaxAlarmVolumeOnly();
-                      alarmPlayer = android.media.MediaPlayer.create(this, R.raw.alarm_sound);
-                      if (alarmPlayer == null) return;
-                      alarmPlayer.setAudioAttributes(
-                          new android.media.AudioAttributes.Builder()
-                              .setUsage(android.media.AudioAttributes.USAGE_ALARM)
-                              .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                              .build()
-                      );
-                      alarmPlayer.setLooping(true);
-                      alarmPlayer.start();
                   }} catch (Exception ignored) {{}}
               }}
               public void stopAppAlarmSound() {{
-                  try {{
-                      if (alarmPlayer != null) {{
-                          try {{ alarmPlayer.stop(); }} catch (Exception ignored) {{}}
-                          try {{ alarmPlayer.release(); }} catch (Exception ignored) {{}}
-                          alarmPlayer = null;
-                      }}
-                  }} catch (Exception ignored) {{}}
+                  stopAppAlarmSoundOnly();
                   restoreSavedAlarmVolume();
               }}
+              public static void stopAppAlarmSoundStatic() {{
+                  MainActivity act = instance;
+                  if (act != null) {{
+                      act.runOnUiThread(act::stopAppAlarmSound);
+                  }}
+              }}
               public void triggerNativeAlert(String title, String body, String kind) {{
-                               forceMaxAlarmVolumeOnly();
-                                playAppAlarmSound();
+                  StopWayLocationService.lastAlertTitle = title != null ? title : StopWayLocationService.lastAlertTitle;
+                  StopWayLocationService.lastAlertBody = body != null ? body : StopWayLocationService.lastAlertBody;
+                  StopWayLocationService.lastAlertKind = kind != null ? kind : StopWayLocationService.lastAlertKind;
+                  forceMaxAlarmVolumeOnly();
+                  playAppAlarmSound();
                   wakeScreenAndBringWindow();
                   Intent intent = new Intent(this, StopWayLocationService.class);
                   intent.setAction(StopWayLocationService.ACTION_ALERT);
-                  intent.putExtra("title", title);
-                  intent.putExtra("body", body);
-                  intent.putExtra("kind", kind);
+                  intent.putExtra("title", StopWayLocationService.lastAlertTitle);
+                  intent.putExtra("body", StopWayLocationService.lastAlertBody);
+                  intent.putExtra("kind", StopWayLocationService.lastAlertKind);
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {{
                       ContextCompat.startForegroundService(this, intent);
                   }} else {{
@@ -814,7 +963,7 @@ jobs:
               public static void dispatchNativeAlertToWebView(String title, String body, String kind) {{
                   MainActivity act = instance;
                   if (act == null) return;
-                  final String safeTitle = title != null ? title.replace("'", "\\\\'") : "StopWay";
+                  final String safeTitle = title != null ? title.replace("'", "\\\\'") : "StopWake";
                   final String safeBody = body != null ? body.replace("'", "\\\\'") : "";
                   final String safeKind = kind != null ? kind.replace("'", "\\\\'") : "ALERT";
                   act.runOnUiThread(() -> {{
@@ -910,7 +1059,7 @@ jobs:
                   pushCurrentStatusToWebView(false);
               }}
               public void stopServiceTracking() {{
-                  restoreSavedAlarmVolume();
+                  StopWayLocationService.stopSnoozeLoopStatic(this);
                   if (StopWayLocationService.isServiceRunning) {{
                       Intent intent = new Intent(this, StopWayLocationService.class);
                       intent.setAction(StopWayLocationService.ACTION_STOP);
@@ -1013,8 +1162,22 @@ jobs:
                   @JavascriptInterface
                   public void disableBackgroundLocation(String json) {{ activity.stopServiceTracking(); }}
                   @JavascriptInterface
+                  public void setAlarmSound(String json) {{
+                      if (json == null) return;
+                      String val = json.trim();
+                      try {{
+                          if (val.startsWith("{{")) {{
+                              org.json.JSONObject obj = new org.json.JSONObject(val);
+                              val = obj.optString("sound", obj.optString("src", obj.optString("uri", "")));
+                          }} else if (val.startsWith("\\"") && val.endsWith("\\"") && val.length() >= 2) {{
+                              val = val.substring(1, val.length() - 1);
+                          }}
+                      }} catch (Exception ignored) {{}}
+                      selectedSoundSpec = val;
+                  }}
+                  @JavascriptInterface
                   public void triggerNativeAlert(String json) {{
-                      String title = "StopWay";
+                      String title = "StopWake";
                       String body = "Figyelmeztetés a háttérből";
                       String kind = "ALERT";
                       try {{
@@ -1023,6 +1186,9 @@ jobs:
                               if (obj.has("title")) title = obj.optString("title", title);
                               if (obj.has("body")) body = obj.optString("body", body);
                               if (obj.has("kind")) kind = obj.optString("kind", kind);
+                              if (obj.has("sound") && !obj.optString("sound", "").isEmpty()) {{
+                                  selectedSoundSpec = obj.optString("sound", "");
+                              }}
                           }}
                       }} catch (Exception ignored) {{}}
                       final String fTitle = title;
@@ -1032,9 +1198,9 @@ jobs:
                   }}
                   @JavascriptInterface
                   public void scheduleSnoozeAlert(String json) {{
-                      String title = "StopWay";
-                      String body = "Figyelmeztetés a háttérből";
-                      String kind = "ALERT";
+                      String title = StopWayLocationService.lastAlertTitle;
+                      String body = StopWayLocationService.lastAlertBody;
+                      String kind = StopWayLocationService.lastAlertKind;
                       long delayMs = 20000L;
                       try {{
                           if (json != null && json.startsWith("{{")) {{
@@ -1043,33 +1209,53 @@ jobs:
                               if (obj.has("body")) body = obj.optString("body", body);
                               if (obj.has("kind")) kind = obj.optString("kind", kind);
                               if (obj.has("delayMs")) delayMs = obj.optLong("delayMs", 20000L);
+                              if (obj.has("sound") && !obj.optString("sound", "").isEmpty()) {{
+                                  selectedSoundSpec = obj.optString("sound", "");
+                              }}
                           }}
                       }} catch (Exception ignored) {{}}
                       final String fTitle = title;
                       final String fBody = body;
                       final String fKind = kind;
                       final long fDelay = delayMs;
-                      try {{
-                          android.content.Intent si = new android.content.Intent(activity, StopWayLocationService.class);
-                          si.setAction(StopWayLocationService.ACTION_ALERT);
-                          si.putExtra("title", fTitle);
-                          si.putExtra("body", fBody);
-                          si.putExtra("kind", fKind);
-                          int sflags = android.app.PendingIntent.FLAG_UPDATE_CURRENT;
-                          if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {{
-                              sflags |= android.app.PendingIntent.FLAG_IMMUTABLE;
-                          }}
-                          android.app.PendingIntent spi = android.app.PendingIntent.getService(activity, 7098, si, sflags);
-                          android.app.AlarmManager sam = (android.app.AlarmManager) activity.getSystemService(android.content.Context.ALARM_SERVICE);
-                          long swhen = System.currentTimeMillis() + fDelay;
-                          if (sam != null) {{
-                              if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {{
-                                  sam.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, swhen, spi);
+                      activity.runOnUiThread(() -> {{
+                          activity.stopAppAlarmSoundOnly();
+                          if (StopWayLocationService.isServiceRunning) {{
+                              Intent svcIntent = new Intent(activity, StopWayLocationService.class);
+                              svcIntent.setAction(StopWayLocationService.ACTION_START);
+                              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {{
+                                  ContextCompat.startForegroundService(activity, svcIntent);
                               }} else {{
-                                  sam.setExact(android.app.AlarmManager.RTC_WAKEUP, swhen, spi);
+                                  activity.startService(svcIntent);
                               }}
                           }}
-                      }} catch (Exception ignored) {{}}
+                          StopWayLocationService.lastAlertTitle = fTitle;
+                          StopWayLocationService.lastAlertBody = fBody;
+                          StopWayLocationService.lastAlertKind = fKind;
+                          StopWayLocationService.snoozeLoopActive = true;
+                          activity.restoreSavedAlarmVolume();
+                          try {{
+                              Intent si = new Intent(activity, StopWayLocationService.class);
+                              si.setAction(StopWayLocationService.ACTION_SNOOZE_TICK);
+                              si.putExtra("title", fTitle);
+                              si.putExtra("body", fBody);
+                              si.putExtra("kind", fKind);
+                              int sflags = android.app.PendingIntent.FLAG_UPDATE_CURRENT;
+                              if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {{
+                                  sflags |= android.app.PendingIntent.FLAG_IMMUTABLE;
+                              }}
+                              android.app.PendingIntent spi = android.app.PendingIntent.getService(activity, StopWayLocationService.SNOOZE_REQ_CODE, si, sflags);
+                              android.app.AlarmManager am = (android.app.AlarmManager) activity.getSystemService(Context.ALARM_SERVICE);
+                              long triggerAt = System.currentTimeMillis() + Math.max(1000L, fDelay);
+                              if (am != null) {{
+                                  if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {{
+                                      am.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, triggerAt, spi);
+                                  }} else {{
+                                      am.setExact(android.app.AlarmManager.RTC_WAKEUP, triggerAt, spi);
+                                  }}
+                              }}
+                          }} catch (Exception ignored) {{}}
+                      }});
                   }}
               }}
           }}
