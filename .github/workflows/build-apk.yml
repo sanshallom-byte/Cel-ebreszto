@@ -765,8 +765,40 @@ jobs:
                       dispatchNativeAlertToWebView(title, body, kind);
                   }});
               }}
-              public void triggerNativeAlert(String title, String body, String kind) {{
-                  forceMaxAlarmVolumeOnly();
+                           private android.media.MediaPlayer alarmPlayer = null;
+              public void playAppAlarmSound() {{
+                  try {{
+                      if (alarmPlayer != null) {{
+                          try {{ alarmPlayer.stop(); }} catch (Exception ignored) {{}}
+                          try {{ alarmPlayer.release(); }} catch (Exception ignored) {{}}
+                          alarmPlayer = null;
+                      }}
+                      forceMaxAlarmVolumeOnly();
+                      alarmPlayer = android.media.MediaPlayer.create(this, R.raw.alarm_sound);
+                      if (alarmPlayer == null) return;
+                      alarmPlayer.setAudioAttributes(
+                          new android.media.AudioAttributes.Builder()
+                              .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                              .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                              .build()
+                      );
+                      alarmPlayer.setLooping(true);
+                      alarmPlayer.start();
+                  }} catch (Exception ignored) {{}}
+              }}
+              public void stopAppAlarmSound() {{
+                  try {{
+                      if (alarmPlayer != null) {{
+                          try {{ alarmPlayer.stop(); }} catch (Exception ignored) {{}}
+                          try {{ alarmPlayer.release(); }} catch (Exception ignored) {{}}
+                          alarmPlayer = null;
+                      }}
+                  }} catch (Exception ignored) {{}}
+                  restoreSavedAlarmVolume();
+              }}
+       public void triggerNativeAlert(String title, String body, String kind) {{
+                               forceMaxAlarmVolumeOnly();
+      playAppAlarmSound();
                   wakeScreenAndBringWindow();
                   Intent intent = new Intent(this, StopWayLocationService.class);
                   intent.setAction(StopWayLocationService.ACTION_ALERT);
