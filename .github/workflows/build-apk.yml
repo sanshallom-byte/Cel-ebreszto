@@ -408,7 +408,7 @@ jobs:
               private MediaPlayer buildPlayerForSpec(String spec) {{
                   String target = (spec != null && !spec.trim().isEmpty()) ? spec.trim() : selectedSound;
                   try {{
-                      if (target.startsWith("data:[STRIPPED] {{
+                      if (target.startsWith("data:")) {{
                           int comma = target.indexOf(",");
                           if (comma > 0) {{
                               byte[] bytes = Base64.decode(target.substring(comma + 1), Base64.DEFAULT);
