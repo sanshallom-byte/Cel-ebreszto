@@ -408,7 +408,14 @@ jobs:
               private MediaPlayer buildPlayerForSpec(String spec) {{
                   String target = (spec != null && !spec.trim().isEmpty()) ? spec.trim() : selectedSound;
                   try {{
-                      if (target.startsWith("data:audio/")) {{
+                      MediaPlayer mp = new MediaPlayer();
+                      mp.setAudioAttributes(
+                          new AudioAttributes.Builder()
+                              .setUsage(AudioAttributes.USAGE_ALARM)
+                              .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                              .build()
+                      );
+                      if (target.startsWith("data:[STRIPPED] {{
                           int comma = target.indexOf(",");
                           if (comma > 0) {{
                               byte[] bytes = Base64.decode(target.substring(comma + 1), Base64.DEFAULT);
@@ -416,12 +423,10 @@ jobs:
                               try (FileOutputStream fos = new FileOutputStream(tmp)) {{
                                   fos.write(bytes);
                               }}
-                              MediaPlayer mp = new MediaPlayer();
                               mp.setDataSource(tmp.getAbsolutePath());
                               return mp;
                           }}
                       }} else if (target.startsWith("content://") || target.startsWith("file://") || target.startsWith("android.resource://")) {{
-                          MediaPlayer mp = new MediaPlayer();
                           mp.setDataSource(getApplicationContext(), Uri.parse(target));
                           return mp;
                       }} else {{
@@ -435,7 +440,6 @@ jobs:
                           if (resId != 0) {{
                               AssetFileDescriptor afd = getResources().openRawResourceFd(resId);
                               if (afd != null) {{
-                                  MediaPlayer mp = new MediaPlayer();
                                   mp.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
                                   afd.close();
                                   return mp;
@@ -451,9 +455,15 @@ jobs:
                   try {{
                       Uri fallbackUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
                       if (fallbackUri != null) {{
-                          MediaPlayer mp = new MediaPlayer();
-                          mp.setDataSource(getApplicationContext(), fallbackUri);
-                          return mp;
+                          MediaPlayer mp2 = new MediaPlayer();
+                          mp2.setAudioAttributes(
+                              new AudioAttributes.Builder()
+                                  .setUsage(AudioAttributes.USAGE_ALARM)
+                                  .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                  .build()
+                          );
+                          mp2.setDataSource(getApplicationContext(), fallbackUri);
+                          return mp2;
                       }}
                   }} catch (Exception ignored) {{}}
                   return null;
@@ -465,16 +475,6 @@ jobs:
                   try {{
                       MediaPlayer mp = buildPlayerForSpec(spec);
                       if (mp == null) return;
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {{
-                          mp.setAudioAttributes(
-                              new AudioAttributes.Builder()
-                                  .setUsage(AudioAttributes.USAGE_ALARM)
-                                  .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                                  .build()
-                          );
-                      }} else {{
-                          mp.setAudioStreamType(AudioManager.STREAM_ALARM);
-                      }}
                       mp.setVolume(1.0f, 1.0f);
                       mp.setLooping(loop);
                       mp.prepare();
