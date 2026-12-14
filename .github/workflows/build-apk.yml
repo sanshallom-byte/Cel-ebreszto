@@ -181,11 +181,9 @@ jobs:
           raw_dir = "android/app/src/main/res/raw"
           os.makedirs(raw_dir, exist_ok=True)
 
-          # Ha a repóban már léteznek hang1..hang5 fájlok, átmásoljuk őket
           repo_candidates = [
               "res/raw", "app/src/main/res/raw", "www/sounds", "public/sounds", "assets/sounds", "."
           ]
-          found_any = False
           for name in ["hang1", "hang2", "hang3", "hang4", "hang5"]:
               dst = os.path.join(raw_dir, f"{name}.mp3")
               copied = False
@@ -195,12 +193,10 @@ jobs:
                       if os.path.exists(src):
                           shutil.copy2(src, dst)
                           copied = True
-                          found_any = True
                           break
                   if copied:
                       break
               if not copied:
-                  # Tartalék WAV hangjelzés, hogy a res/raw/hang1..5 mindig létezzen és szóljon
                   wav_dst = os.path.join(raw_dir, f"{name}.wav")
                   sample_rate = 22050
                   duration = 1.2
@@ -448,7 +444,6 @@ jobs:
                       }}
                   }} catch (Exception ignored) {{}}
 
-                  // Hibavédelem: ha a saját fájl hiányzik vagy törölték, visszaesik a hang1-re
                   if (!"hang1".equals(target)) {{
                       return buildPlayerForSpec("hang1");
                   }}
@@ -502,7 +497,7 @@ jobs:
               }}
 
               @Override
-              protected void onDestroy() {{
+              public void onDestroy() {{
                   stopAlarmSound(true);
                   super.onDestroy();
               }}
