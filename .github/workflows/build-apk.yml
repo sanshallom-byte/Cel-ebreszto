@@ -30,141 +30,268 @@ jobs:
       - name: Függőségek telepítése
         run: npm install
 
-      - name: Webes hangválasztó híd (5 beépített hang + saját MP3/hangfájl)
+      - name: Webes build (elobb build, csak utana patch)
+        run: npm run build || true
+
+      - name: Capacitor Android projekt létrehozása
         run: |
-          cat << 'JSEOF' > /tmp/bridge_patch.html
+          if [ ! -d "android" ]; then
+            npx cap add android
+          else
+            npx cap sync android || true
+          fi
+          touch android/capacitor.settings.gradle || true
+
+      - name: Riasztasi hang hid (minden webes hang az ALARM csatornan)
+        run: |
+          cat << 'ALARMJS' > /tmp/alarm_route_patch.html
           <script>
-          /* STOPWAY_ALARM_AUDIO_BRIDGE_V4 */
+          /* STOPWAY_ALARM_ROUTE_V6 */
           (function(){
-            function getBridge(){
+            if (window.__STOPWAY_ALARM_ROUTE_V6__) return;
+            window.__STOPWAY_ALARM_ROUTE_V6__ = true;
+
+            var SAFETY_MS = 180000;
+            var safetyTimer = null;
+            var playingSound = null;
+
+            function bridgeObj(){
               return window.StopWayNative || window.Android || null;
             }
+            function bridgeReady(){
+              var b = bridgeObj();
+              return !!(b && typeof b.playAlarmIndependent === "function");
+            }
             function callBridge(fn, payload){
-              var b = getBridge();
-              if(!b || typeof b[fn] !== "function") return false;
-              try{
-                b[fn](typeof payload === "string" ? payload : JSON.stringify(payload || {}));
+              var b = bridgeObj();
+              if (!b || typeof b[fn] !== "function") return false;
+              try {
+                b[fn](JSON.stringify(payload || {}));
                 return true;
-              }catch(e){ return false; }
+              } catch(e) { return false; }
             }
             function mapSoundValue(val){
-              if(!val) return "";
+              if (!val) return "";
               var s = String(val).trim();
               var low = s.toLowerCase();
-              if(low.indexOf("hang1") >= 0 || low.indexOf("1.") === 0 || low.indexOf("kürt") >= 0 || low.indexOf("horn") >= 0) return "hang1";
-              if(low.indexOf("hang2") >= 0 || low.indexOf("2.") === 0) return "hang2";
-              if(low.indexOf("hang3") >= 0 || low.indexOf("3.") === 0) return "hang3";
-              if(low.indexOf("hang4") >= 0 || low.indexOf("4.") === 0) return "hang4";
-              if(low.indexOf("hang5") >= 0 || low.indexOf("5.") === 0) return "hang5";
-              if(low.indexOf("saját") >= 0 || low.indexOf("custom") >= 0 || low.indexOf("mp3") >= 0 || low.indexOf("6.") === 0) return "custom";
+              if (low.indexOf("hang1") >= 0 || low.indexOf("1.") === 0 || low.indexOf("kurt") >= 0 || low.indexOf("horn") >= 0) return "hang1";
+              if (low.indexOf("hang2") >= 0 || low.indexOf("2.") === 0) return "hang2";
+              if (low.indexOf("hang3") >= 0 || low.indexOf("3.") === 0) return "hang3";
+              if (low.indexOf("hang4") >= 0 || low.indexOf("4.") === 0) return "hang4";
+              if (low.indexOf("hang5") >= 0 || low.indexOf("5.") === 0) return "hang5";
+              if (low.indexOf("sajat") >= 0 || low.indexOf("custom") >= 0 || low.indexOf("mp3") >= 0 || low.indexOf("6.") === 0) return "custom";
               return s;
             }
             function readSelectedSound(){
-              try{
+              try {
                 var sels = document.querySelectorAll("select");
-                for(var i = 0; i < sels.length; i++){
+                for (var i = 0; i < sels.length; i++) {
                   var sel = sels[i];
                   var opt = sel.options[sel.selectedIndex];
                   var rawVal = (opt ? (opt.value || opt.text || "") : sel.value || "").trim();
-                  if(rawVal){
+                  if (rawVal) {
                     var mapped = mapSoundValue(rawVal);
-                    if(mapped) return mapped;
+                    if (mapped) return mapped;
                   }
                 }
-              }catch(e){}
-              try{
+              } catch(e) {}
+              try {
                 var checked = document.querySelector('input[type="radio"]:checked');
-                if(checked){
+                if (checked) {
                   var lbl = checked.labels && checked.labels[0] ? checked.labels[0].textContent : (checked.value || "");
                   var mRadio = mapSoundValue(lbl || checked.value);
-                  if(mRadio) return mRadio;
+                  if (mRadio) return mRadio;
                 }
-              }catch(e){}
-              try{
+              } catch(e) {}
+              try {
                 var keys = ["stopway_custom_sound_uri","custom_sound_uri","CUSTOM_URI","stopway_sound","stopwaySound","alarm_sound","alarmSound","selected_sound","selectedSound"];
-                for(var k = 0; k < keys.length; k++){
+                for (var k = 0; k < keys.length; k++) {
                   var v = localStorage.getItem(keys[k]);
-                  if(v && String(v).trim() !== "") return mapSoundValue(v);
+                  if (v && String(v).trim() !== "") return mapSoundValue(v);
                 }
-              }catch(e){}
+              } catch(e) {}
               return "hang1";
             }
             function syncSound(){
               var snd = readSelectedSound();
-              if(snd) callBridge("setAlarmSound", { sound: snd });
+              if (snd) callBridge("setAlarmSound", { sound: snd });
               return snd;
             }
-            function installFilePickerHook(){
-              document.addEventListener("change", function(e){
-                var inp = e.target;
-                if(inp && inp.tagName === "INPUT" && inp.type === "file" && inp.files && inp.files[0]){
-                  var f = inp.files[0];
-                  try{
-                    var reader = new FileReader();
-                    reader.onload = function(){
-                      try{ localStorage.setItem("stopway_custom_sound_uri", "custom"); }catch(ex){}
-                      callBridge("saveCustomAudioBase64", { data: reader.result, name: f.name || "sajat_hang.mp3" });
-                    };
-                    reader.readAsDataURL(f);
-                  }catch(ex){}
-                }
-                syncSound();
-              }, true);
+            function startNativeAlarm(force){
+              if (!bridgeReady()) return false;
+              var snd = syncSound();
+              if (!force && playingSound === snd) return true;
+              playingSound = snd;
+              var ok = callBridge("playAlarmIndependent", { sound: snd });
+              if (ok) {
+                if (safetyTimer) clearTimeout(safetyTimer);
+                safetyTimer = setTimeout(function(){ stopNativeAlarm(); }, SAFETY_MS);
+              }
+              return ok;
             }
-            function installProbeHook(){
-              document.addEventListener("click", function(e){
-                var t = e.target;
-                if(!t) return;
-                var tag = t.tagName || "";
-                if(tag !== "BUTTON" && tag !== "A") return;
-                var txt = (t.textContent || "").trim();
-                if(txt.indexOf("Próbahang") >= 0 || txt.indexOf("Próba hang") >= 0){
-                  var snd = syncSound();
-                  callBridge("previewAlarmSound", { sound: snd });
-                }
-              }, true);
+            function stopNativeAlarm(){
+              playingSound = null;
+              if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
+              return callBridge("stopAlarmIndependent", {});
             }
+            window.StopWayPlayAlarm = function(){ return startNativeAlarm(true); };
+            window.StopWayStopAlarm = stopNativeAlarm;
+
+            var proto = window.HTMLMediaElement ? window.HTMLMediaElement.prototype : null;
+            if (proto) {
+              var origPlay = proto.play;
+              var origPause = proto.pause;
+              var origLoad = proto.load;
+
+              if (typeof origPlay === "function") {
+                proto.play = function(){
+                  var el = this;
+                  if (el && el.__stopwayBypass === true) return origPlay.apply(el, arguments);
+                  if (bridgeReady()) {
+                    try { el.muted = true; el.volume = 0; } catch(e) {}
+                    el.__stopwayNative = startNativeAlarm(false);
+                    if (!el.__stopwayEventing) {
+                      el.__stopwayEventing = true;
+                      try { el.dispatchEvent(new Event("play")); } catch(e) {}
+                      el.__stopwayEventing = false;
+                    }
+                    try { return Promise.resolve(); } catch(e) { return undefined; }
+                  }
+                  return origPlay.apply(el, arguments);
+                };
+              }
+              if (typeof origPause === "function") {
+                proto.pause = function(){
+                  var el = this;
+                  if (el && el.__stopwayNative) {
+                    el.__stopwayNative = false;
+                    stopNativeAlarm();
+                    try { el.dispatchEvent(new Event("pause")); } catch(e) {}
+                    return;
+                  }
+                  return origPause.apply(el, arguments);
+                };
+              }
+              if (typeof origLoad === "function") {
+                proto.load = function(){
+                  var el = this;
+                  if (el && el.__stopwayNative) {
+                    el.__stopwayNative = false;
+                    stopNativeAlarm();
+                  }
+                  return origLoad.apply(el, arguments);
+                };
+              }
+            }
+
+            document.addEventListener("change", function(e){
+              var inp = e.target;
+              if (inp && inp.tagName === "INPUT" && inp.type === "file" && inp.files && inp.files[0]) {
+                var f = inp.files[0];
+                try {
+                  var reader = new FileReader();
+                  reader.onload = function(){
+                    try { localStorage.setItem("stopway_custom_sound_uri", "custom"); } catch(ex) {}
+                    callBridge("saveCustomAudioBase64", { data: reader.result, name: f.name || "sajat_hang.mp3" });
+                    syncSound();
+                  };
+                  reader.readAsDataURL(f);
+                } catch(ex) {}
+                return;
+              }
+              syncSound();
+            }, true);
+
+            document.addEventListener("click", function(e){
+              var t = e.target;
+              if (!t) return;
+              var btn = (t.closest && t.closest("button")) ? t.closest("button") : t;
+              var txt = (btn.textContent || "").trim();
+              if (txt.indexOf("Próbahang") >= 0 || txt.indexOf("Próba hang") >= 0) {
+                var snd = syncSound();
+                playingSound = null;
+                callBridge("previewAlarmSound", { sound: snd });
+              }
+            }, true);
+
             var origReceive = window.StopWayReceive;
             window.StopWayReceive = function(msg){
-              try{
-                if(msg && msg.type === "STOPWAY_CUSTOM_SOUND_PICKED" && msg.uri){
-                  try{ localStorage.setItem("stopway_custom_sound_uri", "custom"); }catch(e){}
+              try {
+                if (msg && msg.type === "STOPWAY_CUSTOM_SOUND_PICKED" && msg.uri) {
+                  try { localStorage.setItem("stopway_custom_sound_uri", "custom"); } catch(e) {}
                   callBridge("setAlarmSound", { sound: "custom", name: msg.name || "sajat_hang" });
                 }
-                if(msg && msg.type === "STOPWAY_ALARM_SIGNAL"){
-                  var snd = syncSound();
-                  callBridge("playAlarmIndependent", { sound: snd });
+                if (msg && msg.type === "STOPWAY_ALARM_SIGNAL") {
+                  startNativeAlarm(true);
                 }
-              }catch(e){}
-              if(typeof origReceive === "function"){
-                try{ origReceive(msg); }catch(e){}
+                if (msg && msg.type === "STOPWAY_ALARM_STOP") {
+                  stopNativeAlarm();
+                }
+              } catch(e) {}
+              if (typeof origReceive === "function") {
+                try { origReceive(msg); } catch(e) {}
               }
             };
+
             function init(){
-              installFilePickerHook();
-              installProbeHook();
               syncSound();
               setInterval(syncSound, 1500);
             }
-            if(document.readyState === "loading"){
+            if (document.readyState === "loading") {
               document.addEventListener("DOMContentLoaded", init);
             } else {
               init();
             }
           })();
           </script>
-          JSEOF
-          python3 - << 'PYEOF'
+          ALARMJS
+          python3 - << 'ALARMPY'
+          import json, os, re
           from pathlib import Path
-          patch = Path("/tmp/bridge_patch.html").read_text(encoding="utf-8")
-          for p in ["www/index.html", "index.html"]:
-              path = Path(p)
-              if path.exists():
-                  raw = path.read_text(encoding="utf-8", errors="ignore")
-                  if "STOPWAY_ALARM_AUDIO_BRIDGE_V4" not in raw:
-                      raw = raw.replace("</body>", patch + "\n</body>", 1) if "</body>" in raw else raw + patch
-                      path.write_text(raw, encoding="utf-8")
-          PYEOF
+
+          patch = Path("/tmp/alarm_route_patch.html").read_text(encoding="utf-8")
+          targets = []
+
+          try:
+              cfg = Path("capacitor.config.json")
+              if cfg.exists():
+                  wd = json.loads(cfg.read_text(encoding="utf-8")).get("webDir")
+                  if wd:
+                      targets.append(Path(wd) / "index.html")
+          except Exception:
+              pass
+
+          try:
+              ts = Path("capacitor.config.ts")
+              if ts.exists():
+                  m = re.search(r"""webDir\s*:\s*['"]([^'"]+)['"]""", ts.read_text(encoding="utf-8"))
+                  if m:
+                      targets.append(Path(m.group(1)) / "index.html")
+          except Exception:
+              pass
+
+          for rel in ["www/index.html", "dist/index.html", "build/index.html", "public/index.html"]:
+              targets.append(Path(rel))
+
+          done = 0
+          for path in targets:
+              if not path.exists():
+                  continue
+              raw = path.read_text(encoding="utf-8", errors="ignore")
+              if "STOPWAY_ALARM_ROUTE_V6" in raw:
+                  continue
+              if "</body>" in raw:
+                  raw = raw.replace("</body>", patch + "\n</body>", 1)
+              else:
+                  raw = raw + "\n" + patch
+              path.write_text(raw, encoding="utf-8")
+              done += 1
+              print("Patchelt:", str(path))
+
+          print("Osszes patchelt fajl:", done)
+          if done == 0:
+              print("FIGYELEM: nem talaltam index.html-t a webes mappaban.")
+          ALARMPY
 
       - name: Stagnálás javítás (csak Megállítom / Folytatom)
         run: |
@@ -236,6 +363,7 @@ jobs:
               }catch(e){}
               if(typeof origReceive === "function"){ try{ origReceive(msg); }catch(e){} }
             };
+
             document.addEventListener("click", function(e){
               var t = e.target;
               if(!t) return;
@@ -276,16 +404,6 @@ jobs:
                       raw = raw.replace("</body>", patch + "\n</body>", 1) if "</body>" in raw else raw + patch
                       path.write_text(raw, encoding="utf-8")
           PYEOF
-
-      - name: Capacitor Android projekt létrehozása és szinkronizálása
-        run: |
-          npm run build || true
-          if [ ! -d "android" ]; then
-            npx cap add android
-          else
-            npx cap sync android || true
-          fi
-          touch android/capacitor.settings.gradle
 
       - name: 5 beépített hang (hang1..hang5) előkészítése res/raw mappában
         run: |
@@ -364,6 +482,7 @@ jobs:
           import android.net.Uri;
           import android.os.Build;
           import android.os.Bundle;
+          import android.os.PowerManager;
           import android.provider.OpenableColumns;
           import android.util.Base64;
           import android.webkit.JavascriptInterface;
@@ -381,6 +500,7 @@ jobs:
           private AudioManager audioManager = null;
           private Integer savedAlarmVolume = null;
           private String selectedSound = "hang1";
+          private String currentSpec = null;
           private final ActivityResultLauncher<String[]> pickAudioLauncher = registerForActivityResult(
           new ActivityResultContracts.OpenDocument(),
           uri -> {
@@ -457,10 +577,16 @@ jobs:
           try {
           if (audioManager == null) audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
           if (audioManager == null) return;
-          if (savedAlarmVolume == null) savedAlarmVolume = audioManager.getStreamVolume(AudioManager.STREAM_ALARM);
+          int cur = audioManager.getStreamVolume(AudioManager.STREAM_ALARM);
+          if (savedAlarmVolume == null) savedAlarmVolume = cur;
+          if (cur <= 0) {
           int maxVol = audioManager.getStreamMaxVolume(AudioManager.STREAM_ALARM);
-          if (audioManager.getStreamVolume(AudioManager.STREAM_ALARM) <= 0) {
-          audioManager.setStreamVolume(AudioManager.STREAM_ALARM, maxVol, 0);
+          int target = Math.max(1, (int) Math.round(maxVol * 0.85));
+          try {
+          audioManager.setStreamVolume(AudioManager.STREAM_ALARM, target, 0);
+          } catch (SecurityException se) {
+          } catch (Exception ignored) {
+          }
           }
           } catch (Exception ignored) {}
           }
@@ -472,8 +598,7 @@ jobs:
           }
           } catch (Exception ignored) {}
           }
-          private MediaPlayer buildPlayerForSpec(String spec) {
-          String target = (spec != null && !spec.trim().isEmpty()) ? spec.trim() : selectedSound;
+          private MediaPlayer buildPlayerForSpec(String target) {
           try {
           File customFile = new File(getFilesDir(), "custom_alarm_sound.bin");
           if (("custom".equalsIgnoreCase(target) || target.startsWith("content://") || target.startsWith("file://")) && customFile.exists()) {
@@ -499,19 +624,28 @@ jobs:
           } catch (Exception ignored) {}
           return null;
           }
-          public synchronized void startAlarmSound(String spec, boolean loop) {
+          public synchronized void startAlarmSound(String spec, boolean loop, boolean force) {
+          String target = (spec != null && !spec.trim().isEmpty()) ? spec.trim() : selectedSound;
+          if (!force && alarmPlayer != null && currentSpec != null && currentSpec.equals(target)) {
+          try {
+          if (alarmPlayer.isPlaying()) return;
+          } catch (Exception ignored) {}
+          }
           stopAlarmSound(false);
           ensureAlarmStreamActive();
           try {
-          MediaPlayer mp = buildPlayerForSpec(spec);
+          MediaPlayer mp = buildPlayerForSpec(target);
           if (mp == null) return;
+          try {
+          mp.setWakeMode(getApplicationContext(), PowerManager.PARTIAL_WAKE_LOCK);
+          } catch (Exception ignored) {}
           mp.setVolume(1.0f, 1.0f);
           mp.setLooping(loop);
           if (!loop) {
           mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
           @Override public void onCompletion(MediaPlayer m) {
           try { m.release(); } catch (Exception ignored) {}
-          if (alarmPlayer == m) alarmPlayer = null;
+          if (alarmPlayer == m) { alarmPlayer = null; currentSpec = null; }
           restoreAlarmStreamVolume();
           }
           });
@@ -519,9 +653,11 @@ jobs:
           mp.prepare();
           mp.start();
           alarmPlayer = mp;
+          currentSpec = target;
           } catch (Exception ignored) {}
           }
           public synchronized void stopAlarmSound(boolean restoreVol) {
+          currentSpec = null;
           if (alarmPlayer != null) {
           try { alarmPlayer.stop(); } catch (Exception ignored) {}
           try { alarmPlayer.release(); } catch (Exception ignored) {}
@@ -583,7 +719,7 @@ jobs:
           }
           } catch (Exception ignored) {}
           final String fSnd = snd;
-          activity.runOnUiThread(() -> activity.startAlarmSound(fSnd, false));
+          activity.runOnUiThread(() -> activity.startAlarmSound(fSnd, false, true));
           }
           @JavascriptInterface
           public void playAlarmIndependent(String json) {
@@ -595,7 +731,7 @@ jobs:
           }
           } catch (Exception ignored) {}
           final String fSnd = snd;
-          activity.runOnUiThread(() -> activity.startAlarmSound(fSnd, true));
+          activity.runOnUiThread(() -> activity.startAlarmSound(fSnd, true, false));
           }
           @JavascriptInterface
           public void triggerNativeAlert(String json) {
@@ -607,7 +743,7 @@ jobs:
           }
           } catch (Exception ignored) {}
           final String fSnd = snd;
-          activity.runOnUiThread(() -> activity.startAlarmSound(fSnd, true));
+          activity.runOnUiThread(() -> activity.startAlarmSound(fSnd, true, false));
           }
           @JavascriptInterface
           public void stopNonstopLocation(String json) {
@@ -654,6 +790,9 @@ jobs:
             done
           fi
 
+      - name: Webes fájlok átmásolása az Android projektbe (patchelés után)
+        run: npx cap sync android || true
+
       - name: Debug APK lefordítása
         run: |
           export ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk}
@@ -674,3 +813,4 @@ jobs:
           tag_name: v1.0.${{ github.run_number }}
           name: StopWay APK v1.0.${{ github.run_number }}
           files: android/app/build/outputs/apk/debug/app-debug.apk
+```
