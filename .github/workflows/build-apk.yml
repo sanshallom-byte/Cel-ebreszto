@@ -34,7 +34,7 @@ jobs:
         run: |
           cat << 'JSEOF' > /tmp/bridge_patch.html
           <script>
-          /* STOPWAY_ALARM_AUDIO_BRIDGE_V2 */
+          /* STOPWAY_ALARM_AUDIO_BRIDGE_V3 */
           (function(){
             function getBridge(){
               return window.StopWayNative || window.Android || null;
@@ -94,41 +94,6 @@ jobs:
               if(snd) callBridge("setAlarmSound", { sound: snd });
               return snd;
             }
-            var OrigAudio = window.Audio;
-            window.Audio = function(src){
-              var a = new OrigAudio(src);
-              var origPlay = a.play.bind(a);
-              a.play = function(){
-                var snd = syncSound();
-                if(callBridge("playAlarmIndependent", { sound: snd, loop: !!a.loop })){
-                  return Promise.resolve();
-                }
-                return origPlay();
-              };
-              var origPause = a.pause.bind(a);
-              a.pause = function(){
-                callBridge("stopAlarmIndependent", {});
-                return origPause();
-              };
-              return a;
-            };
-            var origHtmlPlay = HTMLMediaElement.prototype.play;
-            HTMLMediaElement.prototype.play = function(){
-              if(this.tagName === "AUDIO"){
-                var snd = syncSound();
-                if(callBridge("playAlarmIndependent", { sound: snd, loop: !!this.loop })){
-                  return Promise.resolve();
-                }
-              }
-              return origHtmlPlay.apply(this, arguments);
-            };
-            var origHtmlPause = HTMLMediaElement.prototype.pause;
-            HTMLMediaElement.prototype.pause = function(){
-              if(this.tagName === "AUDIO"){
-                callBridge("stopAlarmIndependent", {});
-              }
-              return origHtmlPause.apply(this, arguments);
-            };
             function installFilePickerHook(){
               document.addEventListener("change", function(e){
                 var inp = e.target;
@@ -144,30 +109,6 @@ jobs:
                   }catch(ex){}
                 }
                 syncSound();
-              }, true);
-              document.addEventListener("click", function(e){
-                var el = e.target;
-                while(el && el !== document.body){
-                  var txt = (el.textContent || "").toLowerCase();
-                  if(txt.indexOf("saját hang") >= 0 || txt.indexOf("saját zene") >= 0 || txt.indexOf("tallóz") >= 0){
-                    if(callBridge("pickCustomAlarmSound", {})){
-                      e.preventDefault();
-                      e.stopPropagation();
-                    }
-                    break;
-                  }
-                  if(txt.indexOf("próbahang") >= 0 || txt.indexOf("teszt") >= 0){
-                    var snd = syncSound();
-                    callBridge("previewAlarmSound", { sound: snd });
-                    break;
-                  }
-                  if(txt.indexOf("leállít") >= 0 || txt.indexOf("kikapcs") >= 0 || txt.indexOf("stop") >= 0){
-                    callBridge("stopAlarmIndependent", {});
-                    break;
-                  }
-                  el = el.parentNode;
-                }
-                setTimeout(syncSound, 100);
               }, true);
             }
             var origReceive = window.StopWayReceive;
@@ -206,7 +147,7 @@ jobs:
               path = Path(p)
               if path.exists():
                   raw = path.read_text(encoding="utf-8", errors="ignore")
-                  if "STOPWAY_ALARM_AUDIO_BRIDGE_V2" not in raw:
+                  if "STOPWAY_ALARM_AUDIO_BRIDGE_V3" not in raw:
                       raw = raw.replace("</body>", patch + "\n</body>", 1) if "</body>" in raw else raw + patch
                       path.write_text(raw, encoding="utf-8")
           PYEOF
