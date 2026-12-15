@@ -173,58 +173,75 @@ jobs:
           /* STOPWAY_STAGNATION_FIX_ONLY */
           (function(){
             var idleStopped = false;
-            var lastIdleAt = 0;
+            try{ idleStopped = localStorage.getItem("stopway_idle_stopped") === "1"; }catch(e){}
             var continueBaseLat = null, continueBaseLng = null;
             var continueBaseTime = 0;
+            try{
+              var savedBase = localStorage.getItem("stopway_idle_base_time");
+              if(savedBase) continueBaseTime = parseInt(savedBase, 10) || 0;
+              var savedLat = localStorage.getItem("stopway_idle_base_lat");
+              var savedLng = localStorage.getItem("stopway_idle_base_lng");
+              if(savedLat && savedLng){ continueBaseLat = parseFloat(savedLat); continueBaseLng = parseFloat(savedLng); }
+            }catch(e){}
             function txt(el){ return (el && el.textContent || "").toLowerCase(); }
-            function isStopBtn(el){ var t = txt(el); return t.indexOf("megállítom") >= 0 || t.indexOf("megállitom") >= 0; }
+            function isStopBtn(el){ var t = txt(el); return t.indexOf("megállítom") >= 0 || t.indexOf("megállitom") >= 0 || t.indexOf("nem utazom") >= 0; }
             function isContinueBtn(el){ var t = txt(el); return t.indexOf("folytatom") >= 0; }
             function getPos(){
               try{
-                var v = localStorage.getItem("stopway_last_pos") || localStorage.getItem("last_pos") || "";
-                if(v) return JSON.parse(v);
+                var keys = ["stopway_last_pos","last_pos","stopway_current_pos","current_pos"];
+                for(var i = 0; i < keys.length; i++){
+                  var v = localStorage.getItem(keys[i]);
+                  if(v){
+                    var o = JSON.parse(v);
+                    if(o && (o.lat || o.latitude)){ return { lat: o.lat || o.latitude, lng: o.lng || o.longitude || o.lon }; }
+                  }
+                }
               }catch(e){}
               return null;
+            }
+            function doStop(){
+              idleStopped = true;
+              continueBaseTime = 0;
+              continueBaseLat = null; continueBaseLng = null;
+              try{
+                localStorage.setItem("stopway_idle_stopped", "1");
+                localStorage.removeItem("stopway_idle_base_time");
+                localStorage.removeItem("stopway_idle_base_lat");
+                localStorage.removeItem("stopway_idle_base_lng");
+              }catch(e){}
+              try{
+                var b = window.StopWayNative || window.Android;
+                if(b && typeof b.stopAlarmIndependent === "function") b.stopAlarmIndependent("{}");
+              }catch(e){}
+            }
+            function doContinue(){
+              idleStopped = false;
+              continueBaseTime = Date.now();
+              var p = getPos();
+              if(p){ continueBaseLat = p.lat; continueBaseLng = p.lng; }
+              try{
+                localStorage.removeItem("stopway_idle_stopped");
+                localStorage.setItem("stopway_idle_base_time", String(continueBaseTime));
+                if(continueBaseLat !== null){ localStorage.setItem("stopway_idle_base_lat", String(continueBaseLat)); localStorage.setItem("stopway_idle_base_lng", String(continueBaseLng)); }
+              }catch(e){}
             }
             var origReceive = window.StopWayReceive;
             window.StopWayReceive = function(msg){
               try{
-                if(msg && msg.type && String(msg.type).indexOf("IDLE") >= 0){
-                  if(idleStopped) return;
-                  var now = Date.now();
-                  if(lastIdleAt && (now - lastIdleAt) < 3600000 && continueBaseTime === 0) return;
-                  lastIdleAt = now;
+                if(msg && msg.type && String(msg.type).indexOf("IDLE") >= 0 && idleStopped){
+                  return;
                 }
-                if(msg && msg.type === "STOPWAY_IDLE_STOPPED"){ idleStopped = true; }
-                if(msg && msg.type === "STOPWAY_IDLE_CONTINUED"){
-                  idleStopped = false;
-                  lastIdleAt = Date.now();
-                  continueBaseTime = Date.now();
-                  var p = getPos();
-                  if(p){ continueBaseLat = p.lat; continueBaseLng = p.lng; }
-                }
+                if(msg && msg.type === "STOPWAY_IDLE_STOPPED"){ doStop(); return; }
+                if(msg && msg.type === "STOPWAY_IDLE_CONTINUED"){ doContinue(); }
               }catch(e){}
               if(typeof origReceive === "function"){ try{ origReceive(msg); }catch(e){} }
             };
             document.addEventListener("click", function(e){
               var t = e.target;
               if(!t) return;
-              var btn = t.closest ? (t.closest("button") || t) : t;
-              if(isStopBtn(btn)){
-                idleStopped = true;
-                lastIdleAt = 0;
-                continueBaseTime = 0;
-                continueBaseLat = null; continueBaseLng = null;
-                try{ localStorage.setItem("stopway_idle_stopped", "1"); }catch(e){}
-              }
-              if(isContinueBtn(btn)){
-                idleStopped = false;
-                lastIdleAt = Date.now();
-                continueBaseTime = Date.now();
-                var p2 = getPos();
-                if(p2){ continueBaseLat = p2.lat; continueBaseLng = p2.lng; }
-                try{ localStorage.removeItem("stopway_idle_stopped"); }catch(e){}
-              }
+              var btn = (t.closest && t.closest("button")) ? t.closest("button") : t;
+              if(isStopBtn(btn) || isStopBtn(t)){ doStop(); return; }
+              if(isContinueBtn(btn) || isContinueBtn(t)){ doContinue(); return; }
             }, true);
             setInterval(function(){
               if(!continueBaseTime || continueBaseLat === null) return;
@@ -237,6 +254,12 @@ jobs:
                 continueBaseTime = 0;
                 continueBaseLat = null; continueBaseLng = null;
                 idleStopped = false;
+                try{
+                  localStorage.removeItem("stopway_idle_stopped");
+                  localStorage.removeItem("stopway_idle_base_time");
+                  localStorage.removeItem("stopway_idle_base_lat");
+                  localStorage.removeItem("stopway_idle_base_lng");
+                }catch(e){}
               }
             }, 5000);
           })();
@@ -645,10 +668,9 @@ jobs:
           name: Cel-Ebreszto-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
-      - name: APK feltöltése nagy letöltősávval (Release)
+      - name: APK feltöltése nagy méretű kiadásként (Release)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_number }}
-          name: Cel-Ebreszto build ${{ github.run_number }}
+          tag_name: v1.0.${{ github.run_number }}
+          name: StopWay APK v1.0.${{ github.run_number }}
           files: android/app/build/outputs/apk/debug/app-debug.apk
-          fail_on_unmatched_files: true
