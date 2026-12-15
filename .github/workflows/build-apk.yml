@@ -250,7 +250,6 @@ jobs:
           import android.media.AudioAttributes;
           import android.media.AudioManager;
           import android.media.MediaPlayer;
-          import android.media.RingtoneManager;
           import android.net.Uri;
           import android.os.Build;
           import android.os.Bundle;
@@ -387,15 +386,6 @@ jobs:
           }
           }
           } catch (Exception ignored) {}
-          try {
-          Uri fallbackUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-          if (fallbackUri != null) {
-          MediaPlayer mp = new MediaPlayer();
-          mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
-          mp.setDataSource(getApplicationContext(), fallbackUri);
-          return mp;
-          }
-          } catch (Exception ignored) {}
           return null;
           }
           public synchronized void startAlarmSound(String spec, boolean loop) {
@@ -406,6 +396,15 @@ jobs:
           if (mp == null) return;
           mp.setVolume(1.0f, 1.0f);
           mp.setLooping(loop);
+          if (!loop) {
+          mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+          @Override public void onCompletion(MediaPlayer m) {
+          try { m.release(); } catch (Exception ignored) {}
+          if (alarmPlayer == m) alarmPlayer = null;
+          restoreAlarmStreamVolume();
+          }
+          });
+          }
           mp.prepare();
           mp.start();
           alarmPlayer = mp;
