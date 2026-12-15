@@ -166,6 +166,94 @@ jobs:
                       path.write_text(raw, encoding="utf-8")
           PYEOF
 
+      - name: Stagnálás javítás (csak Megállítom / Folytatom)
+        run: |
+          cat << 'JSEOF' > /tmp/stagnation_patch.html
+          <script>
+          /* STOPWAY_STAGNATION_FIX_ONLY */
+          (function(){
+            var idleStopped = false;
+            var lastIdleAt = 0;
+            var continueBaseLat = null, continueBaseLng = null;
+            var continueBaseTime = 0;
+            function txt(el){ return (el && el.textContent || "").toLowerCase(); }
+            function isStopBtn(el){ var t = txt(el); return t.indexOf("megállítom") >= 0 || t.indexOf("megállitom") >= 0; }
+            function isContinueBtn(el){ var t = txt(el); return t.indexOf("folytatom") >= 0; }
+            function getPos(){
+              try{
+                var v = localStorage.getItem("stopway_last_pos") || localStorage.getItem("last_pos") || "";
+                if(v) return JSON.parse(v);
+              }catch(e){}
+              return null;
+            }
+            var origReceive = window.StopWayReceive;
+            window.StopWayReceive = function(msg){
+              try{
+                if(msg && msg.type && String(msg.type).indexOf("IDLE") >= 0){
+                  if(idleStopped) return;
+                  var now = Date.now();
+                  if(lastIdleAt && (now - lastIdleAt) < 3600000 && continueBaseTime === 0) return;
+                  lastIdleAt = now;
+                }
+                if(msg && msg.type === "STOPWAY_IDLE_STOPPED"){ idleStopped = true; }
+                if(msg && msg.type === "STOPWAY_IDLE_CONTINUED"){
+                  idleStopped = false;
+                  lastIdleAt = Date.now();
+                  continueBaseTime = Date.now();
+                  var p = getPos();
+                  if(p){ continueBaseLat = p.lat; continueBaseLng = p.lng; }
+                }
+              }catch(e){}
+              if(typeof origReceive === "function"){ try{ origReceive(msg); }catch(e){} }
+            };
+            document.addEventListener("click", function(e){
+              var t = e.target;
+              if(!t) return;
+              var btn = t.closest ? (t.closest("button") || t) : t;
+              if(isStopBtn(btn)){
+                idleStopped = true;
+                lastIdleAt = 0;
+                continueBaseTime = 0;
+                continueBaseLat = null; continueBaseLng = null;
+                try{ localStorage.setItem("stopway_idle_stopped", "1"); }catch(e){}
+              }
+              if(isContinueBtn(btn)){
+                idleStopped = false;
+                lastIdleAt = Date.now();
+                continueBaseTime = Date.now();
+                var p2 = getPos();
+                if(p2){ continueBaseLat = p2.lat; continueBaseLng = p2.lng; }
+                try{ localStorage.removeItem("stopway_idle_stopped"); }catch(e){}
+              }
+            }, true);
+            setInterval(function(){
+              if(!continueBaseTime || continueBaseLat === null) return;
+              var p = getPos();
+              if(!p || !p.lat) return;
+              var dLat = (p.lat - continueBaseLat) * 111320;
+              var dLng = (p.lng - continueBaseLng) * 111320 * Math.cos(continueBaseLat * Math.PI / 180);
+              var dist = Math.sqrt(dLat*dLat + dLng*dLng);
+              if(dist > 100){
+                continueBaseTime = 0;
+                continueBaseLat = null; continueBaseLng = null;
+                idleStopped = false;
+              }
+            }, 5000);
+          })();
+          </script>
+          JSEOF
+          python3 - << 'PYEOF'
+          from pathlib import Path
+          patch = Path("/tmp/stagnation_patch.html").read_text(encoding="utf-8")
+          for p in ["www/index.html", "index.html"]:
+              path = Path(p)
+              if path.exists():
+                  raw = path.read_text(encoding="utf-8", errors="ignore")
+                  if "STOPWAY_STAGNATION_FIX_ONLY" not in raw:
+                      raw = raw.replace("</body>", patch + "\n</body>", 1) if "</body>" in raw else raw + patch
+                      path.write_text(raw, encoding="utf-8")
+          PYEOF
+
       - name: Capacitor Android projekt létrehozása és szinkronizálása
         run: |
           npm run build || true
