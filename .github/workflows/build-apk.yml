@@ -34,7 +34,7 @@ jobs:
         run: |
           cat << 'JSEOF' > /tmp/bridge_patch.html
           <script>
-          /* STOPWAY_ALARM_AUDIO_BRIDGE_V3 */
+          /* STOPWAY_ALARM_AUDIO_BRIDGE_V4 */
           (function(){
             function getBridge(){
               return window.StopWayNative || window.Android || null;
@@ -111,6 +111,19 @@ jobs:
                 syncSound();
               }, true);
             }
+            function installProbeHook(){
+              document.addEventListener("click", function(e){
+                var t = e.target;
+                if(!t) return;
+                var tag = t.tagName || "";
+                if(tag !== "BUTTON" && tag !== "A") return;
+                var txt = (t.textContent || "").trim();
+                if(txt.indexOf("Próbahang") >= 0 || txt.indexOf("Próba hang") >= 0){
+                  var snd = syncSound();
+                  callBridge("previewAlarmSound", { sound: snd });
+                }
+              }, true);
+            }
             var origReceive = window.StopWayReceive;
             window.StopWayReceive = function(msg){
               try{
@@ -129,6 +142,7 @@ jobs:
             };
             function init(){
               installFilePickerHook();
+              installProbeHook();
               syncSound();
               setInterval(syncSound, 1500);
             }
@@ -147,7 +161,7 @@ jobs:
               path = Path(p)
               if path.exists():
                   raw = path.read_text(encoding="utf-8", errors="ignore")
-                  if "STOPWAY_ALARM_AUDIO_BRIDGE_V3" not in raw:
+                  if "STOPWAY_ALARM_AUDIO_BRIDGE_V4" not in raw:
                       raw = raw.replace("</body>", patch + "\n</body>", 1) if "</body>" in raw else raw + patch
                       path.write_text(raw, encoding="utf-8")
           PYEOF
