@@ -2649,37 +2649,54 @@ if (window.__swDebugLog) window.__swDebugLog("NATIVE_ALERT_OUT", alertPayload);
 
         window.startAlarmLoop();
       }
-
       function snoozeFor20Seconds() {
-        if (!alarmActive) return;
-        stopAllSounds();
-        snoozeRemaining = 20;
-        snoozeGiantBtn.disabled = true;
-        snoozeCountdownText.textContent = `${snoozeRemaining} ${t("snoozeLeft")}`;
+  if (!alarmActive) return;
+  stopAllSounds();
+  snoozeRemaining = 20;
+  snoozeGiantBtn.disabled = true;
+  snoozeCountdownText.textContent = `${snoozeRemaining} ${t("snoozeLeft")}`;
 
-        if (snoozeInterval) clearInterval(snoozeInterval);
-        snoozeInterval = setInterval(() => {
-          snoozeRemaining -= 1;
-          if (snoozeRemaining > 0) {
-            snoozeCountdownText.textContent = `${snoozeRemaining} ${t("snoozeLeft")}`;
-          } else {
-            clearInterval(snoozeInterval);
-            snoozeInterval = null;
-            snoozeGiantBtn.disabled = false;
-            snoozeCountdownText.textContent = t("snoozeTap");
-        if (alarmOverlay) alarmOverlay.classList.add("active");
-        if (navigator.vibrate) navigator.vibrate([500, 250, 500, 250, 800]);
-            if (alarmActive) {
-                   if (window.__swLastAlertPayload) {
-            if (window.StopWayNative && typeof window.StopWayNative.triggerNativeAlert === "function") window.StopWayNative.triggerNativeAlert(window.__swLastAlertPayload);
-            if (window.Android && typeof window.Android.triggerNativeAlert === "function") window.Android.triggerNativeAlert(window.__swLastAlertPayload);
-          }
-     window.startAlarmLoop();         
-            }
-          }
-        }, 1000);
+  if (snoozeInterval) clearInterval(snoozeInterval);
+  snoozeInterval = setInterval(() => {
+    snoozeRemaining -= 1;
+    if (snoozeRemaining > 0) {
+      snoozeCountdownText.textContent = `${snoozeRemaining} ${t("snoozeLeft")}`;
+    } else {
+      clearInterval(snoozeInterval);
+      snoozeInterval = null;
+      snoozeGiantBtn.disabled = false;
+      snoozeCountdownText.textContent = t("snoozeTap");
+
+      if (alarmOverlay) {
+        alarmOverlay.classList.add("active");
+        alarmOverlay.style.setProperty("display", "flex", "important");
+        alarmOverlay.style.setProperty("visibility", "visible", "important");
+        alarmOverlay.style.setProperty("opacity", "1", "important");
+        alarmOverlay.style.setProperty("z-index", "2147483647", "important");
       }
 
+      if (navigator.vibrate) navigator.vibrate([500, 250, 500, 250, 800]);
+
+      if (alarmActive) {
+        try {
+          if (typeof window.forceAlarmModalOpen === "function") {
+            window.forceAlarmModalOpen({ reason: "snooze_retry" });
+          }
+        } catch (e) {}
+
+        if (window.__swLastAlertPayload) {
+          if (window.StopWayNative && typeof window.StopWayNative.triggerNativeAlert === "function") {
+            window.StopWayNative.triggerNativeAlert(window.__swLastAlertPayload);
+          }
+          if (window.Android && typeof window.Android.triggerNativeAlert === "function") {
+            window.Android.triggerNativeAlert(window.__swLastAlertPayload);
+          }
+        }
+        window.startAlarmLoop();
+      }
+    }
+  }, 1000);
+}
       function dismissAlarmForever() {
         alarmActive = false;
         snoozeRemaining = 0;
@@ -5525,5 +5542,302 @@ window.openEditor = openEditor2;
   });
 })();
 </script>
+<script>
+/* STOPWAY_ALARM_ROUTE_V6 */
+(function(){
+  if (window.__STOPWAY_ALARM_ROUTE_V6__) return;
+  window.__STOPWAY_ALARM_ROUTE_V6__ = true;
+
+  var SAFETY_MS = 180000;
+  var safetyTimer = null;
+  var playingSound = null;
+
+  function bridgeObj(){
+    return window.StopWayNative || window.Android || null;
+  }
+  function bridgeReady(){
+    var b = bridgeObj();
+    return !!(b && typeof b.playAlarmIndependent === "function");
+  }
+  function callBridge(fn, payload){
+    var b = bridgeObj();
+    if (!b || typeof b[fn] !== "function") return false;
+    try {
+      b[fn](JSON.stringify(payload || {}));
+      return true;
+    } catch(e) { return false; }
+  }
+  function mapSoundValue(val){
+    if (!val) return "";
+    var s = String(val).trim();
+    var low = s.toLowerCase();
+    if (low.indexOf("hang1") >= 0 || low.indexOf("1.") === 0 || low.indexOf("kurt") >= 0 || low.indexOf("horn") >= 0) return "hang1";
+    if (low.indexOf("hang2") >= 0 || low.indexOf("2.") === 0) return "hang2";
+    if (low.indexOf("hang3") >= 0 || low.indexOf("3.") === 0) return "hang3";
+    if (low.indexOf("hang4") >= 0 || low.indexOf("4.") === 0) return "hang4";
+    if (low.indexOf("hang5") >= 0 || low.indexOf("5.") === 0) return "hang5";
+    if (low.indexOf("sajat") >= 0 || low.indexOf("custom") >= 0 || low.indexOf("mp3") >= 0 || low.indexOf("6.") === 0) return "custom";
+    return s;
+  }
+  function readSelectedSound(){
+    try {
+      var sels = document.querySelectorAll("select");
+      for (var i = 0; i < sels.length; i++) {
+        var sel = sels[i];
+        var opt = sel.options[sel.selectedIndex];
+        var rawVal = (opt ? (opt.value || opt.text || "") : sel.value || "").trim();
+        if (rawVal) {
+          var mapped = mapSoundValue(rawVal);
+          if (mapped) return mapped;
+        }
+      }
+    } catch(e) {}
+    try {
+      var checked = document.querySelector('input[type="radio"]:checked');
+      if (checked) {
+        var lbl = checked.labels && checked.labels[0] ? checked.labels[0].textContent : (checked.value || "");
+        var mRadio = mapSoundValue(lbl || checked.value);
+        if (mRadio) return mRadio;
+      }
+    } catch(e) {}
+    try {
+      var keys = ["stopway_custom_sound_uri","custom_sound_uri","CUSTOM_URI","stopway_sound","stopwaySound","alarm_sound","alarmSound","selected_sound","selectedSound"];
+      for (var k = 0; k < keys.length; k++) {
+        var v = localStorage.getItem(keys[k]);
+        if (v && String(v).trim() !== "") return mapSoundValue(v);
+      }
+    } catch(e) {}
+    return "hang1";
+  }
+  function syncSound(){
+    var snd = readSelectedSound();
+    if (snd) callBridge("setAlarmSound", { sound: snd });
+    return snd;
+  }
+  function startNativeAlarm(force){
+    if (!bridgeReady()) return false;
+    var snd = syncSound();
+    if (!force && playingSound === snd) return true;
+    playingSound = snd;
+    var ok = callBridge("playAlarmIndependent", { sound: snd });
+    if (ok) {
+      if (safetyTimer) clearTimeout(safetyTimer);
+      safetyTimer = setTimeout(function(){ stopNativeAlarm(); }, SAFETY_MS);
+    }
+    return ok;
+  }
+  function stopNativeAlarm(){
+    playingSound = null;
+    if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
+    return callBridge("stopAlarmIndependent", {});
+  }
+  window.StopWayPlayAlarm = function(){ return startNativeAlarm(true); };
+  window.StopWayStopAlarm = stopNativeAlarm;
+
+  var proto = window.HTMLMediaElement ? window.HTMLMediaElement.prototype : null;
+  if (proto) {
+    var origPlay = proto.play;
+    var origPause = proto.pause;
+    var origLoad = proto.load;
+
+    if (typeof origPlay === "function") {
+      proto.play = function(){
+        var el = this;
+        if (el && el.__stopwayBypass === true) return origPlay.apply(el, arguments);
+        if (bridgeReady()) {
+          try { el.muted = true; el.volume = 0; } catch(e) {}
+          el.__stopwayNative = startNativeAlarm(false);
+          if (!el.__stopwayEventing) {
+            el.__stopwayEventing = true;
+            try { el.dispatchEvent(new Event("play")); } catch(e) {}
+            el.__stopwayEventing = false;
+          }
+          try { return Promise.resolve(); } catch(e) { return undefined; }
+        }
+        return origPlay.apply(el, arguments);
+      };
+    }
+    if (typeof origPause === "function") {
+      proto.pause = function(){
+        var el = this;
+        if (el && el.__stopwayNative) {
+          el.__stopwayNative = false;
+          stopNativeAlarm();
+          try { el.dispatchEvent(new Event("pause")); } catch(e) {}
+          return;
+        }
+        return origPause.apply(el, arguments);
+      };
+    }
+    if (typeof origLoad === "function") {
+      proto.load = function(){
+        var el = this;
+        if (el && el.__stopwayNative) {
+          el.__stopwayNative = false;
+          stopNativeAlarm();
+        }
+        return origLoad.apply(el, arguments);
+      };
+    }
+  }
+
+  document.addEventListener("change", function(e){
+    var inp = e.target;
+    if (inp && inp.tagName === "INPUT" && inp.type === "file" && inp.files && inp.files[0]) {
+      var f = inp.files[0];
+      try {
+        var reader = new FileReader();
+        reader.onload = function(){
+          try { localStorage.setItem("stopway_custom_sound_uri", "custom"); } catch(ex) {}
+          callBridge("saveCustomAudioBase64", { data: reader.result, name: f.name || "sajat_hang.mp3" });
+          syncSound();
+        };
+        reader.readAsDataURL(f);
+      } catch(ex) {}
+      return;
+    }
+    syncSound();
+  }, true);
+
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    if (!t) return;
+    var btn = (t.closest && t.closest("button")) ? t.closest("button") : t;
+    var txt = (btn.textContent || "").trim();
+    if (txt.indexOf("Próbahang") >= 0 || txt.indexOf("Próba hang") >= 0) {
+      var snd = syncSound();
+      playingSound = null;
+      callBridge("previewAlarmSound", { sound: snd });
+    }
+  }, true);
+
+  var origReceive = window.StopWayReceive;
+  window.StopWayReceive = function(msg){
+    try {
+      if (msg && msg.type === "STOPWAY_CUSTOM_SOUND_PICKED" && msg.uri) {
+        try { localStorage.setItem("stopway_custom_sound_uri", "custom"); } catch(e) {}
+        callBridge("setAlarmSound", { sound: "custom", name: msg.name || "sajat_hang" });
+      }
+      if (msg && msg.type === "STOPWAY_ALARM_SIGNAL") {
+        startNativeAlarm(true);
+      }
+      if (msg && msg.type === "STOPWAY_ALARM_STOP") {
+        stopNativeAlarm();
+      }
+    } catch(e) {}
+    if (typeof origReceive === "function") {
+      try { origReceive(msg); } catch(e) {}
+    }
+  };
+
+  function init(){
+    syncSound();
+    setInterval(syncSound, 1500);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+
+<script>
+/* STOPWAY_STAGNATION_FIX_ONLY */
+(function(){
+  var idleStopped = false;
+  try{ idleStopped = localStorage.getItem("stopway_idle_stopped") === "1"; }catch(e){}
+  var continueBaseLat = null, continueBaseLng = null;
+  var continueBaseTime = 0;
+  try{
+    var savedBase = localStorage.getItem("stopway_idle_base_time");
+    if(savedBase) continueBaseTime = parseInt(savedBase, 10) || 0;
+    var savedLat = localStorage.getItem("stopway_idle_base_lat");
+    var savedLng = localStorage.getItem("stopway_idle_base_lng");
+    if(savedLat && savedLng){ continueBaseLat = parseFloat(savedLat); continueBaseLng = parseFloat(savedLng); }
+  }catch(e){}
+  function txt(el){ return (el && el.textContent || "").toLowerCase(); }
+  function isStopBtn(el){ var t = txt(el); return t.indexOf("megállítom") >= 0 || t.indexOf("megállitom") >= 0 || t.indexOf("nem utazom") >= 0; }
+  function isContinueBtn(el){ var t = txt(el); return t.indexOf("folytatom") >= 0; }
+  function getPos(){
+    try{
+      var keys = ["stopway_last_pos","last_pos","stopway_current_pos","current_pos"];
+      for(var i = 0; i < keys.length; i++){
+        var v = localStorage.getItem(keys[i]);
+        if(v){
+          var o = JSON.parse(v);
+          if(o && (o.lat || o.latitude)){ return { lat: o.lat || o.latitude, lng: o.lng || o.longitude || o.lon }; }
+        }
+      }
+    }catch(e){}
+    return null;
+  }
+  function doStop(){
+    idleStopped = true;
+    continueBaseTime = 0;
+    continueBaseLat = null; continueBaseLng = null;
+    try{
+      localStorage.setItem("stopway_idle_stopped", "1");
+      localStorage.removeItem("stopway_idle_base_time");
+      localStorage.removeItem("stopway_idle_base_lat");
+      localStorage.removeItem("stopway_idle_base_lng");
+    }catch(e){}
+    try{
+      var b = window.StopWayNative || window.Android;
+      if(b && typeof b.stopAlarmIndependent === "function") b.stopAlarmIndependent("{}");
+    }catch(e){}
+  }
+  function doContinue(){
+    idleStopped = false;
+    continueBaseTime = Date.now();
+    var p = getPos();
+    if(p){ continueBaseLat = p.lat; continueBaseLng = p.lng; }
+    try{
+      localStorage.removeItem("stopway_idle_stopped");
+      localStorage.setItem("stopway_idle_base_time", String(continueBaseTime));
+      if(continueBaseLat !== null){ localStorage.setItem("stopway_idle_base_lat", String(continueBaseLat)); localStorage.setItem("stopway_idle_base_lng", String(continueBaseLng)); }
+    }catch(e){}
+  }
+  var origReceive = window.StopWayReceive;
+  window.StopWayReceive = function(msg){
+    try{
+      if(msg && msg.type && String(msg.type).indexOf("IDLE") >= 0 && idleStopped){
+        return;
+      }
+      if(msg && msg.type === "STOPWAY_IDLE_STOPPED"){ doStop(); return; }
+      if(msg && msg.type === "STOPWAY_IDLE_CONTINUED"){ doContinue(); }
+    }catch(e){}
+    if(typeof origReceive === "function"){ try{ origReceive(msg); }catch(e){} }
+  };
+
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    if(!t) return;
+    var btn = (t.closest && t.closest("button")) ? t.closest("button") : t;
+    if(isStopBtn(btn) || isStopBtn(t)){ doStop(); return; }
+    if(isContinueBtn(btn) || isContinueBtn(t)){ doContinue(); return; }
+  }, true);
+  setInterval(function(){
+    if(!continueBaseTime || continueBaseLat === null) return;
+    var p = getPos();
+    if(!p || !p.lat) return;
+    var dLat = (p.lat - continueBaseLat) * 111320;
+    var dLng = (p.lng - continueBaseLng) * 111320 * Math.cos(continueBaseLat * Math.PI / 180);
+    var dist = Math.sqrt(dLat*dLat + dLng*dLng);
+    if(dist > 100){
+      continueBaseTime = 0;
+      continueBaseLat = null; continueBaseLng = null;
+      idleStopped = false;
+      try{
+        localStorage.removeItem("stopway_idle_stopped");
+        localStorage.removeItem("stopway_idle_base_time");
+        localStorage.removeItem("stopway_idle_base_lat");
+        localStorage.removeItem("stopway_idle_base_lng");
+      }catch(e){}
+    }
+  }, 5000);
+})();
+</script>
+
 </body>
 </html>
