@@ -2087,8 +2087,27 @@
         { id: "bronze_gong" }, { id: "bugle_call" }, { id: "church_bell" },
         { id: "morse_sos" }, { id: "digital_pulse" }
       ];
-
-      let currentLang = "hu";
+[["he",{idleTitle:"לא הייתה תנועה של 100 מטר במשך שעה",idleDesc:"במשך שעה לא זוהתה תנועה של לפחות 100 מטר. להמשיך את הנסיעה או לעצור אותה?",idleContinue:"להמשיך את הנסיעה",idleStop:"לעצור את הנסיעה"}],
+["ar",{idleTitle:"لا حركة 100 متر لمدة ساعة",idleDesc:"لم يتم رصد حركة لا تقل عن 100 متر لمدة ساعة. هل تريد متابعة الرحلة أم إيقافها؟",idleContinue:"متابعة الرحلة",idleStop:"إيقاف الرحلة"}],
+["ru",{idleTitle:"Нет движения на 100 м за 1 час",idleDesc:"За час не обнаружено движения минимум на 100 метров. Продолжить поездку или остановить её?",idleContinue:"Продолжить поездку",idleStop:"Остановить поездку"}],
+["am",{idleTitle:"ለ1 ሰዓት የ100 ሜትር እንቅስቃሴ የለም",idleDesc:"ለአንድ ሰዓት ቢያንስ የ100 ሜትር እንቅስቃሴ አልተገኘም። ጉዞውን ይቀጥሉ ወይስ ያቁሙት?",idleContinue:"ጉዞውን ቀጥል",idleStop:"ጉዞውን አቁም"}],
+["ti",{idleTitle:"ን1 ሰዓት ናይ 100 ሜትሮ ምንቅስቓስ የለን",idleDesc:"ንሓደ ሰዓት እንተወሓደ ናይ 100 ሜትሮ ምንቅስቓስ ኣይተረኽበን። ነቲ ጉዕዞ ትቕጽሎ ዲኻ ወይስ ተቋርጾ?",idleContinue:"ነቲ ጉዕዞ ቀጽል",idleStop:"ነቲ ጉዕዞ ኣቋርጽ"}],
+["vi",{idleTitle:"Không di chuyển 100 m trong 1 giờ",idleDesc:"Trong một giờ không phát hiện di chuyển ít nhất 100 mét. Tiếp tục chuyến đi hay dừng lại?",idleContinue:"Tiếp tục chuyến đi",idleStop:"Dừng chuyến đi"}],
+["fr",{idleTitle:"Aucun déplacement de 100 m depuis 1 heure",idleDesc:"Aucun déplacement d’au moins 100 mètres n’a été détecté depuis une heure. Continuer le trajet ou l’arrêter ?",idleContinue:"Continuer le trajet",idleStop:"Arrêter le trajet"}],
+["es",{idleTitle:"Sin movimiento de 100 m durante 1 hora",idleDesc:"No se ha detectado un movimiento de al menos 100 metros durante una hora. ¿Continuar el viaje o detenerlo?",idleContinue:"Continuar el viaje",idleStop:"Detener el viaje"}],
+["de",{idleTitle:"Keine Bewegung von 100 m seit 1 Stunde",idleDesc:"Seit einer Stunde wurde keine Bewegung von mindestens 100 Metern erkannt. Fahrt fortsetzen oder beenden?",idleContinue:"Fahrt fortsetzen",idleStop:"Fahrt beenden"}],
+["zh",{idleTitle:"1小时内没有移动100米",idleDesc:"一小时内未检测到至少100米的移动。继续行程还是停止行程？",idleContinue:"继续行程",idleStop:"停止行程"}],
+["ja",{idleTitle:"1時間100mの移動がありません",idleDesc:"1時間、少なくとも100メートルの移動が検出されませんでした。移動を続けますか、それとも停止しますか？",idleContinue:"移動を続ける",idleStop:"移動を停止する"}],
+["ko",{idleTitle:"1시간 동안 100m 이동 없음",idleDesc:"한 시간 동안 최소 100미터의 이동이 감지되지 않았습니다. 이동을 계속하시겠습니까, 아니면 중단하시겠습니까?",idleContinue:"이동 계속",idleStop:"이동 중단"}],
+["it",{idleTitle:"Nessun movimento di 100 m da 1 ora",idleDesc:"Da un’ora non è stato rilevato un movimento di almeno 100 metri. Continuare il viaggio o interromperlo?",idleContinue:"Continua il viaggio",idleStop:"Interrompi il viaggio"}],
+["pt",{idleTitle:"Sem movimento de 100 m há 1 hora",idleDesc:"Não foi detetado um movimento de pelo menos 100 metros durante uma hora. Continuar a viagem ou pará-la?",idleContinue:"Continuar a viagem",idleStop:"Parar a viagem"}],
+["uk",{idleTitle:"Немає руху на 100 м за 1 годину",idleDesc:"За годину не виявлено руху щонайменше на 100 метрів. Продовжити поїздку чи зупинити її?",idleContinue:"Продовжити поїздку",idleStop:"Зупинити поїздку"}],
+["pl",{idleTitle:"Brak ruchu o 100 m od 1 godziny",idleDesc:"Od godziny nie wykryto ruchu o co najmniej 100 metrów. Kontynuować podróż czy ją zakończyć?",idleContinue:"Kontynuuj podróż",idleStop:"Zakończ podróż"}],
+["tr",{idleTitle:"1 saattir 100 m hareket yok",idleDesc:"Bir saattir en az 100 metrelik bir hareket algılanmadı. Yolculuğa devam mı edilsin, yoksa durdurulsun mu?",idleContinue:"Yolculuğa devam et",idleStop:"Yolculuğu durdur"}],
+["hi",{idleTitle:"1 घंटे से 100 मीटर की कोई गति नहीं",idleDesc:"एक घंटे से कम से कम 100 मीटर की गति का पता नहीं चला है। यात्रा जारी रखें या रोकें?",idleContinue:"यात्रा जारी रखें",idleStop:"यात्रा रोकें"}],
+["sw",{idleTitle:"Hakuna mwendo wa mita 100 kwa saa 1",idleDesc:"Kwa saa moja hakuna mwendo wa angalau mita 100 uliogunduliwa. Uendelee na safari au uisimamishe?",idleContinue:"Endelea na safari",idleStop:"Simamisha safari"}]
+].forEach(function(p){ if (TRANSLATIONS[p[0]]) Object.assign(TRANSLATIONS[p[0]], p[1]); });
+             let currentLang = "hu";
 
       function t(key) {
         const cur = TRANSLATIONS[currentLang] || {};
