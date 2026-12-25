@@ -36,21 +36,15 @@ jobs:
           <script>
           /* STOPWAY_ALARM_AUDIO_BRIDGE_V4 */
           (function(){
-            function getBridge(){
-              return window.StopWayNative || window.Android || null;
-            }
+            function getBridge(){ return window.StopWayNative || window.Android || null; }
             function callBridge(fn, payload){
               var b = getBridge();
               if(!b || typeof b[fn] !== "function") return false;
-              try{
-                b[fn](typeof payload === "string" ? payload : JSON.stringify(payload || {}));
-                return true;
-              }catch(e){ return false; }
+              try{ b[fn](typeof payload === "string" ? payload : JSON.stringify(payload || {})); return true; }catch(e){ return false; }
             }
             function mapSoundValue(val){
               if(!val) return "";
-              var s = String(val).trim();
-              var low = s.toLowerCase();
+              var s = String(val).trim(); var low = s.toLowerCase();
               if(low.indexOf("hang1") >= 0 || low.indexOf("1.") === 0 || low.indexOf("kürt") >= 0 || low.indexOf("horn") >= 0) return "hang1";
               if(low.indexOf("hang2") >= 0 || low.indexOf("2.") === 0) return "hang2";
               if(low.indexOf("hang3") >= 0 || low.indexOf("3.") === 0) return "hang3";
@@ -63,13 +57,9 @@ jobs:
               try{
                 var sels = document.querySelectorAll("select");
                 for(var i = 0; i < sels.length; i++){
-                  var sel = sels[i];
-                  var opt = sel.options[sel.selectedIndex];
+                  var sel = sels[i]; var opt = sel.options[sel.selectedIndex];
                   var rawVal = (opt ? (opt.value || opt.text || "") : sel.value || "").trim();
-                  if(rawVal){
-                    var mapped = mapSoundValue(rawVal);
-                    if(mapped) return mapped;
-                  }
+                  if(rawVal){ var mapped = mapSoundValue(rawVal); if(mapped) return mapped; }
                 }
               }catch(e){}
               try{
@@ -89,11 +79,7 @@ jobs:
               }catch(e){}
               return "hang1";
             }
-            function syncSound(){
-              var snd = readSelectedSound();
-              if(snd) callBridge("setAlarmSound", { sound: snd });
-              return snd;
-            }
+            function syncSound(){ var snd = readSelectedSound(); if(snd) callBridge("setAlarmSound", { sound: snd }); return snd; }
             function installFilePickerHook(){
               document.addEventListener("change", function(e){
                 var inp = e.target;
@@ -113,14 +99,12 @@ jobs:
             }
             function installProbeHook(){
               document.addEventListener("click", function(e){
-                var t = e.target;
-                if(!t) return;
+                var t = e.target; if(!t) return;
                 var tag = t.tagName || "";
                 if(tag !== "BUTTON" && tag !== "A") return;
                 var txt = (t.textContent || "").trim();
                 if(txt.indexOf("Próbahang") >= 0 || txt.indexOf("Próba hang") >= 0){
-                  var snd = syncSound();
-                  callBridge("previewAlarmSound", { sound: snd });
+                  var snd = syncSound(); callBridge("previewAlarmSound", { sound: snd });
                 }
               }, true);
             }
@@ -132,25 +116,13 @@ jobs:
                   callBridge("setAlarmSound", { sound: "custom", name: msg.name || "sajat_hang" });
                 }
                 if(msg && msg.type === "STOPWAY_ALARM_SIGNAL"){
-                  var snd = syncSound();
-                  callBridge("playAlarmIndependent", { sound: snd });
+                  var snd = syncSound(); callBridge("playAlarmIndependent", { sound: snd });
                 }
               }catch(e){}
-              if(typeof origReceive === "function"){
-                try{ origReceive(msg); }catch(e){}
-              }
+              if(typeof origReceive === "function"){ try{ origReceive(msg); }catch(e){} }
             };
-            function init(){
-              installFilePickerHook();
-              installProbeHook();
-              syncSound();
-              setInterval(syncSound, 1500);
-            }
-            if(document.readyState === "loading"){
-              document.addEventListener("DOMContentLoaded", init);
-            } else {
-              init();
-            }
+            function init(){ installFilePickerHook(); installProbeHook(); syncSound(); setInterval(syncSound, 1500); }
+            if(document.readyState === "loading"){ document.addEventListener("DOMContentLoaded", init); } else { init(); }
           })();
           </script>
           JSEOF
@@ -171,20 +143,12 @@ jobs:
           <script>
           /* STOPWAY_STAGNATION_FIX_ONLY */
           (function(){
-            var idleStopped = false;
-            var lastIdleAt = 0;
-            var continueBaseLat = null, continueBaseLng = null;
-            var continueBaseTime = 0;
+            var idleStopped = false; var lastIdleAt = 0;
+            var continueBaseLat = null, continueBaseLng = null; var continueBaseTime = 0;
             function txt(el){ return (el && el.textContent || "").toLowerCase(); }
             function isStopBtn(el){ var t = txt(el); return t.indexOf("megállítom") >= 0 || t.indexOf("megállitom") >= 0; }
             function isContinueBtn(el){ var t = txt(el); return t.indexOf("folytatom") >= 0; }
-            function getPos(){
-              try{
-                var v = localStorage.getItem("stopway_last_pos") || localStorage.getItem("last_pos") || "";
-                if(v) return JSON.parse(v);
-              }catch(e){}
-              return null;
-            }
+            function getPos(){ try{ var v = localStorage.getItem("stopway_last_pos") || localStorage.getItem("last_pos") || ""; if(v) return JSON.parse(v); }catch(e){} return null; }
             var origReceive = window.StopWayReceive;
             window.StopWayReceive = function(msg){
               try{
@@ -196,47 +160,32 @@ jobs:
                 }
                 if(msg && msg.type === "STOPWAY_IDLE_STOPPED"){ idleStopped = true; }
                 if(msg && msg.type === "STOPWAY_IDLE_CONTINUED"){
-                  idleStopped = false;
-                  lastIdleAt = Date.now();
-                  continueBaseTime = Date.now();
-                  var p = getPos();
-                  if(p){ continueBaseLat = p.lat; continueBaseLng = p.lng; }
+                  idleStopped = false; lastIdleAt = Date.now(); continueBaseTime = Date.now();
+                  var p = getPos(); if(p){ continueBaseLat = p.lat; continueBaseLng = p.lng; }
                 }
               }catch(e){}
               if(typeof origReceive === "function"){ try{ origReceive(msg); }catch(e){} }
             };
             document.addEventListener("click", function(e){
-              var t = e.target;
-              if(!t) return;
+              var t = e.target; if(!t) return;
               var btn = t.closest ? (t.closest("button") || t) : t;
               if(isStopBtn(btn)){
-                idleStopped = true;
-                lastIdleAt = 0;
-                continueBaseTime = 0;
-                continueBaseLat = null; continueBaseLng = null;
+                idleStopped = true; lastIdleAt = 0; continueBaseTime = 0; continueBaseLat = null; continueBaseLng = null;
                 try{ localStorage.setItem("stopway_idle_stopped", "1"); }catch(e){}
               }
               if(isContinueBtn(btn)){
-                idleStopped = false;
-                lastIdleAt = Date.now();
-                continueBaseTime = Date.now();
-                var p2 = getPos();
-                if(p2){ continueBaseLat = p2.lat; continueBaseLng = p2.lng; }
+                idleStopped = false; lastIdleAt = Date.now(); continueBaseTime = Date.now();
+                var p2 = getPos(); if(p2){ continueBaseLat = p2.lat; continueBaseLng = p2.lng; }
                 try{ localStorage.removeItem("stopway_idle_stopped"); }catch(e){}
               }
             }, true);
             setInterval(function(){
               if(!continueBaseTime || continueBaseLat === null) return;
-              var p = getPos();
-              if(!p || !p.lat) return;
+              var p = getPos(); if(!p || !p.lat) return;
               var dLat = (p.lat - continueBaseLat) * 111320;
               var dLng = (p.lng - continueBaseLng) * 111320 * Math.cos(continueBaseLat * Math.PI / 180);
               var dist = Math.sqrt(dLat*dLat + dLng*dLng);
-              if(dist > 100){
-                continueBaseTime = 0;
-                continueBaseLat = null; continueBaseLng = null;
-                idleStopped = false;
-              }
+              if(dist > 100){ continueBaseTime = 0; continueBaseLat = null; continueBaseLng = null; idleStopped = false; }
             }, 5000);
           })();
           </script>
@@ -314,10 +263,7 @@ jobs:
               try{ cands.push(document.body ? document.body.getAttribute("data-lang") : null); }catch(e){}
               try{ cands.push(navigator.language); cands.push(navigator.userLanguage); }catch(e){}
               try{ var sels=document.querySelectorAll("select"); for(var si=0; si<sels.length; si++){ if(sels[si].value) cands.push(sels[si].value); } }catch(e){}
-              for(var i=0;i<cands.length;i++){
-                var v=(cands[i]||"").toString().toLowerCase().replace("_","-").split("-")[0];
-                if(v && BROWN[v]) return v;
-              }
+              for(var i=0;i<cands.length;i++){ var v=(cands[i]||"").toString().toLowerCase().replace("_","-").split("-")[0]; if(v && BROWN[v]) return v; }
               return "en";
             }
             var wentToSettings=false;
@@ -339,8 +285,7 @@ jobs:
                 while(node && node!==document.body){
                   if(isStep4El(node) && node.textContent.length<260){
                     if(e){ e.preventDefault(); e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation(); }
-                    showStep4Guide();
-                    return false;
+                    showStep4Guide(); return false;
                   }
                   node=node.parentNode;
                 }
@@ -360,6 +305,62 @@ jobs:
               if path.exists():
                   raw = path.read_text(encoding="utf-8", errors="ignore")
                   if "STOPWAY_STEP4_ONLY_FROM_229" not in raw:
+                      raw = raw.replace("</body>", patch + "\n</body>", 1) if "</body>" in raw else raw + patch
+                      path.write_text(raw, encoding="utf-8")
+          PYEOF
+      - name: 1-es gomb közvetlenül helymeghatározás beállításra (sárga tábla nélkül)
+        run: |
+          cat << 'JSEOF' > /tmp/step1_patch.html
+          <script>
+          /* STOPWAY_STEP1_ONLY_NO_YELLOW_BOX */
+          (function(){
+            function callNative(fn){ try{ if(window.StopWayNative && window.StopWayNative[fn]){ window.StopWayNative[fn]("{}"); return; } }catch(e){} try{ if(window.Android && window.Android[fn]){ window.Android[fn]("{}"); return; } }catch(e){} }
+            function hideYellowBox(){
+              try{
+                var all=document.querySelectorAll("div, p, section");
+                for(var i=0;i<all.length;i++){
+                  var t=(all[i].textContent||"").trim();
+                  if(t.indexOf("Please turn on location in your phone settings")>=0 && t.length<220){ all[i].style.display="none"; }
+                }
+              }catch(e){}
+            }
+            function isStep1El(el){
+              if(!el || !el.textContent) return false;
+              if(el.id==="sw-addon-step-1") return true;
+              var t=(el.textContent||"").trim().toLowerCase();
+              if(t.length>=260) return false;
+              if(t.indexOf("1.")!==0) return false;
+              if(t.indexOf("bật vị trí")>=0) return true;
+              if(t.indexOf("kapcsold be a helymeghatározást")>=0) return true;
+              if(t.indexOf("turn on location")>=0) return true;
+              if(t.indexOf("הפעל מיקום")>=0) return true;
+              return false;
+            }
+            function setup(){
+              hideYellowBox(); setInterval(hideYellowBox, 500);
+              document.addEventListener("click", function(e){
+                var node=e.target;
+                while(node && node!==document.body){
+                  if(isStep1El(node)){
+                    if(e){ e.preventDefault(); e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation(); }
+                    hideYellowBox(); callNative("openLocationSettings"); return false;
+                  }
+                  node=node.parentNode;
+                }
+              }, true);
+            }
+            if(document.readyState==="loading"){ document.addEventListener("DOMContentLoaded", setup); } else { setup(); }
+          })();
+          </script>
+          JSEOF
+          python3 - << 'PYEOF'
+          from pathlib import Path
+          patch = Path("/tmp/step1_patch.html").read_text(encoding="utf-8")
+          for p in ["www/index.html", "index.html"]:
+              path = Path(p)
+              if path.exists():
+                  raw = path.read_text(encoding="utf-8", errors="ignore")
+                  if "STOPWAY_STEP1_ONLY_NO_YELLOW_BOX" not in raw:
                       raw = raw.replace("</body>", patch + "\n</body>", 1) if "</body>" in raw else raw + patch
                       path.write_text(raw, encoding="utf-8")
           PYEOF
@@ -385,11 +386,8 @@ jobs:
                   for ext in [".mp3", ".wav", ".ogg", ".m4a"]:
                       src = os.path.join(base, f"{name}{ext}")
                       if os.path.exists(src):
-                          shutil.copy2(src, os.path.join(raw_dir, f"{name}{ext}"))
-                          copied = True
-                          break
-                  if copied:
-                      break
+                          shutil.copy2(src, os.path.join(raw_dir, f"{name}{ext}")); copied = True; break
+                  if copied: break
               if not copied:
                   wav_dst = os.path.join(raw_dir, f"{name}.wav")
                   sr, dur = 22050, 1.2
@@ -471,9 +469,7 @@ jobs:
           new ActivityResultContracts.OpenDocument(),
           uri -> {
           if (uri != null) {
-          try {
-          getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
-          } catch (Exception ignored) {}
+          try { getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Exception ignored) {}
           String dispName = queryDisplayName(uri);
           copyCustomUriToInternal(uri);
           selectedSound = "custom";
@@ -499,13 +495,9 @@ jobs:
           }
           }
           @Override
-          public void onResume() {
-          super.onResume();
-          pushStep4StateToWebView();
-          }
+          public void onResume() { super.onResume(); pushStep4StateToWebView(); }
           public void pushStep4StateToWebView() {
-          boolean notifOn = false;
-          boolean overlayOn = false;
+          boolean notifOn = false; boolean overlayOn = false;
           try {
           NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
           if (nm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) notifOn = nm.areNotificationsEnabled();
@@ -513,8 +505,7 @@ jobs:
           try {
           if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) { overlayOn = Settings.canDrawOverlays(this); } else { overlayOn = true; }
           } catch (Exception ignored) {}
-          final boolean fNotifOn = notifOn;
-          final boolean fOverlayOn = overlayOn;
+          final boolean fNotifOn = notifOn; final boolean fOverlayOn = overlayOn;
           runOnUiThread(() -> {
           if (getBridge() == null || getBridge().getWebView() == null) return;
           String js = "javascript:(function(){var msg={type:'STOPWAY_PERM_STATE',notificationsEnabled:" + fNotifOn + ",overlayEnabled:" + fOverlayOn + "};if(window.StopWayReceive){window.StopWayReceive(msg);}})();";
@@ -526,16 +517,13 @@ jobs:
           if (in == null) return;
           File outFile = new File(getFilesDir(), "custom_alarm_sound.bin");
           try (FileOutputStream out = new FileOutputStream(outFile)) {
-          byte[] buf = new byte[8192];
-          int len;
+          byte[] buf = new byte[8192]; int len;
           while ((len = in.read(buf)) > 0) out.write(buf, 0, len);
           }
           } catch (Exception ignored) {}
           }
           private void saveSoundPreference(String val) {
-          try {
-          getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putString(KEY_SOUND, val).apply();
-          } catch (Exception ignored) {}
+          try { getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putString(KEY_SOUND, val).apply(); } catch (Exception ignored) {}
           }
           private void loadSoundPreference() {
           try {
@@ -625,9 +613,7 @@ jobs:
           }
           });
           }
-          mp.prepare();
-          mp.start();
-          alarmPlayer = mp;
+          mp.prepare(); mp.start(); alarmPlayer = mp;
           } catch (Exception ignored) {}
           }
           public synchronized void stopAlarmSound(boolean restoreVol) {
@@ -639,10 +625,7 @@ jobs:
           if (restoreVol) restoreAlarmStreamVolume();
           }
           @Override
-          public void onDestroy() {
-          stopAlarmSound(true);
-          super.onDestroy();
-          }
+          public void onDestroy() { stopAlarmSound(true); super.onDestroy(); }
           public static class AlarmAudioBridge {
           private final MainActivity activity;
           public AlarmAudioBridge(MainActivity activity) { this.activity = activity; }
@@ -656,10 +639,7 @@ jobs:
           val = obj.optString("sound", obj.optString("uri", ""));
           }
           } catch (Exception ignored) {}
-          if (!val.isEmpty()) {
-          activity.selectedSound = val;
-          activity.saveSoundPreference(val);
-          }
+          if (!val.isEmpty()) { activity.selectedSound = val; activity.saveSoundPreference(val); }
           }
           @JavascriptInterface
           public void pickCustomAlarmSound(String json) {
@@ -739,6 +719,18 @@ jobs:
           @JavascriptInterface
           public void pollLocation(String json) {
           activity.pushStep4StateToWebView();
+          }
+          @JavascriptInterface
+          public void openLocationSettings(String json) {
+          activity.runOnUiThread(() -> {
+          try {
+          activity.startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS));
+          } catch (Exception ignored) {}
+          });
+          }
+          @JavascriptInterface
+          public void enableLocationService(String json) {
+          openLocationSettings(json);
           }
           }
           }
