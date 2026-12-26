@@ -125,25 +125,6 @@ jobs:
               callBridge("scheduleSnoozeAlert", {
                 title:lastAlert.title, body:lastAlert.body, kind:lastAlert.kind, delayMs:20000
               });
-              callBridge("moveAppToBack", {});
-              snoozeTimer=setTimeout(function(){
-                if(!snoozeActive) return;
-                callBridge("triggerNativeAlert", {
-                  title:lastAlert.title, body:lastAlert.body, kind:lastAlert.kind
-                });
-                if(typeof window.StopWayReceive === "function"){
-                  try{
-                    window.StopWayReceive({
-                      type:"STOPWAY_ALARM_SIGNAL",
-                      kind:lastAlert.kind,
-                      title:lastAlert.title,
-                      message:lastAlert.body,
-                      fromSnooze:true
-                    });
-                  }catch(e){}
-                }
-                if(snoozeActive) startSnooze20s();
-              }, 20000);
             }
             function callNative(fn){ try{ if(window.StopWayNative && window.StopWayNative[fn]){ window.StopWayNative[fn]("{}"); return; } }catch(e){} try{ if(window.Android && window.Android[fn]){ window.Android[fn]("{}"); return; } }catch(e){} }
             function findById(ids){ for(var i=0;i<ids.length;i++){ var el=document.getElementById(ids[i]); if(el) return el; } return null; }
@@ -192,6 +173,9 @@ jobs:
                   lastAlert.body=msg.message || lastAlert.body;
                   lastAlert.kind=msg.kind || lastAlert.kind;
                 }
+                if(msg && msg.type==="STOPWAY_ALARM_SIGNAL"){
+                  clearSnooze();
+                }
               }catch(e){}
               try{ if(origReceive) origReceive(msg); }catch(e){}
               try{ if(msg && msg.type==="STOPWAY_PERM_STATE"){ if(msg.backgroundEnabled){ step3Allowed=true; markStep3Done(); } if(msg.locationEnabled && msg.locationPermission && step3Allowed){ markStep3Done(); } if(msg.notificationsEnabled===true && msg.overlayEnabled===true){ markStep4Done(); } } if(msg && msg.type==="STOPWAY_GPS_POSITION" && step3Allowed){ markStep3Done(); } }catch(e){}
@@ -225,65 +209,33 @@ jobs:
                 }
               }catch(e){}
             }
-            function has20(el){
-              if(!el) return false;
-              var t=(el.textContent||"");
-              return /(^|[^0-9])20([^0-9]|$)/.test(t);
-            }
             function setup(){
               addFilipinoOption(); translatePanel();
               setInterval(function(){ addFilipinoOption(); translatePanel(); }, 800);
               var step3=findById(["sw-addon-step-3"]); if(step3){ step3.addEventListener("click", function(e){ if(e){ e.preventDefault(); e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation(); } showStep3First(); }, true); }
               document.addEventListener("click", function(e){
                 var node=e.target;
-                var btn=null;
-                var walk=node;
-                while(walk && walk!==document.body){
-                  if(isStep4El(walk) && walk.textContent.length<260){
+                while(node && node!==document.body){
+                  if(isStep4El(node) && node.textContent.length<260){
                     if(e){ e.preventDefault(); e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation(); }
                     showStep4Guide();
                     return false;
                   }
-                  var tag=(walk.tagName||"").toLowerCase();
-                  var role=(walk.getAttribute && walk.getAttribute("role")) || "";
-                  if(!btn && (tag==="button" || tag==="a" || role==="button")){
-                    btn=walk;
-                  }
-                  walk=walk.parentNode;
-                }
-                if(!btn){
-                  walk=node;
-                  while(walk && walk!==document.body){
-                    var tt=(walk.textContent||"").trim();
-                    if(tt.length>0 && tt.length<160 && has20(walk)){ btn=walk; break; }
-                    walk=walk.parentNode;
-                  }
-                }
-                if(btn){
-                  var btxt=(btn.textContent||"").trim();
-                  if(btxt.length<200 && has20(btn)){
+                  var txt=(node.textContent||"").toLowerCase().trim();
+                  var id=(node.id||"").toLowerCase();
+                  if(txt.indexOf("szundi")>=0 || txt.indexOf("snooze")>=0 || id.indexOf("snooze")>=0){
                     setTimeout(function(){
                       startSnooze20s();
                       callBridge("startNonstopLocation", {});
                     }, 60);
-                    return;
+                    break;
                   }
-                  var anc=btn.parentNode;
-                  var depth=0;
-                  while(anc && anc!==document.body && depth<7){
-                    var btns=anc.querySelectorAll ? anc.querySelectorAll("button, a, [role='button']") : [];
-                    var found20=false;
-                    for(var bi=0; bi<btns.length; bi++){
-                      if(btns[bi]!==btn && has20(btns[bi])) found20=true;
-                    }
-                    if(found20 && btns.length>=2){
-                      clearSnooze();
-                      callBridge("stopNonstopLocation", {});
-                      return;
-                    }
-                    anc=anc.parentNode;
-                    depth++;
+                  if(txt.indexOf("utazás leállítás")>=0 || txt.indexOf("figyelés leállítás")>=0 || id.indexOf("stop")>=0){
+                    clearSnooze();
+                    callBridge("stopNonstopLocation", {});
+                    break;
                   }
+                  node=node.parentNode;
                 }
               }, true);
               document.addEventListener("visibilitychange", function(){ if(!document.hidden){ onReturnFromSettings(); onReturnStep3(); } });
@@ -328,8 +280,6 @@ jobs:
               "android.permission.USE_FULL_SCREEN_INTENT",
               "android.permission.MODIFY_AUDIO_SETTINGS",
               "android.permission.SYSTEM_ALERT_WINDOW",
-              "android.permission.USE_EXACT_ALARM",
-              "android.permission.SCHEDULE_EXACT_ALARM",
               "android.permission.INTERNET"
           ]
           for perm in perms:
@@ -516,18 +466,10 @@ jobs:
                       AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
                       long triggerAt = System.currentTimeMillis() + Math.max(1000L, delayMs);
                       if (am != null) {{
-                          try {{
-                              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {{
-                                  am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, spi);
-                              }} else {{
-                                  am.setExact(AlarmManager.RTC_WAKEUP, triggerAt, spi);
-                              }}
-                          }} catch (SecurityException se) {{
-                              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {{
-                                  am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, spi);
-                              }} else {{
-                                  am.set(AlarmManager.RTC_WAKEUP, triggerAt, spi);
-                              }}
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {{
+                              am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, spi);
+                          }} else {{
+                              am.setExact(AlarmManager.RTC_WAKEUP, triggerAt, spi);
                           }}
                       }}
                   }} catch (Exception ignored) {{}}
@@ -1336,26 +1278,15 @@ jobs:
                               android.app.AlarmManager am = (android.app.AlarmManager) activity.getSystemService(Context.ALARM_SERVICE);
                               long triggerAt = System.currentTimeMillis() + fDelay;
                               if (am != null) {{
-                                  try {{
-                                      if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {{
-                                          am.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, triggerAt, spi);
-                                      }} else {{
-                                          am.setExact(android.app.AlarmManager.RTC_WAKEUP, triggerAt, spi);
-                                      }}
-                                  }} catch (SecurityException se) {{
-                                      if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {{
-                                          am.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, triggerAt, spi);
-                                      }} else {{
-                                          am.set(android.app.AlarmManager.RTC_WAKEUP, triggerAt, spi);
-                                      }}
+                                  if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {{
+                                      am.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, triggerAt, spi);
+                                  }} else {{
+                                      am.setExact(android.app.AlarmManager.RTC_WAKEUP, triggerAt, spi);
                                   }}
                               }}
                           }} catch (Exception ignored) {{}}
+                          activity.moveTaskToBack(true);
                       }});
-                  }}
-                  @JavascriptInterface
-                  public void moveAppToBack(String json) {{
-                      activity.runOnUiThread(() -> activity.moveTaskToBack(true));
                   }}
               }}
           }}
@@ -1395,4 +1326,4 @@ jobs:
         with:
           name: Cel-Ebreszto-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
-      
+  
