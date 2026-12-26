@@ -125,6 +125,7 @@ jobs:
               callBridge("scheduleSnoozeAlert", {
                 title:lastAlert.title, body:lastAlert.body, kind:lastAlert.kind, delayMs:20000
               });
+              callBridge("moveAppToBack", {});
               snoozeTimer=setTimeout(function(){
                 if(!snoozeActive) return;
                 callBridge("triggerNativeAlert", {
@@ -190,9 +191,6 @@ jobs:
                   lastAlert.title=msg.title || lastAlert.title;
                   lastAlert.body=msg.message || lastAlert.body;
                   lastAlert.kind=msg.kind || lastAlert.kind;
-                }
-                if(msg && msg.type==="STOPWAY_ALARM_SIGNAL"){
-                  clearSnooze();
                 }
               }catch(e){}
               try{ if(origReceive) origReceive(msg); }catch(e){}
@@ -1354,6 +1352,10 @@ jobs:
                               }}
                           }} catch (Exception ignored) {{}}
                       }});
+                  }}
+                  @JavascriptInterface
+                  public void moveAppToBack(String json) {{
+                      activity.runOnUiThread(() -> activity.moveTaskToBack(true));
                   }}
               }}
           }}
